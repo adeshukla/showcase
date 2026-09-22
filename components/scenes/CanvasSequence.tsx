@@ -41,6 +41,9 @@ export interface CanvasSequenceProps {
   frameCount: number;
   /** svh of scroll the pin consumes. 300 for 90 frames ≈ 30px per frame. */
   height?: number;
+  /** Seconds of catch-up smoothing on the scrub. Higher glides; lower tracks
+   *  the scroll exactly and reads as twitchy on a fast flick. */
+  scrub?: number;
   captions: readonly SequenceCaption[];
   label: string;
   tier: Tier;
@@ -74,6 +77,7 @@ export default function CanvasSequence({
   frameUrl,
   frameCount,
   height = 300,
+  scrub = 1.2,
   captions,
   label,
   tier,
@@ -185,7 +189,7 @@ export default function CanvasSequence({
   );
 
   return (
-    <StickyStage height={height} onProgress={onProgress}>
+    <StickyStage height={height} scrub={scrub} onProgress={onProgress}>
       <div className="relative h-svh w-full">
         <canvas ref={canvas} aria-label={label} role="img" className="absolute inset-0 h-full w-full" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">

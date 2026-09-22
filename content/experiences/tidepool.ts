@@ -41,6 +41,7 @@ export const tidepool = {
     'google-fonts-inter',
     'pexels-tidepool-photography',
     'pexels-roasting-drum-footage',
+    'pexels-brew-footage',
   ],
 } satisfies Experience;
 
@@ -61,7 +62,11 @@ export const tidepoolPage = {
     heading: 'Eleven minutes, at your pace',
     body: 'This is the drum on a Tuesday, filmed at 100 frames a second and cut to sixty. Scroll it forwards and back — the beans move when you move, because the whole clip is sitting in memory as frames rather than playing as video.',
     frameCount: 60,
-    pinHeight: 200,
+    // 260svh over 60 frames is ~39px of scroll per frame: inside the 25-50 band
+    // and deliberately at the slow end, so a fast flick glides rather than
+    // racing the footage.
+    pinHeight: 260,
+    scrub: 1.4,
     poster: {
       src: '/video/tidepool/roast-poster.webp',
       alt: 'Roasted coffee beans turning inside the drum of a roasting machine.',
@@ -76,12 +81,15 @@ export const tidepoolPage = {
     ] satisfies readonly Caption[],
   },
 
+  /** Deliberately different footage from the scrubbed sequence: the same clip
+   *  twice, once large and once small, reads as filler. */
   ambient: {
-    heading: 'Tuesdays, on the drum',
-    body: 'Twelve kilos at a time, logged and published.',
-    webm: '/video/tidepool/roast-loop.webm',
-    mp4: '/video/tidepool/roast-loop.mp4',
-    poster: '/video/tidepool/roast-poster.webp',
+    heading: 'Then it is yours',
+    body: 'Rest it ten days, grind coarse, and use more coffee than the packet says. Brew time is the one variable we cannot set for you.',
+    webm: '/video/tidepool/brew-loop.webm',
+    mp4: '/video/tidepool/brew-loop.mp4',
+    poster: '/video/tidepool/brew-poster.webp',
+    label: 'Brewed coffee dripping into a glass carafe on a scale.',
   },
 
   journey: {

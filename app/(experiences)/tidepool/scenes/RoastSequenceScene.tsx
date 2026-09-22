@@ -6,9 +6,10 @@
  * Reduced motion: never mounted — SceneMount keeps the poster and the three
  *   captions as a stacked list.
  * Mobile (<1024px) / low tier: never mounted, and not one frame is fetched.
- * Budget: 60 frames, 4.38 MB desktop / 2.05 MB mobile set, 200svh pin ≈ 30px
+ * Budget: 60 frames, 4.38 MB desktop / 2.05 MB mobile set, 260svh pin ≈ 39px
  *   of scroll per frame on a 900px viewport (measured with
- *   `pnpm frames --measure`).
+ *   `pnpm frames --measure`). Scrub smoothing is 1.4s: the footage should
+ *   glide behind a fast flick, not race it.
  *
  * This is real footage — a roasting drum filmed at 100fps, cut to 60 frames —
  * rather than a rendered stand-in. The clip stutters if you scrub it as a
@@ -40,6 +41,7 @@ export default function RoastSequenceScene({ onReady, onFail }: SceneProps) {
       frameUrl={frameUrl}
       frameCount={roastSequence.frameCount}
       height={roastSequence.pinHeight}
+      scrub={roastSequence.scrub}
       captions={roastSequence.captions}
       label={roastSequence.poster.alt}
       tier={tier}

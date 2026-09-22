@@ -135,6 +135,18 @@ export const credits = [
       'Direct downloads, not the API (the API would require attribution). Photo ids 32419583, 7125686, 28211567, 37306877, 4820734, 27860686, 4820680. Cropped and graded by scripts/process-tidepool-photos.mjs. No identifiable faces and no third-party brand marks — two otherwise good candidates were rejected for exactly that.',
   },
   {
+    id: 'pexels-brew-footage',
+    files: ['video/tidepool/brew-*'],
+    kind: 'video',
+    title: 'Close-up of coffee dripping into a carafe',
+    author: 'Antoni Shkraba',
+    source: 'https://www.pexels.com/video/close-up-shot-of-dripping-coffee-in-the-pot-4498422/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct download, 960x540. No identifiable face. Cut to a 4s silent loop (webm 25 KB, mp4 35 KB) for the ambient section.',
+  },
+  {
     id: 'pexels-roasting-drum-footage',
     files: ['sequences/tidepool/**', 'video/tidepool/*'],
     kind: 'video',

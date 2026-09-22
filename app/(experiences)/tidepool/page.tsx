@@ -134,27 +134,7 @@ export default function TidepoolPage() {
         </div>
       </SceneMount>
 
-      {/* 4. Ambient loop — a real <video>: muted, inline, preload=none behind a
-          poster, and paused under reduced motion by the PausedVideo wrapper. */}
-      <Section labelledBy="ambient-heading">
-        <div className="grid items-center gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[1fr_1.2fr]">
-          <div>
-            <Eyebrow>The roastery</Eyebrow>
-            <h2 id="ambient-heading" className="mt-6 text-[length:var(--text-2xl)]">
-              {tidepoolPage.ambient.heading}
-            </h2>
-            <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.ambient.body}</p>
-          </div>
-          <AmbientVideo
-            webm={tidepoolPage.ambient.webm}
-            mp4={tidepoolPage.ambient.mp4}
-            poster={tidepoolPage.ambient.poster}
-            label="Coffee beans turning in the drum of a roasting machine."
-          />
-        </div>
-      </Section>
-
-      {/* 5. Roast curve — the line draws itself as it enters; each mark appears
+      {/* 4. Roast curve — the line draws itself as it enters; each mark appears
           as the line reaches it. The SVG is the finished chart in the HTML. */}
       <Section labelledBy="curve-heading">
         <Eyebrow>Roast</Eyebrow>
@@ -206,7 +186,29 @@ export default function TidepoolPage() {
         <RangeFilter filters={range.filters} products={range.products} />
       </Section>
 
-      {/* 5. Subscription */}
+      {/* A real <video>, placed with the coffee it belongs to rather than
+          straight after the scrubbed sequence: different footage, muted,
+          inline, preload=none behind a poster, paused offscreen, and never
+          fetched at all under reduced motion. */}
+      <Section labelledBy="ambient-heading">
+        <div className="grid items-center gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <Eyebrow>The roastery</Eyebrow>
+            <h2 id="ambient-heading" className="mt-6 text-[length:var(--text-2xl)]">
+              {tidepoolPage.ambient.heading}
+            </h2>
+            <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.ambient.body}</p>
+          </div>
+          <AmbientVideo
+            webm={tidepoolPage.ambient.webm}
+            mp4={tidepoolPage.ambient.mp4}
+            poster={tidepoolPage.ambient.poster}
+            label={tidepoolPage.ambient.label}
+          />
+        </div>
+      </Section>
+
+      {/* 6. Subscription */}
       <Section labelledBy="subscription-heading">
         <Eyebrow>Subscription</Eyebrow>
         <h2 id="subscription-heading" className="mt-6 text-[length:var(--text-2xl)]">
@@ -242,7 +244,7 @@ export default function TidepoolPage() {
         </Reveal>
       </Section>
 
-      {/* 6. Close */}
+      {/* 7. Close */}
       <Section labelledBy="close-heading">
         <h2 id="close-heading" className="text-[length:var(--text-2xl)]">
           {close.heading}

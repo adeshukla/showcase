@@ -81,11 +81,15 @@ export default function SplitLines({
 
     let cancelled = false;
     let cleanup: (() => void) | undefined;
+    // Measured from mount, not from navigation start: after a client-side
+    // navigation back to this page, `performance.now()` is already minutes old
+    // and every entrance would be skipped.
+    const mountedAt = performance.now();
 
     void Promise.all([loadGsap(), import('gsap/SplitText'), document.fonts.ready]).then(
       ([{ gsap, ScrollTrigger }, { SplitText }]) => {
         if (cancelled) return;
-        if (maxDelay !== undefined && performance.now() > maxDelay) return;
+        if (maxDelay !== undefined && performance.now() - mountedAt > maxDelay) return;
 
         gsap.registerPlugin(SplitText);
 
