@@ -25,6 +25,7 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { detectTier, type Tier } from '@/lib/perf/device-tier';
 import { onReducedMotionChange, prefersReduced } from '@/lib/motion/reduced-motion';
+import { loadGsap } from '@/lib/motion/load-gsap';
 
 interface MotionState {
   reducedMotion: boolean;
@@ -101,14 +102,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     let teardown: (() => void) | undefined;
 
     void (async () => {
-      const [{ default: Lenis }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
+      const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([
         import('lenis'),
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
+        loadGsap(),
       ]);
       if (cancelled) return;
-
-      gsap.registerPlugin(ScrollTrigger);
 
       // One ticker. Never Lenis autoRaf alongside gsap.ticker — that is two loops.
       const lenis = new Lenis({ autoRaf: false });

@@ -2,47 +2,37 @@
 
 /**
  * Reveal
- * Owner: Motion. GSAP owns nothing inside this component.
- * Reduced motion: children render at their final state with no wrapper
- *   animation and no Motion element at all — the branch happens at mount.
- * Mobile / low tier: identical. This is the cheap primitive; it is what a
- *   low-tier device is left with after everything heavier is stripped.
+ * Owner: CSS transitions, armed by an IntersectionObserver. No animation
+ *   library at all.
+ * Reduced motion: nothing is ever hidden. The observer is never created.
+ * Mobile / low tier: identical. This is the cheap primitive.
+ * No JavaScript: every item is visible. The server HTML is the final state.
  *
- * The default for ~90% of entrance animations on this site. Do not hand-write a
- * reveal without a reason (docs/04-animation-system.md §3).
+ * **Why this is not Motion any more.** The first version used Motion's
+ * `whileInView`. Motion server-renders the `initial` state, so the HTML
+ * shipped thirteen elements on /verso as `style="opacity:0"` — invisible
+ * without JavaScript, invisible while it loaded, and invisible to Lighthouse's
+ * LCP. It also put Motion on every route's critical path.
  *
- * `stagger` wraps each direct child in its own element so it can be offset, and
- * that wrapper becomes the flex/grid item of this container. **When the
- * container is a list, pass `itemAs="li"` and give Reveal the item *content*,
- * not `<li>` elements** — otherwise the wrapper div sits between `<ul>` and
- * `<li>` and destroys the list semantics. Lighthouse flags exactly that as
- * `list` / `listitem`, and it is the reason `itemAs` exists.
+ * Now the server renders everything visible. After hydration, only items that
+ * are *below the fold* are armed (hidden, with no transition, before the
+ * reader can reach them); each is revealed as it enters. Anything already on
+ * screen at hydration is left alone, so nothing the reader can see ever blinks.
+ * docs/DECISIONS.md, 2026-09-22.
+ *
+ * `stagger` wraps each direct child in its own element so it can be delayed,
+ * and that wrapper becomes the grid/flex item. When the container is a list,
+ * pass `itemAs="li"` and give Reveal the item *content*, not `<li>` elements —
+ * otherwise a div sits between `<ul>` and `<li>` (Lighthouse: list/listitem).
  */
 
-import { Children, type ReactNode } from 'react';
-import { motion, useReducedMotion, type Variants } from 'motion/react';
+import { Children, useEffect, useRef, type ReactNode } from 'react';
+import { useReducedMotionPref } from '@/lib/motion/provider';
+import { cn } from '@/lib/utils/cn';
 
 export type RevealVariant = 'rise' | 'fade' | 'mask' | 'scale';
-
-/** Deliberately a closed set: `motion.create(tag)` during render would mint a
- *  new component type on every render. */
-const TAGS = {
-  div: motion.div,
-  section: motion.section,
-  article: motion.article,
-  ul: motion.ul,
-  ol: motion.ol,
-  li: motion.li,
-  header: motion.header,
-  figure: motion.figure,
-} as const;
-
-export type RevealTag = keyof typeof TAGS;
-
-/** The wrapper each staggered child gets. Must be a legal child of `as`. */
-const ITEM_TAGS = { div: motion.div, li: motion.li, figure: motion.figure } as const;
-
-export type RevealItemTag = keyof typeof ITEM_TAGS;
+export type RevealTag = 'div' | 'section' | 'article' | 'ul' | 'ol' | 'li' | 'header' | 'figure';
+export type RevealItemTag = 'div' | 'li' | 'figure';
 
 export interface RevealProps {
   children: ReactNode;
@@ -50,80 +40,69 @@ export interface RevealProps {
   variant?: RevealVariant;
   /** Seconds before this reveal starts. */
   delay?: number;
-  /** Seconds between direct children. 0 animates the container as one block.
+  /** Seconds between direct children. 0 reveals the container as one block.
    *  40–80 ms is the house range; above 100 ms it feels sluggish. */
   stagger?: number;
-  /** Element wrapped around each staggered child. Use "li" whenever `as` is
-   *  "ul" or "ol", and pass content rather than `<li>` elements. */
+  /** Element wrapped around each staggered child. Must be a legal child of `as`. */
   itemAs?: RevealItemTag;
   className?: string;
 }
 
-/** Distances stay in the 16–48px band (docs/04-animation-system.md §8). */
-const VARIANTS: Record<RevealVariant, Variants> = {
-  rise: { hidden: { opacity: 0, y: 24 }, shown: { opacity: 1, y: 0 } },
-  fade: { hidden: { opacity: 0 }, shown: { opacity: 1 } },
-  mask: {
-    hidden: { opacity: 0, clipPath: 'inset(0 0 100% 0)' },
-    shown: { opacity: 1, clipPath: 'inset(0 0 0% 0)' },
-  },
-  scale: { hidden: { opacity: 0, scale: 0.96 }, shown: { opacity: 1, scale: 1 } },
-};
-
-/** --ease-out-expo. */
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
-const DURATION = 0.45;
-const VIEWPORT = { once: true, margin: '-15% 0px' } as const;
-
 export default function Reveal({
   children,
-  as = 'div',
+  as: Tag = 'div',
   variant = 'rise',
   delay = 0,
   stagger = 0,
-  itemAs = 'div',
+  itemAs: Item = 'div',
   className,
 }: RevealProps) {
-  const reduced = useReducedMotion();
-  const Tag = TAGS[as];
-  const Item = ITEM_TAGS[itemAs];
-  const item = VARIANTS[variant];
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotionPref();
 
-  // Branch at mount, not by disabling an animation after it has started.
-  if (reduced) {
-    const Plain = as;
-    const PlainItem = itemAs;
-    // The wrapper still has to exist when staggering, or a <ul> ends up holding
-    // raw content instead of <li> and the reduced-motion path quietly has worse
-    // semantics than the animated one.
-    return (
-      <Plain className={className}>
-        {stagger > 0
-          ? Children.toArray(children).map((child, index) => (
-              <PlainItem key={index}>{child}</PlainItem>
-            ))
-          : children}
-      </Plain>
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+
+    // Already on screen when the client took over: leave it exactly as it is.
+    const box = el.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) return;
+
+    el.dataset.reveal = 'armed';
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        el.dataset.reveal = 'shown';
+        observer.disconnect();
+      },
+      { rootMargin: '0px 0px -15% 0px' },
     );
-  }
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      delete el.dataset.reveal;
+    };
+  }, [reduced]);
+
+  const baseDelay = `${Math.round(delay * 1000)}ms`;
 
   if (stagger > 0) {
     return (
       <Tag
+        // The ref's element type varies with `as`; all of them are HTMLElements.
+        ref={ref as React.Ref<never>}
         className={className}
-        initial="hidden"
-        whileInView="shown"
-        viewport={VIEWPORT}
-        variants={{
-          hidden: {},
-          shown: { transition: { staggerChildren: stagger, delayChildren: delay } },
-        }}
+        data-variant={variant}
       >
         {Children.toArray(children).map((child, index) => (
           <Item
             key={index}
-            variants={item}
-            transition={{ duration: DURATION, ease: EASE_OUT_EXPO }}
+            className="reveal-item"
+            style={{
+              ['--reveal-delay' as string]: `${Math.round((delay + index * stagger) * 1000)}ms`,
+            }}
           >
             {child}
           </Item>
@@ -134,12 +113,10 @@ export default function Reveal({
 
   return (
     <Tag
-      className={className}
-      initial="hidden"
-      whileInView="shown"
-      viewport={VIEWPORT}
-      variants={item}
-      transition={{ duration: DURATION, ease: EASE_OUT_EXPO, delay }}
+      ref={ref as React.Ref<never>}
+      className={cn('reveal-item', className)}
+      data-variant={variant}
+      style={{ ['--reveal-delay' as string]: baseDelay }}
     >
       {children}
     </Tag>

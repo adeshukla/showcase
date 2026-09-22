@@ -43,3 +43,17 @@ for (const width of [360, 390]) {
     });
   }
 }
+
+/**
+ * Nothing may ship hidden in the server HTML. Animation reveals content; it
+ * never withholds it (CLAUDE.md §2.1). The first Reveal shipped thirteen
+ * elements on /verso as `opacity:0` — invisible without JavaScript, invisible
+ * while it loaded, invisible to LCP — and every other gate stayed green.
+ */
+for (const route of [...routes, '/_dev/primitives']) {
+  test(`${route} ships no content hidden in its server HTML`, async ({ request }) => {
+    const html = await (await request.get(route)).text();
+    expect(html).not.toMatch(/style="[^"]*opacity:\s*0[;"]/);
+    expect(html).not.toMatch(/style="[^"]*visibility:\s*hidden/);
+  });
+}

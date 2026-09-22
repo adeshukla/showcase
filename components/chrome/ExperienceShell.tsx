@@ -14,7 +14,7 @@ export default function ExperienceShell({
   children: ReactNode;
 }) {
   return (
-    <div className={`theme-${experience.theme} min-h-svh bg-[var(--bg)] text-[var(--fg)]`}>
+    <div className={`experience-shell theme-${experience.theme} min-h-svh bg-[var(--bg)] text-[var(--fg)]`}>
       <ProgressRail />
 
       <Link prefetch={false}

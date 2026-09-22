@@ -10,34 +10,39 @@
  *   what is not cheap is splitting a paragraph by characters, which this
  *   component refuses to do (see `by`).
  *
- * Three things this gets right that most kinetic type gets wrong:
+ * What this gets right that most kinetic type gets wrong:
  *
  *   1. It splits only after `document.fonts.ready`. Splitting before the
  *      webfont lands measures line breaks against the fallback face, and the
- *      reveal masks then sit in the wrong places.
+ *      masks then sit in the wrong places.
  *
  *   2. The accessible text is a real, visually-hidden copy of the string, and
- *      the split fragments live in an `aria-hidden` span beside it.
- *      SplitText's own `aria: "auto"` was tried first and is wrong here: it puts
- *      `aria-label` on the element, and `aria-label` is *prohibited* on elements
- *      with no implicit role — which `<p>` and `<div>` are. Lighthouse flags it
- *      as `aria-prohibited-attr`. This structure works for any tag.
+ *      the split fragments live in an `aria-hidden` span beside it. SplitText's
+ *      own `aria: "auto"` puts `aria-label` on the element, which is prohibited
+ *      on `<p>` and `<div>` (Lighthouse: `aria-prohibited-attr`).
  *
  *   3. `revert()` runs on cleanup and before every re-split, so navigating away
- *      and back does not accumulate DOM nodes.
+ *      and back does not accumulate DOM nodes. A re-split after the reveal has
+ *      played only re-measures; it never replays the entrance.
+ *
+ *   4. GSAP and SplitText are loaded after hydration, never on the critical
+ *      path (lib/motion/load-gsap.ts). If they arrive later than `maxDelay`
+ *      after navigation, the text is left exactly as the reader has already
+ *      been reading it — content that has been on screen for a second and a
+ *      half does not vanish in order to make an entrance.
+ *
+ * Never put this on the route's largest above-the-fold text block: that block
+ * is the LCP element, and hiding its lines in masks moves LCP to the end of
+ * the reveal. docs/DECISIONS.md, 2026-09-22.
  */
 
-import { useRef, type ElementType } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import { useGSAP } from '@gsap/react';
-import { useReducedMotion } from 'motion/react';
+import { useEffect, useRef, type ElementType } from 'react';
+import type { SplitText as SplitTextType } from 'gsap/SplitText';
+import { useReducedMotionPref } from '@/lib/motion/provider';
+import { loadGsap } from '@/lib/motion/load-gsap';
 
 /** Above this length, a character split creates hundreds of nodes for no gain. */
 const MAX_CHARS_FOR_CHAR_SPLIT = 30;
-
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 export interface SplitLinesProps {
   children: string;
@@ -48,6 +53,9 @@ export interface SplitLinesProps {
   /** Seconds between siblings. 40–80 ms is the house range. */
   stagger?: number;
   delay?: number;
+  /** Skip the entrance if the libraries arrive later than this many ms after
+   *  navigation. Use it on anything above the fold. */
+  maxDelay?: number;
   className?: string;
 }
 
@@ -57,74 +65,116 @@ export default function SplitLines({
   by = 'lines',
   stagger = 0.08,
   delay = 0,
+  maxDelay,
   className,
 }: SplitLinesProps) {
   const root = useRef<HTMLElement>(null);
   const visual = useRef<HTMLSpanElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionPref();
 
   const mode = by === 'chars' && children.length < MAX_CHARS_FOR_CHAR_SPLIT ? 'chars' : 'lines';
 
-  useGSAP(
-    () => {
-      const el = visual.current;
-      if (!el || reduced) return;
+  useEffect(() => {
+    const el = visual.current;
+    if (!el || reduced) return;
 
-      let split: SplitText | undefined;
-      let resizeTimer: number | undefined;
-      let lastWidth = window.innerWidth;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
 
-      const build = () => {
-        split?.revert();
-        split = new SplitText(el, {
-          type: mode,
-          linesClass: 'split-line',
-          charsClass: 'split-char',
-          // The container is already aria-hidden and the accessible copy lives
-          // beside it, so SplitText must not add ARIA of its own.
-          aria: 'none',
-        });
+    void Promise.all([loadGsap(), import('gsap/SplitText'), document.fonts.ready]).then(
+      ([{ gsap, ScrollTrigger }, { SplitText }]) => {
+        if (cancelled) return;
+        if (maxDelay !== undefined && performance.now() > maxDelay) return;
 
-        const targets = mode === 'chars' ? split.chars : split.lines;
-        gsap.set(targets, { yPercent: 110 });
-        gsap.to(targets, {
-          yPercent: 0,
-          duration: 0.75,
-          ease: 'expo.out',
-          stagger,
-          delay,
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-        });
-      };
+        gsap.registerPlugin(SplitText);
 
-      // Wrong line breaks are the classic failure: measure after fonts settle.
-      void document.fonts.ready.then(() => {
+        let split: SplitTextType | undefined;
+        let tween: ReturnType<typeof gsap.to> | undefined;
+        let pending: ReturnType<typeof gsap.delayedCall> | undefined;
+        let revealed = false;
+        let resizeTimer: number | undefined;
+        let lastWidth = window.innerWidth;
+
+        const build = () => {
+          pending?.kill();
+          tween?.scrollTrigger?.kill();
+          tween?.kill();
+          split?.revert();
+
+          split = new SplitText(el, {
+            // Characters are split inside lines so each line carries its own mask.
+            type: mode === 'chars' ? 'lines,chars' : 'lines',
+            // A clipping wrapper per line: text rises out of its own line, and
+            // the motion is a transform, not a clip-path animation.
+            mask: 'lines',
+            linesClass: 'split-line',
+            charsClass: 'split-char',
+            // The container is already aria-hidden and the accessible copy
+            // lives beside it, so SplitText must not add ARIA of its own.
+            aria: 'none',
+          });
+
+          // A re-split after the reveal (a resize) only re-measures the lines.
+          if (revealed) return;
+
+          const targets = mode === 'chars' ? split.chars : split.lines;
+          gsap.set(targets, { yPercent: 110 });
+
+          // Create the tween on the next GSAP tick, not now. This code runs at
+          // the end of a long task (chunk load, font wait, split), and the
+          // Lenis wiring sets `lagSmoothing(0)`, so GSAP does not paper over
+          // stalls: a tween stamped with the pre-stall clock found ~1 s already
+          // elapsed on its first tick and jumped straight to the end. The
+          // entrance simply never played. Measured, not guessed —
+          // docs/DECISIONS.md, 2026-09-22.
+          pending = gsap.delayedCall(0, () => {
+            if (cancelled) return;
+            tween = gsap.to(targets, {
+              yPercent: 0,
+              duration: 0.75,
+              ease: 'expo.out',
+              stagger,
+              delay,
+              scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+              onStart: () => {
+                revealed = true;
+              },
+            });
+          });
+        };
+
         build();
         ScrollTrigger.refresh();
-      });
 
-      // Only a width change can move a line break. A mobile URL bar changing
-      // the height must not trigger a re-split.
-      const onResize = () => {
-        if (window.innerWidth === lastWidth) return;
-        lastWidth = window.innerWidth;
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          build();
-          ScrollTrigger.refresh();
-        }, 180);
-      };
+        // Only a width change can move a line break. A mobile URL bar changing
+        // the height must not trigger a re-split.
+        const onResize = () => {
+          if (window.innerWidth === lastWidth) return;
+          lastWidth = window.innerWidth;
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            build();
+            ScrollTrigger.refresh();
+          }, 180);
+        };
+        window.addEventListener('resize', onResize);
 
-      window.addEventListener('resize', onResize);
+        cleanup = () => {
+          window.clearTimeout(resizeTimer);
+          window.removeEventListener('resize', onResize);
+          pending?.kill();
+          tween?.scrollTrigger?.kill();
+          tween?.kill();
+          split?.revert();
+        };
+      },
+    );
 
-      return () => {
-        window.clearTimeout(resizeTimer);
-        window.removeEventListener('resize', onResize);
-        split?.revert();
-      };
-    },
-    { scope: root, dependencies: [children, mode, stagger, delay, reduced] },
-  );
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [children, mode, stagger, delay, maxDelay, reduced]);
 
   if (reduced) {
     return <Tag className={className}>{children}</Tag>;
@@ -133,7 +183,7 @@ export default function SplitLines({
   return (
     <Tag ref={root} className={className}>
       <span className="sr-only">{children}</span>
-      <span ref={visual} aria-hidden="true" style={{ display: 'block', overflow: 'hidden' }}>
+      <span ref={visual} aria-hidden="true" style={{ display: 'block' }}>
         {children}
       </span>
     </Tag>

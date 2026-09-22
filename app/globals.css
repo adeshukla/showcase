@@ -53,7 +53,12 @@
   --scrim: oklch(0.1 0.005 260 / 0.72);
 }
 
-.theme-aether {
+/* The document root takes the experience's theme too — body background,
+   scrollbars, overscroll — so no gap ever shows the dark hub ground behind a
+   light page. Hub cards also carry theme classes, which is why the root
+   matches only .experience-shell. */
+.theme-aether,
+:root:has(.experience-shell.theme-aether) {
   color-scheme: dark;
   --bg: oklch(0.12 0.01 250);
   --bg-raised: oklch(0.16 0.012 250);
@@ -65,7 +70,8 @@
   --scrim: oklch(0.09 0.01 250 / 0.74);
 }
 
-.theme-monolith {
+.theme-monolith,
+:root:has(.experience-shell.theme-monolith) {
   color-scheme: dark;
   --bg: oklch(0.17 0.008 70);
   --bg-raised: oklch(0.22 0.01 70);
@@ -77,7 +83,8 @@
   --scrim: oklch(0.12 0.008 70 / 0.72);
 }
 
-.theme-verso {
+.theme-verso,
+:root:has(.experience-shell.theme-verso) {
   color-scheme: light;
   --bg: oklch(0.96 0.012 85);
   --bg-raised: oklch(0.99 0.008 85);
@@ -89,7 +96,8 @@
   --scrim: oklch(0.96 0.012 85 / 0.78);
 }
 
-.theme-tidepool {
+.theme-tidepool,
+:root:has(.experience-shell.theme-tidepool) {
   color-scheme: light;
   --bg: oklch(0.93 0.02 70);
   --bg-raised: oklch(0.97 0.014 70);
@@ -103,7 +111,8 @@
   --scrim: oklch(0.93 0.02 70 / 0.78);
 }
 
-.theme-halcyon {
+.theme-halcyon,
+:root:has(.experience-shell.theme-halcyon) {
   color-scheme: dark;
   --bg: oklch(0.15 0.01 250);
   --bg-raised: oklch(0.19 0.012 250);
@@ -254,4 +263,108 @@
   --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-body);
+}
+
+/* ---------------------------------------------------------------------------
+   Lenis. It sets `html.lenis-smooth` while it owns scrolling; native smooth
+   scrolling underneath it would make every wheel tick animate twice.
+   ------------------------------------------------------------------------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------------------------------------------------------------------------
+   Verso glyph grid — native CSS scroll-driven reveal. Zero JavaScript.
+   Progressive enhancement only (CLAUDE.md §5): without animation-timeline
+   support, and under reduced motion, the grid is simply its final state.
+   docs/experiences/03-verso.md scene 4.
+   ------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .glyph-cell {
+      animation: glyph-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+  }
+}
+
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.glyph-cell .glyph-code {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glyph-cell .glyph-char {
+    transition: transform var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .glyph-cell .glyph-code {
+    transition: opacity var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .glyph-cell:hover .glyph-char {
+    transform: scale(1.35);
+  }
+}
+
+/* The code point shows on hover for everyone — only the transition is motion. */
+.glyph-cell:hover .glyph-code {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Reveal (components/primitives/Reveal.tsx). The server HTML is always the
+   final, visible state. JS arms only items below the fold; being armed hides
+   them with *no* transition, and only the `shown` state carries one — so an
+   item can never be seen animating out. Opt-in under no-preference only.
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='armed'].reveal-item,
+  [data-reveal='armed'] > .reveal-item {
+    opacity: 0;
+  }
+
+  [data-reveal='armed'][data-variant='rise'].reveal-item,
+  [data-reveal='armed'][data-variant='rise'] > .reveal-item {
+    transform: translateY(1.5rem);
+  }
+
+  [data-reveal='armed'][data-variant='scale'].reveal-item,
+  [data-reveal='armed'][data-variant='scale'] > .reveal-item {
+    transform: scale(0.96);
+  }
+
+  [data-reveal='armed'][data-variant='mask'].reveal-item,
+  [data-reveal='armed'][data-variant='mask'] > .reveal-item {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  [data-reveal='shown'].reveal-item,
+  [data-reveal='shown'] > .reveal-item {
+    transition:
+      opacity var(--dur-base) var(--ease-out-expo),
+      transform var(--dur-base) var(--ease-out-expo),
+      clip-path var(--dur-slow) var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
 }

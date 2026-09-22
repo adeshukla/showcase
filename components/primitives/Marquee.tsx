@@ -5,7 +5,8 @@
  * Owner: the rAF governor (lib/perf/raf-governor.ts). Neither GSAP nor Motion
  *   drives this — it is one `translate3d` written directly, which is cheaper
  *   than a tween and is exactly what the governor exists for.
- * Reduced motion: static. The track renders once, in place, and never moves.
+ * Reduced motion: static, and the items wrap onto as many lines as they need,
+ *   so every one is readable — a frozen single-line strip would hide the rest.
  *   WCAG 2.2.2 (Pause, Stop, Hide) is AA and non-negotiable for a loop.
  * Mobile / low tier: static on low tier; a marquee is decoration, and decoration
  *   is the first thing a low-tier device stops paying for.
@@ -19,9 +20,8 @@
  */
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useReducedMotion } from 'motion/react';
 import { register } from '@/lib/perf/raf-governor';
-import { useDeviceTier } from '@/lib/motion/provider';
+import { useDeviceTier, useReducedMotionPref } from '@/lib/motion/provider';
 
 export interface MarqueeProps {
   children: ReactNode;
@@ -46,7 +46,7 @@ export default function Marquee({
   const track = useRef<HTMLDivElement>(null);
   const offset = useRef(0);
   const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionPref();
   const tier = useDeviceTier();
 
   const still = reduced || tier === 'low';
@@ -89,12 +89,21 @@ export default function Marquee({
       role="group"
       aria-label={label}
     >
-      <div ref={track} className="flex w-max">
-        <div className="flex shrink-0">{children}</div>
-        <div className="flex shrink-0" aria-hidden="true">
+      {still ? (
+        // A frozen single-line strip would hide everything past the edge of the
+        // screen. Static means *all of it readable*, so it wraps, and there is no
+        // duplicate copy because there is no loop to make seamless.
+        <div ref={track} className="flex flex-wrap">
           {children}
         </div>
-      </div>
+      ) : (
+        <div ref={track} className="flex w-max">
+          <div className="flex shrink-0">{children}</div>
+          <div className="flex shrink-0" aria-hidden="true">
+            {children}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
