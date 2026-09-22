@@ -121,6 +121,31 @@ export const credits = [
     attributionRequired: false,
     notes: 'Rendered from the same React Three Fiber scene as the WebGL turn, so still and live match.',
   },
+  {
+    id: 'pexels-tidepool-photography',
+    files: ['img/tidepool/*.webp'],
+    kind: 'image',
+    title: 'Tidepool photography — valley, cherries, plantation, drying beds, roaster, cup, beans',
+    author:
+      'Tiarra Sorte; Michael Burrows; Junpire Nguyen; Speak Media Uganda; cottonbro studio; FFC Aarman',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API (the API would require attribution). Photo ids 32419583, 7125686, 28211567, 37306877, 4820734, 27860686, 4820680. Cropped and graded by scripts/process-tidepool-photos.mjs. No identifiable faces and no third-party brand marks — two otherwise good candidates were rejected for exactly that.',
+  },
+  {
+    id: 'pexels-roasting-drum-footage',
+    files: ['sequences/tidepool/**', 'video/tidepool/*'],
+    kind: 'video',
+    title: 'Close-up of coffee beans in a roasting machine',
+    author: 'Diego Castro Calderon',
+    source: 'https://www.pexels.com/video/close-up-of-coffee-beans-in-roasting-machine-34907986/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct download, 1280x720 at 100fps. Machinery only, no people. Cut to 60 WebP frames for the scroll-scrubbed scene and to a 3s silent loop (webm + mp4, both under 400 KB) for the ambient section.',
+  },
 ] satisfies readonly Credit[];
 
 export function creditsFor(ids: readonly string[]): Credit[] {

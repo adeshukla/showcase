@@ -8,8 +8,11 @@ import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
 import Reveal from '@/components/primitives/Reveal';
 import RoastCurve from '@/app/(experiences)/tidepool/RoastCurve';
-import HeroLandscape from '@/app/(experiences)/tidepool/scenes/HeroLandscape';
 import JourneyTrack from '@/app/(experiences)/tidepool/scenes/JourneyTrack';
+import SceneMount from '@/components/scenes/SceneMount';
+import Parallax from '@/components/primitives/Parallax';
+import Image from 'next/image';
+import AmbientVideo from '@/app/(experiences)/tidepool/scenes/AmbientVideo';
 import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
 
 export const metadata = buildMetadata({
@@ -36,16 +39,38 @@ export default function TidepoolPage() {
     <>
       <JsonLd data={creativeWorkJsonLd(tidepool)} />
 
-      {/* 1. Hero. The h1 is the LCP element; the landscape below it is three
-          parallax layers at -0.18 / -0.08 / +0.06. */}
-      <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
-        <Eyebrow>{tidepool.hero.eyebrow}</Eyebrow>
-        <h1 className="mt-8 text-[length:var(--text-3xl)]">{tidepool.hero.headline}</h1>
-        <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
-          {tidepool.hero.sub}
-        </p>
-        <HeroLandscape />
-      </Section>
+      {/* 1. Hero — full-bleed photography, the headline over a scrim. The image
+          is the LCP element and is marked priority; the parallax is on the
+          picture only, and stops entirely under reduced motion. */}
+      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden">
+        <Parallax speed={0.06} clamp className="absolute inset-0 -z-10" layerClassName="absolute inset-0">
+          <Image
+            src={tidepoolPage.hero.plate.src}
+            alt={tidepoolPage.hero.plate.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="scale-110 object-cover"
+          />
+        </Parallax>
+        {/* Text never sits on raw photography (docs/03-design-system.md §8). */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              'linear-gradient(0deg, var(--bg) 16%, color-mix(in oklch, var(--bg) 92%, transparent) 42%, color-mix(in oklch, var(--bg) 55%, transparent) 68%, transparent 96%)',
+          }}
+        />
+
+        <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[clamp(3rem,8vh,6rem)]">
+          {/* Over photography the muted tone drops below 4.5:1, so the eyebrow
+              takes the foreground colour here. */}
+          <Eyebrow className="text-[var(--fg)]">{tidepool.hero.eyebrow}</Eyebrow>
+          <h1 className="mt-6 text-[length:var(--text-3xl)]">{tidepool.hero.headline}</h1>
+          <p className="prose-measure mt-6 text-[length:var(--text-lg)]">{tidepool.hero.sub}</p>
+        </div>
+      </section>
 
       {/* 2. The journey. Server-rendered as a vertical stack; JourneyTrack turns
           it into a pinned horizontal track only where that is allowed. */}
@@ -82,7 +107,54 @@ export default function TidepoolPage() {
         </div>
       </section>
 
-      {/* 3. Roast curve — the line draws itself as it enters; each mark appears
+      {/* 3. The roast, scrubbed. Real footage of the drum, decoded to frames and
+          drawn to a canvas the scroll drives. Below 1024px, on low tier and
+          under reduced motion this is the poster and the captions instead. */}
+      <Section defer={false} labelledBy="roast-heading" className="pb-12">
+        <Eyebrow>Video, frame by frame</Eyebrow>
+        <h2 id="roast-heading" className="mt-6 text-[length:var(--text-2xl)]">
+          {tidepoolPage.roastSequence.heading}
+        </h2>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.roastSequence.body}</p>
+      </Section>
+
+      <SceneMount name="tidepool/roast" heavy>
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[var(--spacing-section)]">
+          <Plate plate={tidepoolPage.roastSequence.poster} />
+          <ol className="mt-10 grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-3">
+            {tidepoolPage.roastSequence.captions.map((caption, index) => (
+              <li key={caption.id} className="border-t border-[var(--rule)] pt-5">
+                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--accent)]">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <p className="mt-4 text-[length:var(--text-sm)]">{caption.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </SceneMount>
+
+      {/* 4. Ambient loop — a real <video>: muted, inline, preload=none behind a
+          poster, and paused under reduced motion by the PausedVideo wrapper. */}
+      <Section labelledBy="ambient-heading">
+        <div className="grid items-center gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <Eyebrow>The roastery</Eyebrow>
+            <h2 id="ambient-heading" className="mt-6 text-[length:var(--text-2xl)]">
+              {tidepoolPage.ambient.heading}
+            </h2>
+            <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.ambient.body}</p>
+          </div>
+          <AmbientVideo
+            webm={tidepoolPage.ambient.webm}
+            mp4={tidepoolPage.ambient.mp4}
+            poster={tidepoolPage.ambient.poster}
+            label="Coffee beans turning in the drum of a roasting machine."
+          />
+        </div>
+      </Section>
+
+      {/* 5. Roast curve — the line draws itself as it enters; each mark appears
           as the line reaches it. The SVG is the finished chart in the HTML. */}
       <Section labelledBy="curve-heading">
         <Eyebrow>Roast</Eyebrow>

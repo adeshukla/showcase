@@ -1,4 +1,4 @@
-import type { Experience, Tier } from '@/content/types';
+import type { Caption, Experience, Plate, Tier } from '@/content/types';
 
 /** Tidepool — horizontal scroll track + parallax. */
 export const tidepool = {
@@ -27,11 +27,63 @@ export const tidepool = {
       reducedMotion: 'The track un-pins and becomes a vertical stack of the same five panels.',
       fallback: 'Below 1024px and on touch the track is never auto-driven; it stacks vertically so the native gesture is untouched.',
     },
+    {
+      id: 'roast-sequence',
+      mount: 'tidepool/roast',
+      headline: 'Eleven minutes, at your pace',
+      body: 'Sixty frames of real roasting footage, decoded to bitmaps and drawn to a canvas that the scroll drives frame by frame.',
+      reducedMotion: 'The section un-pins and shows one frame as a still, with the captions stacked beneath it.',
+      fallback: 'Below 1024px and on low-tier devices the canvas never mounts and not one frame is fetched; the poster and captions are the section.',
+    },
   ],
-  credits: ['google-fonts-fraunces', 'google-fonts-inter'],
+  credits: [
+    'google-fonts-fraunces',
+    'google-fonts-inter',
+    'pexels-tidepool-photography',
+    'pexels-roasting-drum-footage',
+  ],
 } satisfies Experience;
 
 export const tidepoolPage = {
+  hero: {
+    plate: {
+      src: '/img/tidepool/hero-valley.webp',
+      alt: 'Terraced coffee plantations running down a green hillside.',
+      width: 1920,
+      height: 1080,
+      note: 'Pexels, graded to the theme. The route LCP image.',
+    } satisfies Plate,
+  },
+
+  /** The scroll-scrubbed sequence: real footage of beans in the drum.
+   *  60 frames over a 200svh pin is 30px of scroll per frame. */
+  roastSequence: {
+    heading: 'Eleven minutes, at your pace',
+    body: 'This is the drum on a Tuesday, filmed at 100 frames a second and cut to sixty. Scroll it forwards and back — the beans move when you move, because the whole clip is sitting in memory as frames rather than playing as video.',
+    frameCount: 60,
+    pinHeight: 200,
+    poster: {
+      src: '/video/tidepool/roast-poster.webp',
+      alt: 'Roasted coffee beans turning inside the drum of a roasting machine.',
+      width: 576,
+      height: 324,
+      note: 'Poster frame of the same clip.',
+    } satisfies Plate,
+    captions: [
+      { id: 'charge', at: 0.12, text: 'Charge. The drum is at 190°C and the beans drop the temperature by a hundred degrees in ninety seconds.' },
+      { id: 'yellow', at: 0.5, text: 'Yellowing, around six minutes. The grassy smell goes and the beans start to smell like bread.' },
+      { id: 'crack', at: 0.86, text: 'First crack at 9:04. From here we have about two and a half minutes to decide what this coffee is.' },
+    ] satisfies readonly Caption[],
+  },
+
+  ambient: {
+    heading: 'Tuesdays, on the drum',
+    body: 'Twelve kilos at a time, logged and published.',
+    webm: '/video/tidepool/roast-loop.webm',
+    mp4: '/video/tidepool/roast-loop.mp4',
+    poster: '/video/tidepool/roast-poster.webp',
+  },
+
   journey: {
     heading: 'From a farm to your Tuesday',
     panels: [
@@ -43,10 +95,10 @@ export const tidepoolPage = {
         body: 'Huila, Nyeri, Yirgacheffe, Antigua and one small lot from Sumatra we buy when it is good and skip when it is not. Every bag says which farm, which lot, and what we paid for it. The last part is unusual and it should not be.',
         plate: {
           src: '/img/tidepool/panel-origin.webp',
-          alt: 'Coffee cherries drying on a raised bed in morning sun.',
+          alt: 'A woven basket heaped with freshly picked red coffee cherries.',
           width: 1200,
-          height: 1500,
-          note: 'Warm daylight, shallow depth of field, graded to clay and tidal blue.',
+          height: 800,
+          note: 'Pexels, graded by scripts/process-tidepool-photos.mjs.',
         },
       },
       {
@@ -57,10 +109,10 @@ export const tidepoolPage = {
         body: 'Higher grows slower, and slower grows denser. A dense bean takes heat differently, holds acidity, and forgives a roaster less. We buy high and then have to earn it on the drum.',
         plate: {
           src: '/img/tidepool/panel-altitude.webp',
-          alt: 'Terraced coffee plants on a steep hillside above cloud.',
+          alt: 'A hillside coffee plantation above a valley, drying structures in the foreground.',
           width: 1200,
-          height: 1500,
-          note: 'Landscape, high altitude, cool blues in the distance against warm foreground.',
+          height: 800,
+          note: 'Pexels, graded by scripts/process-tidepool-photos.mjs.',
         },
       },
       {
@@ -71,10 +123,10 @@ export const tidepoolPage = {
         body: 'Washed for clarity, natural when the farm does it properly and the fruit is worth showing. We do not buy experimental ferments. They are interesting once and then you have to drink the rest of the bag.',
         plate: {
           src: '/img/tidepool/panel-process.webp',
-          alt: 'Parchment coffee being raked across a drying patio.',
+          alt: 'Coffee cherries spread across raised drying beds in full sun.',
           width: 1200,
-          height: 1500,
-          note: 'Texture-forward, hands acceptable, no recognisable faces.',
+          height: 800,
+          note: 'Pexels, graded by scripts/process-tidepool-photos.mjs.',
         },
       },
       {
@@ -85,10 +137,10 @@ export const tidepoolPage = {
         body: 'First crack at around nine minutes, drop between eleven and twelve depending on the lot. We log every batch and publish the curve. If a roast goes long we sell it as what it is rather than renaming it.',
         plate: {
           src: '/img/tidepool/panel-roast.webp',
-          alt: 'Beans tumbling in the cooling tray of a drum roaster.',
+          alt: 'Roasted beans turning in the cooling tray of a drum roaster.',
           width: 1200,
-          height: 1500,
-          note: 'Warm interior light, motion blur acceptable, machinery detail.',
+          height: 800,
+          note: 'Pexels, graded by scripts/process-tidepool-photos.mjs.',
         },
       },
       {
@@ -99,10 +151,10 @@ export const tidepoolPage = {
         body: 'Rest it. Grind it coarse for filter, finer than you think for espresso, and use more coffee than the packet says. If it tastes thin, that is almost always the answer.',
         plate: {
           src: '/img/tidepool/panel-cup.webp',
-          alt: 'A ceramic cup of filter coffee on a linen cloth beside a paper bag.',
+          alt: 'A cup of coffee seen from above, latte art in a white ceramic cup.',
           width: 1200,
-          height: 1500,
-          note: 'Ceramic and paper, soft daylight, the brand palette in one frame.',
+          height: 800,
+          note: 'Pexels, graded by scripts/process-tidepool-photos.mjs.',
         },
       },
     ],

@@ -29,6 +29,9 @@ export interface ParallaxProps {
   /** Halve the travel so the layer stays inside its container. Default on. */
   clamp?: boolean;
   className?: string;
+  /** Class for the moving layer itself. A `fill` image needs this to be
+   *  positioned and sized (`absolute inset-0`), or it has nothing to fill. */
+  layerClassName?: string;
 }
 
 const MAX_SPEED = 0.4;
@@ -36,7 +39,13 @@ const MAX_SPEED = 0.4;
  *  short screens rather than exaggerated on tall ones. */
 const NOMINAL_VIEWPORT = 900;
 
-export default function Parallax({ children, speed = -0.15, clamp = true, className }: ParallaxProps) {
+export default function Parallax({
+  children,
+  speed = -0.15,
+  clamp = true,
+  className,
+  layerClassName,
+}: ParallaxProps) {
   const root = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionPref();
@@ -81,7 +90,9 @@ export default function Parallax({ children, speed = -0.15, clamp = true, classN
 
   return (
     <div ref={root} className={className}>
-      <div ref={layer}>{children}</div>
+      <div ref={layer} className={layerClassName}>
+        {children}
+      </div>
     </div>
   );
 }

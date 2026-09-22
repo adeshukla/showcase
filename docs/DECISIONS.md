@@ -676,3 +676,43 @@ Lighthouse, mobile profile, median of 3, against the deployment:
 **These supersede every local table above as the baseline.** The local figures
 carried ~475 ms of `next start` TTFB on Windows. Aether's 35 ms local overshoot
 is resolved — nothing was cut. Verso now meets its brief's stricter 2.0 s.
+
+---
+
+## 2026-09-22 — Real media, starting with Tidepool
+
+Feedback: the pages look alike, there is too little animation, and the
+"video scroll" is a generated blob rather than real footage. All fair.
+
+**Real footage is now on the site.** A Pexels-licensed clip of beans turning in
+a roasting drum (Diego Castro Calderon, machinery only, no people) is used two
+ways on /tidepool:
+
+- **Scroll-scrubbed frames** — the signature technique, now with real video.
+  1280×720 at 100fps, cut to **60 frames at 1000px**: 90 frames came to 9.92 MB
+  against a 5 MB cap, so frame count went first, as the escalation rule says.
+  4.38 MB desktop / 2.05 MB mobile, 30px of scroll per frame at a 200svh pin.
+- **A real `<video>`** — a 3s silent loop, webm 376 KB + mp4 311 KB, both inside
+  the 400 KB budget. `preload="none"`, poster first, paused offscreen, and
+  under reduced motion the sources are never even attached.
+
+**Seven photographs** replace seven empty plates, graded to one look by
+`scripts/process-tidepool-photos.mjs` (desaturate, warm wash, matched crops).
+Two otherwise-good candidates were rejected on inspection: one showed a real
+brand's packaging, one a person with branded bags — a real trademark on a
+fictional brand is the one thing this project must not ship.
+
+**ffmpeg** is now a dev dependency (`ffmpeg-static`), so `pnpm frames` works
+with no system install; it was written against a PATH ffmpeg that did not exist
+on this machine.
+
+**Fixed on the way:** `Parallax` had no way to size its moving layer, so a
+`fill` image inside it rendered at zero height — the hero photo was invisible
+until `layerClassName` was added. And the hero eyebrow in muted tone over
+photography fails contrast, so it takes the foreground colour there.
+
+**Still open from the same feedback:** the five pages still share one structural
+skeleton, animation density is still low outside Verso and Tidepool, and
+/aether's sequence is still a generated stand-in — free stock has no locked-off
+product turntable (every sneaker clip has a person in it), so that one needs
+either a rendered 3D product or licensed footage.

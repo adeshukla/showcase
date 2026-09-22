@@ -10,9 +10,11 @@
  *            size distribution, total MB against the 5 MB cap, and the scroll
  *            distance per frame against the 25–50px band.
  *
- * ffmpeg is not vendored. If it is not on PATH this script says so and exits.
+ * ffmpeg comes from PATH when available, else from the `ffmpeg-static` dev
+ * dependency, so the pipeline runs with no system ffmpeg installed.
  */
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -28,29 +30,41 @@ const PER_FRAME_MIN_KB = 40;
 const PER_FRAME_MAX_KB = 80;
 const SCROLL_BAND = [25, 50];
 
-function requireFfmpeg() {
-  const probe = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
-  if (probe.error) {
-    console.error(
-      'ffmpeg is not on PATH.\n' +
-        '  Windows:  winget install Gyan.FFmpeg\n' +
-        '  macOS:    brew install ffmpeg\n' +
-        '  Linux:    apt install ffmpeg',
-    );
-    process.exit(1);
+/** PATH ffmpeg if there is one, otherwise the bundled `ffmpeg-static` build,
+ *  so this runs on a machine with no system ffmpeg. */
+function ffmpegPath() {
+  if (!spawnSync('ffmpeg', ['-version']).error) return 'ffmpeg';
+  try {
+    const bundled = createRequire(import.meta.url)('ffmpeg-static');
+    if (bundled && !spawnSync(bundled, ['-version']).error) return bundled;
+  } catch {
+    /* fall through to the message below */
   }
+  console.error(
+    'No ffmpeg found. Run `pnpm install` (ffmpeg-static is a dev dependency), or:\n' +
+      '  Windows:  winget install Gyan.FFmpeg\n' +
+      '  macOS:    brew install ffmpeg\n' +
+      '  Linux:    apt install ffmpeg',
+  );
+  process.exit(1);
 }
 
+let FFMPEG = 'ffmpeg';
+
 function run(cmdArgs) {
-  const result = spawnSync('ffmpeg', cmdArgs, { stdio: 'inherit' });
+  const result = spawnSync(FFMPEG, cmdArgs, { stdio: 'inherit' });
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
 function extract() {
-  requireFfmpeg();
+  FFMPEG = ffmpegPath();
   const input = flag('in');
   const slug = flag('slug');
   const fps = flag('fps', '20');
+  // Never upscale: a 1280px source stays 1280px.
+  const wide = flag('width', '1600');
+  const narrow = String(Math.round(Number(wide) / 2));
+  const quality = flag('quality', '80');
   if (!input || !slug) {
     console.error('Usage: pnpm frames --extract --in raw/clip.mp4 --slug aether [--fps 20]');
     process.exit(1);
@@ -62,18 +76,18 @@ function extract() {
 
   // fps=N spreads frames across the WHOLE clip. -vframes would take the first N
   // and stop — a common and silent mistake.
-  console.log('→ desktop set (1600px, q80)');
+  console.log(`→ desktop set (${wide}px, q${quality})`);
   run([
     '-y', '-i', input,
-    '-vf', `fps=${fps},scale=1600:-2`,
-    '-c:v', 'libwebp', '-quality', '80',
+    '-vf', `fps=${fps},scale=${wide}:-2`,
+    '-c:v', 'libwebp', '-quality', quality,
     `${base}/desktop/frame-%04d.webp`,
   ]);
 
-  console.log('→ mobile set (800px, q78)');
+  console.log(`→ mobile set (${narrow}px, q78)`);
   run([
     '-y', '-i', input,
-    '-vf', `fps=${fps},scale=800:-2`,
+    '-vf', `fps=${fps},scale=${narrow}:-2`,
     '-c:v', 'libwebp', '-quality', '78',
     `${base}/mobile/frame-%04d.webp`,
   ]);
@@ -81,7 +95,7 @@ function extract() {
   console.log('→ poster');
   run([
     '-y', '-i', input, '-ss', '00:00:01.5', '-frames:v', '1',
-    '-vf', 'scale=1600:-2', '-c:v', 'libwebp', '-quality', '85',
+    '-vf', `scale=${wide}:-2`, '-c:v', 'libwebp', '-quality', '85',
     `${base}/poster.webp`,
   ]);
 

@@ -29,6 +29,10 @@ export const sceneRegistry: Record<string, ComponentType<SceneProps>> = {
   'aether/sequence': dynamic(() => import('@/app/(experiences)/aether/scenes/ScrubProductScene'), {
     ssr: false,
   }),
+  'tidepool/roast': dynamic(
+    () => import('@/app/(experiences)/tidepool/scenes/RoastSequenceScene'),
+    { ssr: false },
+  ),
   'monolith/turn': dynamic(() => import('@/app/(experiences)/monolith/scenes/ClockTurnScene'), {
     ssr: false,
   }),
