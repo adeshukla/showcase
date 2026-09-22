@@ -5,7 +5,7 @@
  * Owner: GSAP, through StickyStage (pin + scrub). Drawing happens in the scrub
  *   callback — there is no rAF loop to cancel, because nothing draws unless the
  *   reader scrolls.
- * Reduced motion / below 1024px / low tier: never mounted — SceneMount keeps
+ * Reduced motion / low tier: never mounted — SceneMount keeps
  *   the server-rendered poster and captions instead.
  *
  * The Apple pattern, done to budget (docs/05-performance-and-accessibility.md §5):
@@ -35,9 +35,13 @@ export interface SequenceCaption {
   text: string;
 }
 
+/** Which frame set to fetch. `portrait` is a differently *framed* sequence, not
+ *  a differently sized one — see scripts/portrait-frames.mjs. */
+export type FrameSet = 'desktop' | 'mobile' | 'portrait';
+
 export interface CanvasSequenceProps {
-  /** e.g. (i) => `/sequences/aether/desktop/frame-${pad(i)}.webp`, 1-indexed. */
-  frameUrl: (index: number, tier: Tier) => string;
+  /** e.g. (i, set) => `/sequences/aether/${set}/frame-${pad(i)}.webp`, 1-indexed. */
+  frameUrl: (index: number, set: FrameSet) => string;
   frameCount: number;
   /** svh of scroll the pin consumes. 300 for 90 frames ≈ 30px per frame. */
   height?: number;
@@ -53,6 +57,19 @@ export interface CanvasSequenceProps {
 
 /** How far either side of its beat a caption is visible, in progress units. */
 const CAPTION_SPAN = 0.14;
+
+/** Cover-fit is abandoned for letterboxing once it would magnify the frame this
+ *  many times more than fitting it whole — i.e. once the crop is severe enough
+ *  that the reader is looking at a blown-up detail instead of the shot. */
+const MAX_CROP_RATIO = 1.45;
+
+/** A viewport taller than it is wide gets the portrait set. This is the shape of
+ *  the window, not the class of the device: a phone held sideways is a
+ *  landscape viewport and wants the landscape shot. */
+function chooseSet(tier: Tier): FrameSet {
+  if (window.innerHeight > window.innerWidth) return 'portrait';
+  return tier === 'high' ? 'desktop' : 'mobile';
+}
 
 const yieldToMain = () =>
   new Promise<void>((resolve) => {
@@ -95,10 +112,19 @@ export default function CanvasSequence({
     const ctx = el?.getContext('2d');
     const bitmap = nearestLoaded(frames.current, index);
     if (!el || !ctx || !bitmap) return;
-    // Cover-fit: fill the canvas, crop the overflow, centre it.
-    const scale = Math.max(el.width / bitmap.width, el.height / bitmap.height);
+
+    const cover = Math.max(el.width / bitmap.width, el.height / bitmap.height);
+    const contain = Math.min(el.width / bitmap.width, el.height / bitmap.height);
+    // Cover-fit fills the frame, which is right on a landscape viewport where
+    // the crop is a few percent. On a portrait phone it throws away two thirds
+    // of a 16:9 frame and upscales what is left past the source resolution —
+    // the product ends up cropped in half and visibly soft. Past that point,
+    // letterbox instead: the whole frame, at its own resolution, on the page's
+    // own background. docs/DECISIONS.md, 2026-09-23.
+    const scale = cover / contain > MAX_CROP_RATIO ? contain : cover;
     const w = bitmap.width * scale;
     const h = bitmap.height * scale;
+    ctx.clearRect(0, 0, el.width, el.height);
     ctx.drawImage(bitmap, (el.width - w) / 2, (el.height - h) / 2, w, h);
   }, []);
 
@@ -123,10 +149,11 @@ export default function CanvasSequence({
     let cancelled = false;
     const list: (ImageBitmap | undefined)[] = new Array(frameCount);
     frames.current = list;
+    const set = chooseSet(tier);
     const drawWidth = Math.round((canvas.current?.clientWidth || window.innerWidth) * cappedDpr());
 
     const load = async (i: number) => {
-      const response = await fetch(frameUrl(i + 1, tier));
+      const response = await fetch(frameUrl(i + 1, set));
       if (!response.ok) throw new Error(`frame ${i + 1}: ${response.status}`);
       const blob = await response.blob();
       const bitmap = await createImageBitmap(blob, {

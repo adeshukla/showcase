@@ -65,7 +65,7 @@ export default function SceneMount({
     motionReady &&
     !reducedMotion &&
     !failed &&
-    (!heavy || allowsHeavyScene(tier, window.innerWidth, reducedMotion));
+    (!heavy || allowsHeavyScene(tier, reducedMotion));
 
   const shouldMount = permitted && near && Scene !== undefined;
   const showScene = shouldMount && sceneReady;

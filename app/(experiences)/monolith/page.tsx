@@ -44,10 +44,11 @@ export default function MonolithPage() {
       {/*
         2. The turn.
 
-        On a capable desktop, SceneMount swaps the caption list for a real-time
-        3D clock pinned for 250svh, turned by the scroll. The captions stay in the
-        HTML as the text equivalent; reduced motion, below 1024px, low tier, no
-        WebGL and no JS all land on exactly this list.
+        On any capable device — phone included, at a DPR capped to 1.5 —
+        SceneMount swaps the caption list for a real-time 3D clock pinned for
+        250svh, turned by the scroll. The captions stay in the HTML as the text
+        equivalent; reduced motion, low tier, no WebGL and no JS all land on
+        exactly this list.
       */}
       <Section labelledBy="turn-heading" className="pb-12">
         <Eyebrow>{monolith.technique}</Eyebrow>

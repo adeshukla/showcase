@@ -6,11 +6,11 @@
  *   scrub writes progress into a ref and calls `invalidate()`; R3F renders one
  *   frame per change. `frameloop="demand"` — **the loop never runs
  *   continuously**, and when the stage is offscreen it is `"never"`.
- * Reduced motion / below 1024px / low tier / no WebGL / context lost: never
+ * Reduced motion / low tier / no WebGL / context lost: never
  *   mounted, or unmounted via onFail — SceneMount keeps the still and the three
  *   captions. No model or environment file exists to be requested: the clock
  *   is built from primitives and lit by in-scene light panels.
- * Mid tier ≥1024px: DPR capped at 1.5.
+ * Mid tier, which includes every capable phone: DPR capped at 1.5.
  *
  * Mounted only through SceneMount (name "monolith/turn", heavy).
  *

@@ -2,7 +2,7 @@
  * PipelineDiagram
  * Owner: nobody here — this is a Server Component. PipelineScene (client)
  *   animates it by finding the hooks below.
- * Reduced motion / below 1024px / no JS: this markup, which is the finished
+ * Reduced motion / low tier / no JS: this markup, which is the finished
  *   diagram.
  *
  * **The static markup is the complete, final diagram.** The scene hides

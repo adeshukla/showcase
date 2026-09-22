@@ -34,8 +34,8 @@ const rules = [
     body: 'Nothing animates width, height, top, left, margin or padding. No preemptive will-change. Everything that moves during a scroll runs on the compositor.',
   },
   {
-    title: 'Mobile degrades, it does not shrink',
-    body: 'Below 1024px and on low-tier devices, the image sequence becomes a static poster and the WebGL scene never mounts — no frame, model or HDRI byte is requested at all. That is a runtime decision from real device signals, not a media query.',
+    title: 'Capability decides, not screen size',
+    body: 'A phone runs the same scenes a laptop does — the image sequence against a half-size frame set, the WebGL scene at a device pixel ratio capped to 1.5. What switches them off is a device that says it cannot cope: save-data, a 2G connection, too few cores. On those the sequence becomes a static poster and the WebGL scene never mounts, and not one frame, model or HDRI byte is requested. That is a runtime decision from real device signals, not a media query.',
   },
   {
     title: 'The budget is enforced, not intended',

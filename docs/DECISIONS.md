@@ -819,3 +819,89 @@ Two things the same feedback is about, still open and honestly still bad:
 
 Both are asset problems, not motion problems, and neither is solved by more
 animation.
+
+---
+
+## 2026-09-23 — The 1024px floor is gone. A phone runs the scenes.
+
+Reported, after the `content-visibility` fix, as "nothing is fixed… they all
+now static pages". Two separate causes, and I had only shipped a fix for
+neither — the first was committed but never deployed, and the second I had
+described in prose instead of fixing.
+
+**The deploy.** The `content-visibility` fix was committed and then reported as
+done without being pushed to Vercel. The live site was still the broken build.
+There is no clever lesson here: verify against the URL the reader is actually
+looking at, not against localhost.
+
+**The floor.** `allowsHeavyScene` refused any viewport under 1024px:
+
+```ts
+if (viewportWidth < HEAVY_SCENE_MIN_WIDTH) return false;
+```
+
+`JourneyTrack` and `PipelineScene` carried the same test independently. So on a
+phone: no canvas scrub on /aether, no WebGL on /monolith, no scrub and no
+horizontal track on /tidepool, no pipeline on /halcyon. Five pages whose entire
+purpose is motion, serving five static posters, to the devices most people use.
+
+The whole desktop-only test suite stayed green throughout, because every test
+ran at desktop width. That is the actual failure — not the constant, the fact
+that nothing looked at a phone.
+
+Capability now decides. `low` tier still serves the fallback and still fetches
+nothing, and it is still a runtime decision from real signals — save-data, a
+2G connection, fewer than four cores — but a modern phone is `mid` and runs the
+scenes. `computeTier` no longer demotes on a coarse pointer under 768px either;
+that was width again, wearing a different hat.
+
+### Portrait frame sets
+
+Enabling the scrub on a phone immediately showed why the floor had felt
+reasonable. A 16:9 frame in a 9:19.5 viewport has no good fit:
+
+- **cover** throws away two thirds of the frame and magnifies the rest past its
+  own resolution — the shoe arrived cropped in half and visibly soft;
+- **contain** is sharp and leaves the subject a postage stamp in a field of
+  background.
+
+Both were rendered and looked at on a phone viewport. The answer is a second
+sequence framed for the device, which is what Apple ships:
+
+- `scripts/portrait-frames.mjs` centre-crops **from the original video**, not
+  from the desktop frames, so it is a crop of full-resolution source rather
+  than an upscale of a downscale. Tidepool: 60 frames, 540×960, 2.44 MB.
+- `scripts/render-aether-sequence.mjs --portrait` re-renders with a portrait
+  camera. Aether: 90 frames, 560×1120, **684 KB**.
+
+`CanvasSequence` picks the set from the *viewport's shape*, not the device
+class — a phone held sideways is a landscape viewport and wants the landscape
+shot.
+
+**The camera took three attempts, for a reason worth writing down.** three.js
+`fov` is the **vertical** angle, so a 1:2 frame sees barely 15° across, and a
+shoe is a wide object. Framing by eye moved the camera *closer* each time and
+kept clipping the toe. Solving it instead —
+`distance = (width / 2) / tan(atan(tan(fov / 2) × aspect))` — gives 12 units,
+double what looked right. The formula is in the scene file.
+
+`CanvasSequence.draw` also letterboxes rather than cover-fitting once cover
+would magnify the frame more than 1.45× what fitting it whole would, so a
+viewport shape with no matching set degrades to sharp-and-small instead of
+cropped-and-soft.
+
+### Also
+
+`ScrollTrigger.config({ ignoreMobileResize: true })`, in `loadGsap`. A mobile
+URL bar collapsing changes the viewport height on nearly every change of scroll
+direction; untreated, ScrollTrigger reads each as a resize, refreshes, and every
+pin on the page jumps under the thumb.
+
+### Gate
+
+`tests/mobile.spec.ts`, at 390×844:
+- each heavy scene reaches `data-scene-state="ready"`;
+- the scrub draws **more than ten distinct frames**, sampled as real pixels from
+  the middle of the canvas — a scene that mounts and then paints one frame
+  forever passes everything else;
+- the portrait set is the one fetched, and the landscape sets are not.

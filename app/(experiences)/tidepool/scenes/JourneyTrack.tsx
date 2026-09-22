@@ -5,9 +5,12 @@
  * Owner: GSAP, through StickyStage (pin + scrub). The track moves by **one
  *   transform on one element**, written from the scrub callback. No per-panel
  *   transforms, no React render while scrolling.
- * Reduced motion / below 1024px / low tier / no JS: the server-rendered
- *   vertical stack of the same five panels. Never an auto-driven horizontal
- *   track on touch — it would fight the native gesture.
+ * Reduced motion / low tier / no JS: the server-rendered vertical stack of the
+ *   same five panels.
+ *
+ * The track runs on phones too. It is driven by *vertical* scroll against a pin,
+ * so the native gesture is the one the reader already makes — nothing is
+ * hijacked, and the panels simply move sideways as the page moves down.
  *
  * The panels are rendered by the server and passed in as `children`; this
  * component only enhances them. Every heading and paragraph is therefore in
@@ -20,7 +23,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import StickyStage from '@/components/primitives/StickyStage';
 import { useMotionState } from '@/lib/motion/provider';
-import { HEAVY_SCENE_MIN_WIDTH } from '@/lib/perf/device-tier';
 
 export interface JourneyTrackProps {
   children: ReactNode;
@@ -39,7 +41,7 @@ export default function JourneyTrack({ children, labels }: JourneyTrackProps) {
   // `ready` is false on the server and during hydration, so `window` is only
   // read on the client. Width *demotes*, never promotes.
   const horizontal =
-    ready && !reducedMotion && tier !== 'low' && window.innerWidth >= HEAVY_SCENE_MIN_WIDTH;
+    ready && !reducedMotion && tier !== 'low';
 
   const distance = useCallback(() => {
     const el = track.current;

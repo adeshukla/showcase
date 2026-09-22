@@ -5,7 +5,7 @@
  * Owner: GSAP — one scrubbed timeline through StickyStage, plus MotionPath
  *   (the travelling dot) and MorphSVG (the state node), all loaded after
  *   hydration.
- * Reduced motion / below 1024px / low tier / no JS: the server-rendered
+ * Reduced motion / low tier / no JS: the server-rendered
  *   diagram, complete and still. No pin, no dot, no morph.
  *
  * The diagram is server-rendered and passed in as `children`. This component
@@ -19,7 +19,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import StickyStage from '@/components/primitives/StickyStage';
 import { useMotionState } from '@/lib/motion/provider';
 import { loadGsap } from '@/lib/motion/load-gsap';
-import { HEAVY_SCENE_MIN_WIDTH } from '@/lib/perf/device-tier';
 import { STATE_SHAPES } from '@/app/(experiences)/halcyon/pipeline-shapes';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -32,7 +31,7 @@ export default function PipelineScene({ children }: { children: ReactNode }) {
   const { reducedMotion, tier, ready } = useMotionState();
 
   const enabled =
-    ready && !reducedMotion && tier !== 'low' && window.innerWidth >= HEAVY_SCENE_MIN_WIDTH;
+    ready && !reducedMotion && tier !== 'low';
 
   useEffect(() => {
     const el = root.current;

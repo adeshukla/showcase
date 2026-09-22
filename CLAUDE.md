@@ -51,9 +51,15 @@ These are failure conditions, not preferences. A PR that breaks one does not shi
 4. **Every heavy scene is gated**: dynamic import with `ssr: false` (called from
    a Client Component) + IntersectionObserver init + rAF cancelled when
    offscreen + fixed-dimension skeleton to prevent CLS.
-5. **Mobile degrades, it does not merely shrink.** Image sequences become a
-   static hero image. WebGL becomes a pre-rendered poster or a short looping
-   video. This is decided at runtime, not by CSS alone.
+5. **A phone gets the motion, not a poster of it.** Capability decides, not
+   screen width: save-data, a slow connection or too few cores drop a device to
+   `low` tier and it serves the static fallback. Everything else runs the
+   scenes — the canvas sequence against a portrait frame set framed for the
+   device, WebGL at a DPR capped to 1.5. This is decided at runtime from real
+   signals, never by a media query. A 1024px floor was tried and it switched
+   the site off for most of its visitors (docs/DECISIONS.md, 2026-09-23).
+   `tests/mobile.spec.ts` is the gate: it asserts each heavy scene reaches
+   `ready` at 390px **and** that the scrub draws more than ten distinct frames.
 6. **Performance budget is enforced in CI** (see `docs/05-performance-and-accessibility.md`).
    LCP < 2.5s, INP < 200ms, CLS < 0.1 on a throttled mid-range Android profile.
 7. **Two wow techniques per page, maximum.** If a page needs a third, cut one.

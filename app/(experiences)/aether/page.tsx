@@ -41,11 +41,12 @@ export default function AetherPage() {
       {/*
         2. The scrub.
 
-        On a capable desktop, SceneMount swaps the poster and caption list for a
-        90-frame canvas sequence pinned for 300svh. The poster and all three
-        captions stay in the HTML permanently as the text equivalent; under
-        reduced motion, below 1024px, on low tier and with no JS, they *are* the
-        scene and not one frame is requested.
+        On any capable device — phone included — SceneMount swaps the poster and
+        caption list for a 90-frame canvas sequence pinned for 300svh, against
+        the 800px frame set on mobile. The poster and all three captions stay in
+        the HTML permanently as the text equivalent; under reduced motion, on
+        low tier and with no JS, they *are* the scene and not one frame is
+        requested.
       */}
       <Section labelledBy="sequence-heading" className="pb-12">
         <Eyebrow>{aether.technique}</Eyebrow>

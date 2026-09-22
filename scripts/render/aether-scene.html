@@ -42,8 +42,13 @@
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-  const W = 1600;
-  const H = 900;
+  // Landscape by default; `?portrait` renders the frame set a phone needs,
+  // with the camera pulled in so the shoe fills a 9:16 frame instead of
+  // floating in the middle of a letterbox. scripts/portrait-frames.mjs explains
+  // why a second set exists at all.
+  const PORTRAIT = location.search.includes('portrait');
+  const W = PORTRAIT ? 560 : 1600;
+  const H = PORTRAIT ? 1120 : 900;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -64,10 +69,19 @@
   // to mid-grey, which is how the first pass lost the brand's near-black.
   scene.environmentIntensity = 0.42;
 
-  // A long lens, close in: product photography, not a wide-angle snapshot.
-  const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
-  camera.position.set(0, 1.15, 7.6);
-  camera.lookAt(0, 0.12, 0);
+  // A long lens, well back: product photography, not a wide-angle snapshot.
+  //
+  // three.js `fov` is the VERTICAL angle, so a 1:2 frame sees barely 15° across
+  // — and a shoe is a wide object. Framing the portrait set by eye put the
+  // camera closer and closer and kept clipping the toe; the distance has to be
+  // solved for the width instead:
+  //   halfWidthAngle = atan(tan(fov/2) * aspect)
+  //   distance       = (subjectWidth / 2) / tan(halfWidthAngle)
+  // With fov 30°, aspect 0.5 and a 2.45-unit shoe wanting ~30% margin, that is
+  // ~12 units back, not the 6 that looked right in the viewport.
+  const camera = new THREE.PerspectiveCamera(PORTRAIT ? 30 : 24, W / H, 0.1, 100);
+  camera.position.set(0, PORTRAIT ? 1.5 : 1.15, PORTRAIT ? 12 : 7.6);
+  camera.lookAt(0, PORTRAIT ? 0.05 : 0.12, 0);
 
   // ── Lights: one hard key, one cool rim, a soft fill ──────────────────────
   const key = new THREE.DirectionalLight('#fff6ec', 2.6);

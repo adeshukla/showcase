@@ -17,8 +17,11 @@ export interface TierSignals {
   viewportWidth?: number | undefined;
 }
 
-/** Width below which heavy scenes always serve their fallback, whatever the tier. */
-export const HEAVY_SCENE_MIN_WIDTH = 1024;
+/** Width at or above which a device can qualify as `high` — the full-size
+ *  frame sets and the uncapped DPR. It is *not* a gate on whether a heavy
+ *  scene runs at all; that is `allowsHeavyScene`, and it asks about capability
+ *  rather than width. docs/DECISIONS.md, 2026-09-23. */
+export const HIGH_TIER_MIN_WIDTH = 1024;
 
 export function computeTier(s: TierSignals): Tier {
   // Hard demotions first — these override hardware entirely.
@@ -30,10 +33,12 @@ export function computeTier(s: TierSignals): Tier {
   const width = s.viewportWidth ?? 1440;
   const coarse = s.coarsePointer ?? false;
 
-  const isHigh = cores >= 8 && memory >= 8 && !coarse && width >= HEAVY_SCENE_MIN_WIDTH;
+  const isHigh = cores >= 8 && memory >= 8 && !coarse && width >= HIGH_TIER_MIN_WIDTH;
   if (isHigh) return 'high';
 
-  const isMid = (cores >= 4 && memory >= 4) || (coarse && width >= 768);
+  // A modern phone is a `mid` device, not a `low` one. It runs the scenes at
+  // the mobile frame set and a capped DPR.
+  const isMid = cores >= 4 && memory >= 4;
   if (isMid) return 'mid';
 
   return 'low';
@@ -68,9 +73,18 @@ export function cappedDpr(): number {
   return Math.min(window.devicePixelRatio || 1, 2);
 }
 
-/** Heavy scenes (canvas sequence, WebGL) are permitted only here. */
-export function allowsHeavyScene(tier: Tier, viewportWidth: number, reducedMotion: boolean): boolean {
+/**
+ * Heavy scenes (canvas sequence, WebGL) are permitted only here.
+ *
+ * There is deliberately no viewport-width test. A 1024px floor meant every
+ * phone got a static poster on every route, which is the whole site's reason
+ * for existing switched off for most of its visitors. A phone that reports
+ * four cores and 4 GB is a `mid` device and runs the mobile frame set at a
+ * capped DPR; a phone on save-data or a 2G connection is `low` and still gets
+ * the poster. Capability decides, not screen size.
+ * docs/DECISIONS.md, 2026-09-23.
+ */
+export function allowsHeavyScene(tier: Tier, reducedMotion: boolean): boolean {
   if (reducedMotion) return false;
-  if (viewportWidth < HEAVY_SCENE_MIN_WIDTH) return false;
   return tier === 'high' || tier === 'mid';
 }

@@ -39,18 +39,27 @@ describe('computeTier', () => {
 
 describe('allowsHeavyScene', () => {
   it('refuses under reduced motion even on a high tier', () => {
-    expect(allowsHeavyScene('high', 1920, true)).toBe(false);
-  });
-
-  it('refuses below 1024px even on a high tier', () => {
-    expect(allowsHeavyScene('high', 1023, false)).toBe(false);
+    expect(allowsHeavyScene('high', true)).toBe(false);
   });
 
   it('refuses on the low tier', () => {
-    expect(allowsHeavyScene('low', 1920, false)).toBe(false);
+    expect(allowsHeavyScene('low', false)).toBe(false);
   });
 
-  it('permits a mid-tier wide viewport', () => {
-    expect(allowsHeavyScene('mid', 1280, false)).toBe(true);
+  it('permits a mid tier', () => {
+    expect(allowsHeavyScene('mid', false)).toBe(true);
+  });
+
+  // The regression this function exists to prevent. A 1024px floor meant every
+  // phone served a static poster on every route — the site switched off for
+  // most of its visitors. Capability decides now, not screen width.
+  it('permits a capable phone, whatever its width', () => {
+    const phone = computeTier({ cores: 8, memoryGb: 6, coarsePointer: true, viewportWidth: 390 });
+    expect(allowsHeavyScene(phone, false)).toBe(true);
+  });
+
+  it('still refuses a phone on save-data', () => {
+    const saving = computeTier({ cores: 8, memoryGb: 6, coarsePointer: true, viewportWidth: 390, saveData: true });
+    expect(allowsHeavyScene(saving, false)).toBe(false);
   });
 });

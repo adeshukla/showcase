@@ -27,6 +27,10 @@ export function loadGsap(): Promise<GsapKit> {
   kit ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
     ([{ default: gsap }, { ScrollTrigger }]) => {
       gsap.registerPlugin(ScrollTrigger);
+      // A mobile URL bar collapsing changes the viewport height on almost every
+      // change of scroll direction. Left alone, ScrollTrigger treats each one as
+      // a resize, refreshes, and every pin on the page jumps under the thumb.
+      ScrollTrigger.config({ ignoreMobileResize: true });
       return { gsap, ScrollTrigger };
     },
   );
