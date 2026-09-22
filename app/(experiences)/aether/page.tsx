@@ -7,6 +7,10 @@ import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Parallax from '@/components/primitives/Parallax';
+import SceneMount from '@/components/scenes/SceneMount';
+import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
+import ColourwayPicker from '@/app/(experiences)/aether/ColourwayPicker';
 
 export const metadata = buildMetadata({
   title: aether.meta.title,
@@ -37,20 +41,24 @@ export default function AetherPage() {
       {/*
         2. The scrub.
 
-        Phase 5 wraps this section in <SceneMount name="aether/sequence"
-        minHeight="300svh" heavy> and the canvas draws over it. Everything below
-        is the server-rendered fallback that stays in the HTML permanently: the
-        poster, the heading, and all three captions as real text. Under reduced
-        motion, below 1024px, on low tier and with no JS, this *is* the scene.
+        On a capable desktop, SceneMount swaps the poster and caption list for a
+        90-frame canvas sequence pinned for 300svh. The poster and all three
+        captions stay in the HTML permanently as the text equivalent; under
+        reduced motion, below 1024px, on low tier and with no JS, they *are* the
+        scene and not one frame is requested.
       */}
-      <Section labelledBy="sequence-heading">
+      <Section labelledBy="sequence-heading" defer={false} className="pb-12">
         <Eyebrow>{aether.technique}</Eyebrow>
         <h2 id="sequence-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {scene.headline}
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{scene.body}</p>
 
-        <Plate plate={aetherPage.sequence.plate} className="mt-12" priority />
+      </Section>
+
+      <SceneMount name="aether/sequence" heavy>
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[var(--spacing-section)]">
+        <Plate plate={aetherPage.sequence.plate} />
 
         <ol className="mt-12 grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-3">
           {aetherPage.sequence.captions.map((caption, index) => (
@@ -62,7 +70,8 @@ export default function AetherPage() {
             </li>
           ))}
         </ol>
-      </Section>
+        </div>
+      </SceneMount>
 
       {/* 3. Spec grid */}
       <Section labelledBy="stats-heading">
@@ -76,7 +85,7 @@ export default function AetherPage() {
             <div key={stat.label} className="flex flex-col-reverse border-t border-[var(--rule)] pt-5">
               <dt className="mt-2 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</dt>
               <dd className="text-[length:var(--text-2xl)] tabular-nums">
-                {stat.value}
+                <CountUp value={stat.value} />
                 <span className="text-[length:var(--text-lg)] text-[var(--muted)]">{stat.unit}</span>
               </dd>
             </div>
@@ -99,7 +108,11 @@ export default function AetherPage() {
               </p>
             ))}
           </div>
-          <Plate plate={aetherPage.materials.plate} />
+          <div className="overflow-hidden rounded-[var(--radius-card)]">
+            <Parallax speed={-0.12}>
+              <Plate plate={aetherPage.materials.plate} />
+            </Parallax>
+          </div>
         </div>
       </Section>
 
@@ -112,17 +125,7 @@ export default function AetherPage() {
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{aetherPage.colourways.body}</p>
 
-        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-3">
-          {aetherPage.colourways.options.map((option) => (
-            <li
-              key={option.id}
-              className="rounded-[var(--radius-card)] border border-[var(--rule)] p-[clamp(1.25rem,3vw,2rem)]"
-            >
-              <h3 className="text-[length:var(--text-lg)]">{option.name}</h3>
-              <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">{option.hint}</p>
-            </li>
-          ))}
-        </ul>
+        <ColourwayPicker options={aetherPage.colourways.options} />
       </Section>
 
       {/* 6. Specification */}

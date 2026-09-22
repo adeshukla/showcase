@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 
 export interface SceneProps {
@@ -7,6 +8,9 @@ export interface SceneProps {
   active: boolean;
   /** Call when assets are decoded and the first frame is drawn. */
   onReady: () => void;
+  /** Call if the scene cannot run here (no WebGL, context lost, decode
+   *  failure). SceneMount unmounts it and the fallback stays. */
+  onFail: () => void;
 }
 
 /**
@@ -17,16 +21,18 @@ export interface SceneProps {
  * Component cannot pass an import function across the RSC boundary, which is
  * why this is a registry and not a prop.
  *
- * Empty through Phases 0–2 by design: every route is fully server-rendered with
- * no animation until Phase 3 (docs/08-backlog.md). Entries look like:
- *
- *   import dynamic from 'next/dynamic';
- *   'aether/sequence': dynamic(
- *     () => import('@/app/(experiences)/aether/scenes/ScrubProductScene'),
- *     { ssr: false },
- *   ),
+ * Only the heavy scenes live here — canvas sequences and WebGL. Lighter scenes
+ * (the Verso specimen, the Tidepool track, the Halcyon pipeline) are ordinary
+ * client components that enhance server-rendered markup and load GSAP lazily.
  */
-export const sceneRegistry: Record<string, ComponentType<SceneProps>> = {};
+export const sceneRegistry: Record<string, ComponentType<SceneProps>> = {
+  'aether/sequence': dynamic(() => import('@/app/(experiences)/aether/scenes/ScrubProductScene'), {
+    ssr: false,
+  }),
+  'monolith/turn': dynamic(() => import('@/app/(experiences)/monolith/scenes/ClockTurnScene'), {
+    ssr: false,
+  }),
+};
 
 export function getScene(name: string): ComponentType<SceneProps> | undefined {
   return sceneRegistry[name];

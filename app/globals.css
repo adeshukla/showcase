@@ -339,8 +339,8 @@ html.lenis body {
    item can never be seen animating out. Opt-in under no-preference only.
    ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal='armed'].reveal-item,
-  [data-reveal='armed'] > .reveal-item {
+  [data-reveal='armed']:not([data-variant='draw']).reveal-item,
+  [data-reveal='armed']:not([data-variant='draw']) > .reveal-item {
     opacity: 0;
   }
 
@@ -366,5 +366,130 @@ html.lenis body {
       transform var(--dur-base) var(--ease-out-expo),
       clip-path var(--dur-slow) var(--ease-out-expo);
     transition-delay: var(--reveal-delay, 0ms);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reveal variant="draw" — SVG strokes draw themselves in. Paths opt in with
+   pathLength="1" and .draw-path; labels with .draw-fade follow the line. The
+   server markup is the finished drawing; only arming hides the strokes.
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='armed'][data-variant='draw'] .draw-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  [data-reveal='shown'][data-variant='draw'] .draw-path {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset var(--draw-duration, 1.8s) var(--ease-in-out-quint);
+    transition-delay: var(--path-delay, 0s);
+  }
+
+  [data-reveal='armed'][data-variant='draw'] .draw-fade {
+    opacity: 0;
+  }
+
+  [data-reveal='shown'][data-variant='draw'] .draw-fade {
+    transition: opacity var(--dur-base) var(--ease-out-expo);
+    transition-delay: var(--draw-delay, 1.2s);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Tidepool journey. The server renders a vertical stack; JourneyTrack adds
+   .is-horizontal only when the track is allowed (≥1024px, motion allowed, not
+   low tier), and moves .journey-track by one transform.
+   ------------------------------------------------------------------------- */
+.journey.is-horizontal .journey-list {
+  display: flex;
+  flex-direction: row;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  width: max-content;
+  padding-inline: var(--spacing-gutter);
+}
+
+.journey.is-horizontal [data-panel] {
+  flex: none;
+  width: min(78vw, 62rem);
+}
+
+/* Bag tilt — fine pointers only, never on touch, never under reduced motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bag {
+    transition:
+      transform var(--dur-fast) var(--ease-out-expo),
+      box-shadow var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .bag:hover {
+    transform: rotate(-3deg) translateY(-4px);
+    box-shadow: 0 18px 40px -24px color-mix(in oklch, var(--fg) 45%, transparent);
+  }
+}
+
+/* Keep a pinned panel inside one viewport: portrait plates are capped and
+   cropped rather than pushing the panel taller than the screen. */
+.journey.is-horizontal [data-panel] :is(.plate, img) {
+  max-height: 58svh;
+  object-fit: cover;
+}
+
+/* Halcyon hero trace — three circuit lines draw in once on load. Pure CSS:
+   decorative, never text, and still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-trace path {
+    stroke-dasharray: 1;
+    animation: trace-draw 1.1s var(--ease-out-expo) both;
+    animation-delay: var(--trace-delay, 0s);
+  }
+}
+
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Generic native scroll-driven entrance (same contract as the glyph grid):
+   @supports + no-preference only; without either, the element is final. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-in {
+      animation: glyph-in linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 25%;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: transform var(--dur-fast) var(--ease-out-expo);
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Aether colourways — the checked radio picks the visible swatch. No JS. */
+.colourway {
+  opacity: 0;
+}
+
+.colourways:not(:has(:checked)) .colourway.is-default,
+.colourways:has([value='void']:checked) [data-swatch='void'],
+.colourways:has([value='signal']:checked) [data-swatch='signal'],
+.colourways:has([value='ash']:checked) [data-swatch='ash'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .colourway {
+    transition: opacity var(--dur-base) var(--ease-in-out-quint);
   }
 }

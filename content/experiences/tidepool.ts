@@ -1,4 +1,4 @@
-import type { Experience, Plate, Tier } from '@/content/types';
+import type { Experience, Tier } from '@/content/types';
 
 /** Tidepool — horizontal scroll track + parallax. */
 export const tidepool = {
@@ -32,30 +32,6 @@ export const tidepool = {
 } satisfies Experience;
 
 export const tidepoolPage = {
-  heroPlates: [
-    {
-      src: '/img/tidepool/hero-sky.webp',
-      alt: '',
-      width: 1920,
-      height: 1080,
-      note: 'Parallax layer 1 — sky and haze. speed -0.18.',
-    },
-    {
-      src: '/img/tidepool/hero-headland.webp',
-      alt: '',
-      width: 1920,
-      height: 1080,
-      note: 'Parallax layer 2 — headland. speed -0.08.',
-    },
-    {
-      src: '/img/tidepool/hero-rocks.webp',
-      alt: 'A rocky Cornish headland at low tide under warm morning light.',
-      width: 1920,
-      height: 1080,
-      note: 'Parallax layer 3 — foreground rocks. speed +0.06.',
-    },
-  ] satisfies readonly Plate[],
-
   journey: {
     heading: 'From a farm to your Tuesday',
     panels: [

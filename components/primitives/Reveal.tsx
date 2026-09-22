@@ -30,7 +30,9 @@ import { Children, useEffect, useRef, type ReactNode } from 'react';
 import { useReducedMotionPref } from '@/lib/motion/provider';
 import { cn } from '@/lib/utils/cn';
 
-export type RevealVariant = 'rise' | 'fade' | 'mask' | 'scale';
+/** `draw` animates SVG strokes marked `.draw-path` (with pathLength="1") and
+ *  fades `.draw-fade` labels in after them; the container itself does not fade. */
+export type RevealVariant = 'rise' | 'fade' | 'mask' | 'scale' | 'draw';
 export type RevealTag = 'div' | 'section' | 'article' | 'ul' | 'ol' | 'li' | 'header' | 'figure';
 export type RevealItemTag = 'div' | 'li' | 'figure';
 

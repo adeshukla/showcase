@@ -6,7 +6,11 @@ import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Reveal from '@/components/primitives/Reveal';
 import RoastCurve from '@/app/(experiences)/tidepool/RoastCurve';
+import HeroLandscape from '@/app/(experiences)/tidepool/scenes/HeroLandscape';
+import JourneyTrack from '@/app/(experiences)/tidepool/scenes/JourneyTrack';
+import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
 
 export const metadata = buildMetadata({
   title: tidepool.meta.title,
@@ -14,73 +18,82 @@ export const metadata = buildMetadata({
   path: '/tidepool',
 });
 
+/**
+ * Tidepool — horizontal scroll and parallax.
+ *
+ * Techniques on this page (two maximum, CLAUDE.md §2.7):
+ *   1. The pinned horizontal journey — one transform on one element.
+ *   2. Layered parallax in the hero.
+ * The roast-curve draw-in, the filter and the tilt are house primitives.
+ *
+ * The journey section opts out of `content-visibility: auto`: it pins, and a
+ * skipped section's placeholder height would misplace every trigger below it.
+ */
 export default function TidepoolPage() {
+  const { journey, curve, range, subscription, close } = tidepoolPage;
+
   return (
     <>
       <JsonLd data={creativeWorkJsonLd(tidepool)} />
 
-      {/* 1. Hero. Phase 4 gives the three plates parallax at -0.18 / -0.08 /
-          +0.06; none exceeds |0.2|. The h1 stays the LCP element. */}
+      {/* 1. Hero. The h1 is the LCP element; the landscape below it is three
+          parallax layers at -0.18 / -0.08 / +0.06. */}
       <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
         <Eyebrow>{tidepool.hero.eyebrow}</Eyebrow>
         <h1 className="mt-8 text-[length:var(--text-3xl)]">{tidepool.hero.headline}</h1>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
           {tidepool.hero.sub}
         </p>
+        <HeroLandscape />
+      </Section>
 
-        <div className="mt-16 grid gap-[clamp(0.5rem,1.5vw,1rem)] sm:grid-cols-3">
-          {tidepoolPage.heroPlates.map((plate, index) => (
-            <Plate key={plate.src} plate={plate} priority={index === 2} />
-          ))}
+      {/* 2. The journey. Server-rendered as a vertical stack; JourneyTrack turns
+          it into a pinned horizontal track only where that is allowed. */}
+      <section aria-labelledby="journey-heading" className="py-[var(--spacing-section)]">
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)]">
+          <Eyebrow>{tidepool.technique}</Eyebrow>
+          <h2 id="journey-heading" className="mt-6 text-[length:var(--text-2xl)]">
+            {journey.heading}
+          </h2>
         </div>
-      </Section>
 
-      {/*
-        2. The journey.
+        <div className="mt-16">
+          <JourneyTrack labels={journey.panels.map((p) => p.label)}>
+            <ol className="journey-list mx-auto flex max-w-[var(--container-content)] flex-col gap-[clamp(3rem,8vw,6rem)] px-[var(--spacing-gutter)]">
+              {journey.panels.map((panel) => (
+                <li
+                  key={panel.id}
+                  id={`panel-${panel.id}`}
+                  data-panel
+                  className="grid gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-2 lg:items-center"
+                >
+                  <div>
+                    <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)]">
+                      {panel.index} — {panel.label}
+                    </p>
+                    <h3 className="mt-4 text-[length:var(--text-xl)]">{panel.heading}</h3>
+                    <p className="prose-measure mt-5 text-[var(--muted)]">{panel.body}</p>
+                  </div>
+                  <Plate plate={panel.plate} className="max-w-md lg:max-w-none" />
+                </li>
+              ))}
+            </ol>
+          </JourneyTrack>
+        </div>
+      </section>
 
-        Phase 4 pins this section and translates the whole list on a single x
-        transform. In Phase 1 — and under reduced motion, below 1024px, on low
-        tier and with no JS — it is exactly what you see: a vertical stack of
-        the same five panels, in the same order, with the same copy.
-      */}
-      <Section labelledBy="journey-heading">
-        <Eyebrow>{tidepool.technique}</Eyebrow>
-        <h2 id="journey-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {tidepoolPage.journey.heading}
-        </h2>
-
-        <ol className="mt-16 flex flex-col gap-[clamp(3rem,8vw,6rem)]">
-          {tidepoolPage.journey.panels.map((panel) => (
-            <li
-              key={panel.id}
-              id={`panel-${panel.id}`}
-              className="grid gap-[clamp(1.5rem,4vw,3rem)] lg:grid-cols-2 lg:items-center"
-            >
-              <div>
-                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)]">
-                  {panel.index} — {panel.label}
-                </p>
-                <h3 className="mt-4 text-[length:var(--text-xl)]">{panel.heading}</h3>
-                <p className="prose-measure mt-5 text-[var(--muted)]">{panel.body}</p>
-              </div>
-              <Plate plate={panel.plate} className="max-w-md lg:max-w-none" />
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {/* 3. Roast curve. The SVG's static markup is the finished curve; Phase 4
-          animates it in by removing stroke, never by creating it. */}
+      {/* 3. Roast curve — the line draws itself as it enters; each mark appears
+          as the line reaches it. The SVG is the finished chart in the HTML. */}
       <Section labelledBy="curve-heading">
         <Eyebrow>Roast</Eyebrow>
         <h2 id="curve-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {tidepoolPage.curve.heading}
+          {curve.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.curve.body}</p>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{curve.body}</p>
 
-        <div className="mt-12 overflow-x-auto">
-          <RoastCurve points={tidepoolPage.curve.points} />
-        </div>
+        <Reveal variant="draw" className="mt-12 overflow-x-auto">
+          <RoastCurve points={curve.points} />
+        </Reveal>
 
         <table className="mt-10 w-full border-collapse text-left">
           <caption className="sr-only">Roast log for Huila washed, batch 219</caption>
@@ -98,7 +111,7 @@ export default function TidepoolPage() {
             </tr>
           </thead>
           <tbody>
-            {tidepoolPage.curve.points.map((point) => (
+            {curve.points.map((point) => (
               <tr key={point.time} className="border-b border-[var(--rule)]">
                 <th scope="row" className="py-3 pr-6 font-normal tabular-nums">
                   {point.time}
@@ -111,47 +124,34 @@ export default function TidepoolPage() {
         </table>
       </Section>
 
-      {/* 4. The range. Phase 4 adds Motion layout animation for filtering; the
-          filters render as plain text here because a control that does not
-          filter is worse than none. */}
+      {/* 4. The range — filtering re-flows the grid with a native FLIP. */}
       <Section labelledBy="range-heading">
         <Eyebrow>Coffee</Eyebrow>
         <h2 id="range-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {tidepoolPage.range.heading}
+          {range.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.range.body}</p>
-
-        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2 lg:grid-cols-3">
-          {tidepoolPage.range.products.map((product) => (
-            <li
-              key={product.id}
-              className="flex flex-col rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-[clamp(1.25rem,3vw,2rem)]"
-            >
-              <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--accent)] uppercase">
-                {product.roast}
-              </p>
-              <h3 className="mt-4 text-[length:var(--text-lg)]">{product.name}</h3>
-              <p className="text-[length:var(--text-xs)] text-[var(--muted)]">{product.origin}</p>
-              <p className="mt-5 text-[length:var(--text-sm)]">{product.notes}</p>
-              <p className="mt-auto pt-6 text-[length:var(--text-lg)] tabular-nums">{product.price}</p>
-            </li>
-          ))}
-        </ul>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{range.body}</p>
+        <RangeFilter filters={range.filters} products={range.products} />
       </Section>
 
       {/* 5. Subscription */}
       <Section labelledBy="subscription-heading">
         <Eyebrow>Subscription</Eyebrow>
         <h2 id="subscription-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {tidepoolPage.subscription.heading}
+          {subscription.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.subscription.body}</p>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{subscription.body}</p>
 
-        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-3">
-          {tidepoolPage.subscription.tiers.map((tier) => (
-            <li
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.07}
+          className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-3"
+        >
+          {subscription.tiers.map((tier) => (
+            <div
               key={tier.name}
-              className={`flex flex-col rounded-[var(--radius-card)] border bg-[var(--bg-raised)] p-[clamp(1.5rem,3vw,2.5rem)] ${
+              className={`flex h-full flex-col rounded-[var(--radius-card)] border bg-[var(--bg-raised)] p-[clamp(1.5rem,3vw,2.5rem)] ${
                 tier.highlighted ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
               }`}
             >
@@ -165,18 +165,18 @@ export default function TidepoolPage() {
                   </li>
                 ))}
               </ul>
-            </li>
+            </div>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       {/* 6. Close */}
       <Section labelledBy="close-heading">
         <h2 id="close-heading" className="text-[length:var(--text-2xl)]">
-          {tidepoolPage.close.heading}
+          {close.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{tidepoolPage.close.body}</p>
-        <ConceptCta label={tidepoolPage.close.cta} />
+        <p className="prose-measure mt-6 text-[var(--muted)]">{close.body}</p>
+        <ConceptCta label={close.cta} />
       </Section>
     </>
   );

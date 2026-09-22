@@ -29,6 +29,13 @@ export interface StickyStageProps {
   children: ReactNode;
   /** Scroll distance the pin consumes, in `svh`. 300 means three viewports. */
   height?: number;
+  /** Alternatively, the scroll distance in px, computed at refresh time — for
+   *  a horizontal track whose length is its own width, not a number of
+   *  viewports. Called again on every resize (invalidateOnRefresh). */
+  distance?: () => number;
+  /** Receives the trigger's scroll range once it exists, and again after every
+   *  refresh — for navigation that jumps to a point in the scene. */
+  onRange?: (range: { start: number; end: number }) => void;
   /** 0→1, called from the GSAP scrub. Never call setState from this. */
   onProgress?: (progress: number) => void;
   /** Seconds of catch-up smoothing. `true` maps exactly to scroll but jitters
@@ -42,7 +49,9 @@ export interface StickyStageProps {
 export default function StickyStage({
   children,
   height = 300,
+  distance,
   onProgress,
+  onRange,
   scrub = 0.5,
   enabled = true,
   className,
@@ -55,9 +64,14 @@ export default function StickyStage({
   // The trigger is built once per configuration; the latest callback is read
   // through a ref so a new function identity does not rebuild the pin.
   const progressRef = useRef(onProgress);
+  const distanceRef = useRef(distance);
+  const rangeRef = useRef(onRange);
   useEffect(() => {
     progressRef.current = onProgress;
+    distanceRef.current = distance;
+    rangeRef.current = onRange;
   });
+  const measured = distance !== undefined;
 
   useEffect(() => {
     if (!active) {
@@ -73,20 +87,25 @@ export default function StickyStage({
       if (cancelled || !root.current) return;
 
       const ctx = gsap.context(() => {
-        const trigger = ScrollTrigger.create({
+        ScrollTrigger.create({
           trigger: root.current,
           pin: stage.current,
           start: 'top top',
           // A function, because the viewport changes — mobile URL bars especially.
-          end: () => '+=' + Math.round(window.innerHeight * (height / 100)),
+          end: () =>
+            '+=' +
+            Math.round(distanceRef.current?.() ?? window.innerHeight * (height / 100)),
           scrub,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => progressRef.current?.(self.progress),
+          onRefresh: (self) => rangeRef.current?.({ start: self.start, end: self.end }),
         });
 
-        // Layout is not final until the fonts are. One refresh, not a listener.
-        void document.fonts?.ready.then(() => trigger.refresh());
+        // Layout is not final until the fonts are, and a stage mounted by
+        // SceneMount arrives after the page has laid out. Refresh everything
+        // once, so triggers below this one account for the pin spacing.
+        void document.fonts?.ready.then(() => ScrollTrigger.refresh());
       }, root);
 
       revert = () => ctx.revert();
@@ -96,7 +115,7 @@ export default function StickyStage({
       cancelled = true;
       revert?.();
     };
-  }, [active, height, scrub]);
+  }, [active, height, scrub, measured]);
 
   return (
     <div
@@ -105,7 +124,7 @@ export default function StickyStage({
       // Reserve the height the pin will occupy once GSAP arrives: the pinned
       // stage (one viewport) plus the scroll distance. Without this, everything
       // below the stage jumped down by a viewport when the pin was created.
-      style={active ? { minHeight: `${height + 100}svh` } : undefined}
+      style={active && !measured ? { minHeight: `${height + 100}svh` } : undefined}
       data-stage-active={active || undefined}
     >
       <div ref={stage} className={active ? 'min-h-svh' : undefined}>

@@ -36,7 +36,7 @@
  * the reveal. docs/DECISIONS.md, 2026-09-22.
  */
 
-import { useEffect, useRef, type ElementType } from 'react';
+import { useEffect, useRef } from 'react';
 import type { SplitText as SplitTextType } from 'gsap/SplitText';
 import { useReducedMotionPref } from '@/lib/motion/provider';
 import { loadGsap } from '@/lib/motion/load-gsap';
@@ -46,7 +46,9 @@ const MAX_CHARS_FOR_CHAR_SPLIT = 30;
 
 export interface SplitLinesProps {
   children: string;
-  as?: ElementType;
+  /** A closed set of text tags. An open `ElementType` also admits every
+   *  React Three Fiber intrinsic (`mesh`, `line`…), whose props do not mix. */
+  as?: 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'span' | 'div';
   /** `chars` is only honoured for strings under 30 characters; longer strings
    *  fall back to `lines` rather than silently costing a thousand nodes. */
   by?: 'lines' | 'chars';
@@ -68,7 +70,6 @@ export default function SplitLines({
   maxDelay,
   className,
 }: SplitLinesProps) {
-  const root = useRef<HTMLElement>(null);
   const visual = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotionPref();
 
@@ -181,7 +182,7 @@ export default function SplitLines({
   }
 
   return (
-    <Tag ref={root} className={className}>
+    <Tag className={className}>
       <span className="sr-only">{children}</span>
       <span ref={visual} aria-hidden="true" style={{ display: 'block' }}>
         {children}

@@ -1,19 +1,28 @@
 /**
  * PipelineDiagram
- * Owner: nobody yet. Server Component, no JavaScript.
- * Reduced motion: identical — this markup is the finished diagram.
- * Mobile: scales to fit inside its container; the ordered list below carries
- * the same information when the diagram gets too small to read.
+ * Owner: nobody here — this is a Server Component. PipelineScene (client)
+ *   animates it by finding the hooks below.
+ * Reduced motion / below 1024px / no JS: this markup, which is the finished
+ *   diagram.
  *
- * **The static markup is the complete, final diagram.** Phase 6 (P6-02) hides
- * segments by setting stroke-dashoffset and draws them in with DrawSVG. It must
- * never build the diagram from nothing — that is what makes the no-JS,
- * reduced-motion and below-1024px paths free rather than a separate code path
- * (docs/experiences/05-halcyon.md).
+ * **The static markup is the complete, final diagram.** The scene hides
+ * segments by offsetting their strokes and draws them back in; it never builds
+ * the diagram from nothing. That is what makes every fallback free rather than
+ * a second code path (docs/experiences/05-halcyon.md).
  *
- * Accessibility: role="img" with title + desc, plus the visually-hidden ordered
- * list the caller renders, which is the linear description of the same thing.
+ * Hooks for the scene:
+ *   .pipe-edge   — pathLength=1, data-order = execution order
+ *   .pipe-node   — data-order = the edge that feeds it
+ *   #pipe-state-shape — the state node; its three shapes (queued, running,
+ *                  passed) all use one M + four C + Z so MorphSVG interpolates
+ *                  matching point counts, which is what keeps a morph clean.
+ *   .pipe-check  — the tick shown once the pipeline has passed
+ *
+ * Accessibility: role="img" with title + desc, plus the visually-hidden
+ * ordered list the page renders, which is the linear description.
  */
+
+import { STATE_SHAPES } from '@/app/(experiences)/halcyon/pipeline-shapes';
 
 const W = 900;
 const H = 340;
@@ -24,41 +33,46 @@ interface Node {
   y: number;
   label: string;
   sub: string;
+  /** Edge index that completes this node. The source node has none. */
+  order: number;
 }
 
 const NODES: readonly Node[] = [
-  { id: 'source', x: 60, y: 150, label: 'Source', sub: 'commit' },
-  { id: 'build-a', x: 270, y: 70, label: 'Build', sub: 'linux' },
-  { id: 'build-b', x: 270, y: 230, label: 'Build', sub: 'darwin' },
-  { id: 'test', x: 500, y: 150, label: 'Test', sub: '1,284' },
-  { id: 'deploy', x: 730, y: 150, label: 'Deploy', sub: 'gated' },
+  { id: 'source', x: 60, y: 150, label: 'Source', sub: 'commit', order: 0 },
+  { id: 'build-a', x: 270, y: 70, label: 'Build', sub: 'linux', order: 1 },
+  { id: 'build-b', x: 270, y: 230, label: 'Build', sub: 'darwin', order: 1 },
+  { id: 'test', x: 500, y: 150, label: 'Test', sub: '1,284', order: 2 },
+  { id: 'deploy', x: 730, y: 150, label: 'Deploy', sub: 'gated', order: 3 },
 ];
 
 const NODE_W = 110;
 const NODE_H = 56;
 
-const centre = (n: Node) => ({ cx: n.x + NODE_W / 2, cy: n.y + NODE_H / 2 });
-
-/** Edges as cubic curves between node edges, in execution order. */
-const EDGES: ReadonlyArray<readonly [string, string]> = [
-  ['source', 'build-a'],
-  ['source', 'build-b'],
-  ['build-a', 'test'],
-  ['build-b', 'test'],
-  ['test', 'deploy'],
+/** Execution order: both builds start together, both feed test, test gates deploy. */
+const EDGES: ReadonlyArray<readonly [string, string, number]> = [
+  ['source', 'build-a', 1],
+  ['source', 'build-b', 1],
+  ['build-a', 'test', 2],
+  ['build-b', 'test', 2],
+  ['test', 'deploy', 3],
 ];
 
+const find = (id: string) => NODES.find((n) => n.id === id);
+
 function edgePath(fromId: string, toId: string): string {
-  const from = NODES.find((n) => n.id === fromId);
-  const to = NODES.find((n) => n.id === toId);
+  const from = find(fromId);
+  const to = find(toId);
   if (!from || !to) return '';
-
-  const start = { x: from.x + NODE_W, y: centre(from).cy };
-  const end = { x: to.x, y: centre(to).cy };
+  const start = { x: from.x + NODE_W, y: from.y + NODE_H / 2 };
+  const end = { x: to.x, y: to.y + NODE_H / 2 };
   const mid = (start.x + end.x) / 2;
-
   return `M${start.x} ${start.y} C${mid} ${start.y} ${mid} ${end.y} ${end.x} ${end.y}`;
 }
+
+
+const deploy = find('deploy');
+const stateX = deploy ? deploy.x + NODE_W / 2 : 0;
+const stateY = deploy ? deploy.y - 24 : 0;
 
 export default function PipelineDiagram() {
   return (
@@ -66,7 +80,7 @@ export default function PipelineDiagram() {
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-labelledby="pipeline-title pipeline-desc"
-      className="h-auto w-full min-w-[40rem]"
+      className="pipeline h-auto w-full min-w-[40rem]"
     >
       <title id="pipeline-title">A continuous integration pipeline, four stages</title>
       <desc id="pipeline-desc">
@@ -83,11 +97,14 @@ export default function PipelineDiagram() {
 
       <rect width={W} height={H} fill="url(#halcyon-grid)" opacity="0.5" />
 
-      <g className="pipeline-edges">
-        {EDGES.map(([from, to]) => (
+      <g>
+        {EDGES.map(([from, to, order]) => (
           <path
             key={`${from}-${to}`}
+            className="pipe-edge"
+            data-order={order}
             d={edgePath(from, to)}
+            pathLength={1}
             fill="none"
             stroke="var(--accent)"
             strokeWidth="2"
@@ -96,9 +113,14 @@ export default function PipelineDiagram() {
         ))}
       </g>
 
-      <g className="pipeline-nodes">
+      <g>
         {NODES.map((node) => (
-          <g key={node.id}>
+          <g
+            key={node.id}
+            className="pipe-node"
+            data-order={node.order}
+            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          >
             <rect
               x={node.x}
               y={node.y}
@@ -109,17 +131,11 @@ export default function PipelineDiagram() {
               stroke="var(--accent)"
               strokeWidth="1.5"
             />
-            <text
-              x={centre(node).cx}
-              y={node.y + 26}
-              textAnchor="middle"
-              fill="var(--fg)"
-              fontSize="15"
-            >
+            <text x={node.x + NODE_W / 2} y={node.y + 26} textAnchor="middle" fill="var(--fg)" fontSize="15">
               {node.label}
             </text>
             <text
-              x={centre(node).cx}
+              x={node.x + NODE_W / 2}
               y={node.y + 44}
               textAnchor="middle"
               fill="var(--muted)"
@@ -131,12 +147,12 @@ export default function PipelineDiagram() {
         ))}
       </g>
 
-      {/* The node that morphs through queued → running → passed in Phase 6.
-          It renders here in its final state: passed. */}
-      <g className="pipeline-state">
-        <circle cx={centre(NODES[4]!).cx} cy={NODES[4]!.y - 22} r="11" fill="var(--accent)" />
+      {/* Final state: passed. The scene morphs it through queued and running. */}
+      <g transform={`translate(${stateX} ${stateY})`}>
+        <path id="pipe-state-shape" d={STATE_SHAPES.passed} fill="var(--accent)" />
         <path
-          d={`M${centre(NODES[4]!).cx - 5} ${NODES[4]!.y - 22} l3.5 3.5 l6 -6.5`}
+          className="pipe-check"
+          d="M-5 0 l3.5 3.5 l6 -6.5"
           fill="none"
           stroke="var(--accent-fg)"
           strokeWidth="2"

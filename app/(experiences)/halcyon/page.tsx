@@ -5,7 +5,11 @@ import JsonLd from '@/components/chrome/JsonLd';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Reveal from '@/components/primitives/Reveal';
 import PipelineDiagram from '@/app/(experiences)/halcyon/PipelineDiagram';
+import FeatureIcon from '@/app/(experiences)/halcyon/FeatureIcon';
+import PipelineScene from '@/app/(experiences)/halcyon/scenes/PipelineScene';
+import BeforeAfter from '@/app/(experiences)/halcyon/scenes/BeforeAfter';
 
 export const metadata = buildMetadata({
   title: halcyon.meta.title,
@@ -13,128 +17,160 @@ export const metadata = buildMetadata({
   path: '/halcyon',
 });
 
+/**
+ * Halcyon — SVG storytelling.
+ *
+ * Techniques on this page (two maximum, CLAUDE.md §2.7):
+ *   1. The pinned pipeline that draws itself in execution order (DrawSVG-style
+ *      stroke offsets, MotionPath dot, MorphSVG state node).
+ *   2. Drawn SVG micro-animations — the hero trace and the feature icons,
+ *      standing in for the brief's dotLottie pieces.
+ *
+ * The pipeline section opts out of `content-visibility: auto` because it pins.
+ */
 export default function HalcyonPage() {
+  const { pipeline, features, comparison, integrations, specs, pricing, close } = halcyonPage;
+
   return (
     <>
       <JsonLd data={creativeWorkJsonLd(halcyon)} />
 
-      {/* 1. Hero. The h1 is the LCP element. */}
-      <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
-        <Eyebrow>{halcyon.hero.eyebrow}</Eyebrow>
-        <h1 className="mt-8 text-[length:var(--text-3xl)]">{halcyon.hero.headline}</h1>
-        <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
-          {halcyon.hero.sub}
-        </p>
-        <p className="mt-10 inline-block rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] px-5 py-3 font-[family-name:var(--font-mono)] text-[length:var(--text-sm)]">
-          <span aria-hidden="true" className="mr-3 text-[var(--accent)]">
-            $
-          </span>
-          {halcyonPage.helloWorld}
-        </p>
+      {/* 1. Hero. The h1 is the LCP element. The circuit trace beside it draws
+          itself once on load — CSS only, decorative. */}
+      <Section defer={false} className="relative pt-[clamp(7rem,18vh,12rem)]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 300"
+          className="hero-trace pointer-events-none absolute top-[clamp(7rem,18vh,12rem)] right-[var(--spacing-gutter)] hidden w-[32%] max-w-md lg:block"
+        >
+          {[
+            'M10 60 H150 L190 100 H390',
+            'M10 150 H80 L120 190 H260 L300 150 H390',
+            'M10 240 H200 L240 200 H390',
+          ].map((d, index) => (
+            <path
+              key={d}
+              d={d}
+              pathLength={1}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              opacity={0.55}
+              style={{ ['--trace-delay' as string]: `${0.15 + index * 0.15}s` }}
+            />
+          ))}
+          {[
+            [150, 60],
+            [260, 190],
+            [200, 240],
+          ].map(([cx, cy]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="var(--accent)" opacity={0.7} />
+          ))}
+        </svg>
+
+        <div className="relative lg:max-w-[62%]">
+          <Eyebrow>{halcyon.hero.eyebrow}</Eyebrow>
+          <h1 className="mt-8 text-[length:var(--text-3xl)]">{halcyon.hero.headline}</h1>
+          <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
+            {halcyon.hero.sub}
+          </p>
+          <p className="mt-10 inline-block rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] px-5 py-3 font-[family-name:var(--font-mono)] text-[length:var(--text-sm)]">
+            <span aria-hidden="true" className="mr-3 text-[var(--accent)]">
+              $
+            </span>
+            {halcyonPage.helloWorld}
+          </p>
+        </div>
       </Section>
 
-      {/*
-        2. The pipeline.
-
-        Phase 6 pins this for 280svh and draws the diagram in execution order.
-        The SVG below is already the finished diagram — the animation removes
-        stroke to reveal it, never creates it — so reduced motion, no JS and
-        narrow viewports all get the complete picture for free.
-      */}
-      <Section labelledBy="pipeline-heading">
+      {/* 2. The pipeline — pinned for 280svh on desktop; the diagram draws itself
+          in execution order. Everywhere else it is the finished diagram. */}
+      <Section defer={false} labelledBy="pipeline-heading">
         <Eyebrow>{halcyon.technique}</Eyebrow>
         <h2 id="pipeline-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.pipeline.heading}
+          {pipeline.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{halcyonPage.pipeline.body}</p>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{pipeline.body}</p>
 
-        <div className="mt-12 overflow-x-auto">
-          <PipelineDiagram />
+        <div className="mt-12">
+          <PipelineScene>
+            <PipelineDiagram />
+          </PipelineScene>
         </div>
 
-        <ol className="mt-12 grid gap-[clamp(1.5rem,3vw,2.5rem)] sm:grid-cols-2 lg:grid-cols-4">
-          {halcyonPage.pipeline.stages.map((stage, index) => (
-            <li key={stage.id} className="border-t border-[var(--rule)] pt-5">
+        <Reveal
+          as="ol"
+          itemAs="li"
+          stagger={0.06}
+          className="mt-12 grid gap-[clamp(1.5rem,3vw,2.5rem)] sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {pipeline.stages.map((stage, index) => (
+            <div key={stage.id} className="border-t border-[var(--rule)] pt-5">
               <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--accent)]">
                 {String(index + 1).padStart(2, '0')}
               </p>
               <h3 className="mt-3 text-[length:var(--text-lg)]">{stage.label}</h3>
               <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">{stage.detail}</p>
-            </li>
+            </div>
           ))}
-        </ol>
+        </Reveal>
       </Section>
 
-      {/* 3. Feature triptych. Phase 6 puts a dotLottie above each heading,
-          autoplay={false}, played on whileInView once. */}
+      {/* 3. Feature triptych — each icon draws itself once as its card enters. */}
       <Section labelledBy="features-heading">
         <Eyebrow>Features</Eyebrow>
         <h2 id="features-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.features.heading}
+          {features.heading}
         </h2>
 
         <ul className="mt-12 grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-3">
-          {halcyonPage.features.items.map((feature) => (
+          {features.items.map((feature) => (
             <li
               key={feature.id}
               className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-[clamp(1.5rem,3vw,2.5rem)]"
             >
-              <h3 className="text-[length:var(--text-lg)]">{feature.title}</h3>
+              <Reveal variant="draw">
+                <FeatureIcon name={feature.id} />
+              </Reveal>
+              <h3 className="mt-6 text-[length:var(--text-lg)]">{feature.title}</h3>
               <p className="mt-4 text-[length:var(--text-sm)] text-[var(--muted)]">{feature.body}</p>
             </li>
           ))}
         </ul>
       </Section>
 
-      {/* 4. Before / after. Phase 6 makes the divider draggable via a styled
-          range input; here both halves are simply shown. */}
+      {/* 4. Before / after — a draggable, keyboard-operable divider on tablet and
+          up; the two panels stacked below that. */}
       <Section labelledBy="comparison-heading">
         <Eyebrow>Comparison</Eyebrow>
         <h2 id="comparison-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.comparison.heading}
+          {comparison.heading}
         </h2>
-
-        <div className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-2">
-          <figure className="rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-[clamp(1.25rem,3vw,2rem)]">
-            <figcaption className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--muted)] uppercase">
-              {halcyonPage.comparison.beforeLabel}
-            </figcaption>
-            <pre className="mt-5 overflow-x-auto font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] leading-relaxed text-[var(--muted)]">
-              {halcyonPage.comparison.before.join('\n')}
-            </pre>
-          </figure>
-
-          <figure className="rounded-[var(--radius-card)] border border-[var(--accent)] bg-[var(--bg-raised)] p-[clamp(1.25rem,3vw,2rem)]">
-            <figcaption className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--accent)] uppercase">
-              {halcyonPage.comparison.afterLabel}
-            </figcaption>
-            <ul className="mt-5 flex flex-col gap-3 text-[length:var(--text-sm)]">
-              {halcyonPage.comparison.after.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </figure>
-        </div>
+        <BeforeAfter
+          beforeLabel={comparison.beforeLabel}
+          afterLabel={comparison.afterLabel}
+          before={comparison.before}
+          after={comparison.after}
+        />
       </Section>
 
-      {/* 5. Integrations. Every mark here is invented. */}
+      {/* 5. Integrations — native CSS scroll-driven entrance. Every mark here is
+          invented. */}
       <Section labelledBy="integrations-heading">
         <Eyebrow>Integrations</Eyebrow>
         <h2 id="integrations-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.integrations.heading}
+          {integrations.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{halcyonPage.integrations.body}</p>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{integrations.body}</p>
 
-        <ul className="mt-12 grid grid-cols-2 gap-px border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-3 lg:grid-cols-6">
-          {halcyonPage.integrations.items.map((item) => (
+        <ul className="mt-12 grid grid-cols-2 border-t border-l border-[var(--rule)] sm:grid-cols-3 lg:grid-cols-6">
+          {integrations.items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col items-center gap-2 bg-[var(--bg)] px-4 py-8 text-center"
+              className="scroll-in lift flex flex-col items-center gap-2 border-r border-b border-[var(--rule)] px-4 py-8 text-center"
             >
-              <span
-                aria-hidden="true"
-                className="block size-6 rounded-sm border border-[var(--accent)]"
-              />
+              <span aria-hidden="true" className="block size-6 rounded-sm border border-[var(--accent)]" />
               <span className="text-[length:var(--text-sm)]">{item.name}</span>
               <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--muted)]">
                 {item.note}
@@ -148,11 +184,11 @@ export default function HalcyonPage() {
       <Section labelledBy="specs-heading">
         <Eyebrow>Details</Eyebrow>
         <h2 id="specs-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.specs.heading}
+          {specs.heading}
         </h2>
 
         <dl className="mt-10 grid gap-x-[clamp(1rem,3vw,3rem)] sm:grid-cols-[12rem_1fr]">
-          {halcyonPage.specs.rows.map((row) => (
+          {specs.rows.map((row) => (
             <div key={row.label} className="contents">
               <dt className="border-t border-[var(--rule)] py-4 text-[length:var(--text-xs)] tracking-[0.12em] text-[var(--muted)] uppercase">
                 {row.label}
@@ -169,15 +205,20 @@ export default function HalcyonPage() {
       <Section labelledBy="pricing-heading">
         <Eyebrow>Pricing</Eyebrow>
         <h2 id="pricing-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          {halcyonPage.pricing.heading}
+          {pricing.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{halcyonPage.pricing.body}</p>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{pricing.body}</p>
 
-        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-3">
-          {halcyonPage.pricing.tiers.map((tier) => (
-            <li
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.07}
+          className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-3"
+        >
+          {pricing.tiers.map((tier) => (
+            <div
               key={tier.name}
-              className={`flex flex-col rounded-[var(--radius-card)] border bg-[var(--bg-raised)] p-[clamp(1.5rem,3vw,2.5rem)] ${
+              className={`flex h-full flex-col rounded-[var(--radius-card)] border bg-[var(--bg-raised)] p-[clamp(1.5rem,3vw,2.5rem)] ${
                 tier.highlighted ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
               }`}
             >
@@ -191,18 +232,18 @@ export default function HalcyonPage() {
                   </li>
                 ))}
               </ul>
-            </li>
+            </div>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       {/* 8. Close */}
       <Section labelledBy="close-heading">
         <h2 id="close-heading" className="text-[length:var(--text-2xl)]">
-          {halcyonPage.close.heading}
+          {close.heading}
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">{halcyonPage.close.body}</p>
-        <ConceptCta label={halcyonPage.close.cta} />
+        <p className="prose-measure mt-6 text-[var(--muted)]">{close.body}</p>
+        <ConceptCta label={close.cta} />
       </Section>
     </>
   );

@@ -7,6 +7,10 @@ import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Parallax from '@/components/primitives/Parallax';
+import Reveal from '@/components/primitives/Reveal';
+import SceneMount from '@/components/scenes/SceneMount';
+import ExplodedView from '@/app/(experiences)/monolith/ExplodedView';
 
 export const metadata = buildMetadata({
   title: monolith.meta.title,
@@ -40,19 +44,21 @@ export default function MonolithPage() {
       {/*
         2. The turn.
 
-        Phase 7 wraps this in <SceneMount name="monolith/turn" minHeight="250svh"
-        heavy> and the R3F canvas fades in over the still. Everything here stays
-        as the permanent fallback: reduced motion, below 1024px, low tier, no
-        WebGL context and no JS all land on exactly this.
+        On a capable desktop, SceneMount swaps the caption list for a real-time
+        3D clock pinned for 250svh, turned by the scroll. The captions stay in the
+        HTML as the text equivalent; reduced motion, below 1024px, low tier, no
+        WebGL and no JS all land on exactly this list.
       */}
-      <Section labelledBy="turn-heading">
+      <Section labelledBy="turn-heading" defer={false} className="pb-12">
         <Eyebrow>{monolith.technique}</Eyebrow>
         <h2 id="turn-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {monolithPage.turn.heading}
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{scene.body}</p>
+      </Section>
 
-        <ol className="mt-12 grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-3">
+      <SceneMount name="monolith/turn" heavy>
+        <ol className="mx-auto grid max-w-[var(--container-content)] gap-[clamp(1.5rem,3vw,3rem)] px-[var(--spacing-gutter)] pb-[var(--spacing-section)] lg:grid-cols-3">
           {monolithPage.turn.captions.map((caption, index) => (
             <li key={caption.id} className="border-t border-[var(--rule)] pt-5">
               <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--accent)]">
@@ -62,7 +68,7 @@ export default function MonolithPage() {
             </li>
           ))}
         </ol>
-      </Section>
+      </SceneMount>
 
       {/* 3. Detail crops — pre-rendered stills, never live 3D. Phase 7 adds
           Parallax speed={0.08} to each. */}
@@ -75,7 +81,11 @@ export default function MonolithPage() {
         <ul className="mt-12 grid gap-[clamp(1.5rem,3vw,3rem)] lg:grid-cols-3">
           {monolithPage.details.items.map((detail) => (
             <li key={detail.id}>
-              <Plate plate={detail.plate} />
+              <div className="overflow-hidden rounded-[var(--radius-card)]">
+                <Parallax speed={0.08}>
+                  <Plate plate={detail.plate} />
+                </Parallax>
+              </div>
               <h3 className="mt-6 text-[length:var(--text-lg)]">{detail.title}</h3>
               <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">{detail.body}</p>
             </li>
@@ -112,6 +122,10 @@ export default function MonolithPage() {
           {monolithPage.exploded.heading}
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{monolithPage.exploded.body}</p>
+
+        <Reveal variant="draw" className="mt-12 overflow-x-auto">
+          <ExplodedView parts={monolithPage.exploded.parts} />
+        </Reveal>
 
         <ol className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2 lg:grid-cols-3">
           {monolithPage.exploded.parts.map((part, index) => (

@@ -9,28 +9,34 @@
  * The five scene states (docs/04-animation-system.md §7):
  *   1. server-rendered fallback — `children`, always in the HTML, always indexable
  *   2. near     — IntersectionObserver at 200%, dynamic import begins
- *   3. ready    — scene reports in, fallback cross-fades out but stays in the DOM
- *                 and in the accessibility tree as the text equivalent
- *   4. active   — in viewport
- *   5. dormant  — out of viewport; scene stays mounted, `active` goes false
+ *   3. loading  — the scene preloads its assets out of sight; the fallback is
+ *                 still what the reader sees
+ *   4. ready    — the scene calls `onReady`; it takes the fallback's place in
+ *                 the flow, and the fallback becomes visually hidden but stays
+ *                 in the accessibility tree as the text equivalent
+ *   5. dormant  — out of viewport; the scene stays mounted, `active` goes false
+ *
+ * The swap happens in normal flow rather than as an overlay, because the
+ * scenes here pin: a pinned stage needs to own its scroll distance, which an
+ * absolutely positioned layer cannot do. Every scene sits below the fold, so
+ * the height change is never a visible layout shift.
  *
  * Every heavy scene mounts through this component. There is no other way.
  */
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { getScene } from '@/components/scenes/registry';
 import { useMotionState } from '@/lib/motion/provider';
 import { useNearViewport } from '@/lib/perf/useNearViewport';
 import { allowsHeavyScene } from '@/lib/perf/device-tier';
+import { loadGsap } from '@/lib/motion/load-gsap';
 
 export interface SceneMountProps {
   /** Key into the scene registry, e.g. `aether/sequence`. */
   name: string;
-  /** Reserved height of the stage. Prevents CLS — never omit it. */
-  minHeight: string;
-  /** The server-rendered fallback: real text plus a poster image. Required. */
+  /** The server-rendered fallback: real text plus a poster. Required. */
   children: ReactNode;
-  /** Set for canvas-sequence and WebGL scenes: adds the tier and width gate. */
+  /** Canvas-sequence and WebGL scenes: adds the tier and width gate. */
   heavy?: boolean;
   rootMargin?: string;
   className?: string;
@@ -38,7 +44,6 @@ export interface SceneMountProps {
 
 export default function SceneMount({
   name,
-  minHeight,
   children,
   heavy = false,
   rootMargin = '200% 0px',
@@ -48,46 +53,61 @@ export default function SceneMount({
   const { near, visible } = useNearViewport(ref, rootMargin);
   const { reducedMotion, tier, ready: motionReady } = useMotionState();
   const [sceneReady, setSceneReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const onReady = useCallback(() => setSceneReady(true), []);
+  const onFail = useCallback(() => setFailed(true), []);
 
   // The registry holds stable module-scope components; this is a lookup, not a
-  // definition, so the identity is constant for a given `name`. The compiler
-  // lint cannot see that through the Record index.
+  // definition, so the identity is constant for a given `name`.
   const Scene = getScene(name);
 
   const permitted =
     motionReady &&
     !reducedMotion &&
+    !failed &&
     (!heavy || allowsHeavyScene(tier, window.innerWidth, reducedMotion));
 
   const shouldMount = permitted && near && Scene !== undefined;
+  const showScene = shouldMount && sceneReady;
+
+  // The scene preloaded inside a hidden container, so anything it pinned was
+  // measured at zero size, and the page just changed height. Re-measure every
+  // trigger once, the moment the swap happens.
+  useEffect(() => {
+    if (!showScene) return;
+    const frame = requestAnimationFrame(() => {
+      void loadGsap().then(({ ScrollTrigger }) => ScrollTrigger.refresh());
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showScene]);
 
   return (
     <div
       ref={ref}
       className={className}
-      style={{ minHeight, position: 'relative' }}
+      style={{ position: 'relative' }}
       data-scene={name}
       data-scene-state={shouldMount ? (sceneReady ? 'ready' : 'loading') : 'fallback'}
     >
-      <div
-        style={{
-          opacity: sceneReady ? 0 : 1,
-          transition: 'opacity var(--dur-slow) var(--ease-out-expo)',
-          pointerEvents: sceneReady ? 'none' : undefined,
-        }}
-        // Deliberately NOT `inert`/`aria-hidden`: once the scene takes over this
-        // is the text equivalent a canvas cannot provide, and it must stay in
-        // the accessibility tree (docs/05-performance-and-accessibility.md §2).
-        // The fallback therefore contains no interactive elements.
-      >
-        {children}
-      </div>
+      {/* Once the scene has taken over, the fallback is the text equivalent a
+          canvas cannot provide: visually hidden, still in the accessibility
+          tree. It contains no interactive elements for that reason. */}
+      <div className={showScene ? 'sr-only' : undefined}>{children}</div>
 
       {shouldMount && Scene ? (
-        <div style={{ position: 'absolute', inset: 0 }}>
+        // While loading, the scene is laid out but invisible — *not*
+        // display:none. A WebGL canvas will not create its renderer until it
+        // has a size, so a display:none scene could never become ready: it
+        // would wait to be shown, and never be shown until ready.
+        <div
+          style={
+            sceneReady
+              ? undefined
+              : { position: 'absolute', inset: '0 0 auto 0', visibility: 'hidden', pointerEvents: 'none' }
+          }
+        >
           {/* eslint-disable-next-line react-hooks/static-components */}
-          <Scene active={visible} onReady={onReady} />
+          <Scene active={visible} onReady={onReady} onFail={onFail} />
         </div>
       ) : null}
     </div>

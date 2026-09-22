@@ -598,3 +598,58 @@ Verso *animated* is faster than Verso *static* was (2472 ms).
 - **Glyph grid without `animation-timeline`** is tested via reduced motion, not
   in Firefox itself.
 - **Boska / Gambetta** are still the interim Playfair / Newsreader pairing.
+
+---
+
+## 2026-09-22 — Phases 4–7: every experience animates
+
+**Tidepool.** Hero is three SVG parallax layers in the theme's colours (the brief
+allows layered gradients instead of a photograph; it costs bytes, not 540 KB of
+WebP). The journey is a pinned horizontal track moved by one transform on one
+element, with dot navigation and focus traversal; below 1024px, reduced motion
+or low tier it stays the server-rendered vertical stack. The roast curve draws
+itself (`<Reveal variant="draw">`). **Filtering uses a native FLIP with the Web
+Animations API instead of Motion `layout`** — same effect, no library on the
+critical path.
+
+**Halcyon.** The server diagram is the finished diagram; a scrubbed GSAP
+timeline hides and redraws it in execution order, with a MotionPath dot and a
+MorphSVG state node (three shapes with identical command structure, so the morph
+interpolates matching points). **The three dotLottie pieces are replaced by
+drawn SVG icons** — ~400 bytes each instead of 120 KB plus a WASM renderer, no
+licence. The before/after divider is a native range input driving two
+transforms.
+
+**Aether.** The canvas-scrub engine is complete: two-pass preload,
+`createImageBitmap` with `resizeWidth`, `nearestLoaded`, DPR cap, bitmaps closed
+on unmount, mounted only through SceneMount. Phones request **zero** frames. The
+90 frames are a **generated, labelled placeholder** until real product frames
+land at the same paths. Counters count up once; the colourway picker is **pure
+CSS** (`:has(:checked)`, zero JS).
+
+**Monolith.** The clock is **built from primitives in code and lit by in-scene
+light panels** — no .glb, no HDRI file. `frameloop="demand"`, `"never"` when
+offscreen, falls back on no WebGL or context loss. Its hero still and three
+detail crops are **rendered from the same scene** by
+`scripts/render-monolith-stills.mjs`, so still and live match.
+
+**Infrastructure fixed on the way:**
+- Parallax moved off Motion onto lazily loaded GSAP. Motion is now imported by
+  nothing.
+- SceneMount swaps in-flow instead of overlaying (pinned scenes need to own
+  their scroll distance), and preloads with `visibility:hidden`, not
+  `display:none` — a WebGL canvas never creates its renderer without a size, so
+  the Monolith scene deadlocked in "loading" until this changed.
+- Plate renders `next/image` automatically when its file exists.
+- SplitLines' `as` is a closed set of text tags: R3F adds `mesh`, `line`… to
+  JSX's intrinsic elements, and an open `ElementType` then resolves to `never`.
+
+**Numbers (mobile profile, local):** Tidepool 2313 ms, Halcyon 2412 ms, Monolith
+2370 ms. **Aether 2535 ms — 35 ms over locally.** Observed LCP is 134 ms; the
+simulated figure is the shared fonts and framework JS plus ~12 KB of scene glue,
+against a ~475 ms local TTFB. Re-measure on the Vercel deployment before cutting
+anything; if it is still over there, the colourway swatch SVGs and the counters
+are the first to go.
+
+**Not done:** hub hover-preview videos and the card → page shared-element
+transition (Phase 8).

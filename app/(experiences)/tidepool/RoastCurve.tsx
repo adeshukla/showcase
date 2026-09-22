@@ -4,10 +4,11 @@
  * Reduced motion: identical — the static markup IS the finished curve.
  * Mobile: scrolls horizontally inside its own container, set by the caller.
  *
- * Phase 4 (P4-04) animates this in by setting stroke-dasharray/dashoffset and
- * tweening the offset to zero. It must never *create* the path — the
- * server-rendered state is the complete chart, which is what makes the
- * no-JS and reduced-motion paths free.
+ * Drawn in by <Reveal variant="draw">: the path carries pathLength="1" so a
+ * dash of 1 is the whole line, and arming (below the fold, motion allowed)
+ * offsets it to 1 before the transition runs it to 0. It never *creates* the
+ * path — the server-rendered state is the complete chart, which is what makes
+ * the no-JS and reduced-motion paths free.
  */
 
 const WIDTH = 720;
@@ -94,6 +95,8 @@ export default function RoastCurve({
 
       <path
         d={path}
+        pathLength={1}
+        className="draw-path"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="2.5"
@@ -102,7 +105,12 @@ export default function RoastCurve({
       />
 
       {MARKS.map(([minute, celsius, label]) => (
-        <g key={label}>
+        <g
+          key={label}
+          className="draw-fade"
+          // Each mark appears as the line reaches it.
+          style={{ ['--draw-delay' as string]: `${(0.2 + (minute / 13) * 1.5).toFixed(2)}s` }}
+        >
           <circle cx={x(minute)} cy={y(celsius)} r="4" fill="var(--accent)" />
           <text
             x={x(minute)}
