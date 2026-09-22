@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.lighthouseci/
+playwright-report/
+test-results/
+raw/
+.DS_Store

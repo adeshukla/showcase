@@ -1,0 +1,486 @@
+# Decisions
+
+Append-only log of trade-offs. Never edit a past entry — supersede it with a new
+one. Format is in `07-conventions.md` §12.
+
+---
+
+## 2026-09-11 — Restructure from one 8-scene site to a hub + five landing pages
+
+**Context:** the research plan specified a single showcase site with eight scenes,
+stacking an image sequence, a WebGL scene, SVG morphing, Lottie and kinetic type
+onto one page. Its own caveats section flagged this as over-ambitious for both
+the schedule and the Core Web Vitals budget.
+
+**Options:** (a) build the single site as specified and cut scenes to fit the
+budget; (b) split into a hub plus one page per technique.
+
+**Decision:** (b). Hub at `/`, five experiences at `/aether`, `/monolith`,
+`/verso`, `/tidepool`, `/halcyon`. Two wow techniques per page maximum.
+
+**Why:** the performance cost is per-page, so splitting spreads it across routes
+instead of stacking it. Each page becomes independently shippable, which matters
+enormously for a solo evening/weekend build — a stalled project still has three
+finished pages rather than one unfinished one. It also demonstrates *more* range,
+because each page gets its own art direction rather than sharing one.
+
+**Consequence:** more total pages to art-direct and write copy for. Navigation
+between them becomes a design problem the hub has to solve. Accepted.
+
+---
+
+## 2026-09-11 — Fictional brands rather than real DevStash projects
+
+**Context:** the experiences could be landing pages for real DevStash projects
+(Praxis, BusinessOS Pro, Pare) or for invented brands.
+
+**Decision:** five fictional brands, each clearly marked as concept work.
+
+**Why:** real projects constrain the art direction to what the product actually
+is, and three of them are pre-launch, so the copy would be speculative anyway.
+Fictional brands let each page be chosen to suit the technique — a shoe for
+rotation-scrub, a machined object for WebGL, a type foundry for kinetic type.
+Real projects stay on devstash.me where they belong.
+
+**Consequence:** every page needs a persistent "concept work — fictional brand"
+marker so it is never mistakable for a real company's site. Invented names must
+be checked against existing trademarks before use.
+
+---
+
+## 2026-09-11 — Image sequence, not `<video>` scrubbing, not WebCodecs (v1)
+
+**Context:** three ways to build the Aether scrub scene.
+
+**Decision:** image sequence drawn to canvas.
+
+**Why:** `<video>` + `currentTime` stutters because seeking to a non-keyframe
+forces the decoder back to the previous keyframe; forcing keyframes with ffmpeg
+`-g` fixes it at ~5× the file size, Firefox needs a keyframe roughly every two
+frames, and Android handles native-scroll video scrubbing poorly regardless.
+WebCodecs is frame-perfect and hardware-accelerated but is still a W3C Working
+Draft with uneven support and needs a demuxer.
+
+**Consequence:** heavier hosting (3–5 MB of frames) and real memory management
+work (ImageBitmaps hold uncompressed pixels). WebCodecs revisited in v2 as
+progressive enhancement with the image sequence as fallback.
+
+---
+
+## 2026-09-11 — Rejected dependencies
+
+**Decision:** Spline, Rive, Theatre.js, Locomotive Scroll and `framer-motion`
+(the old package name) are not used.
+
+**Why:** Spline's runtime is heavy and R3F gives more control at a smaller
+payload. Rive costs ~200 KB of WASM, which only pays off with two or more
+interactive state-machine pieces, and there are none. Theatre.js duplicates what
+GSAP timelines already do. Locomotive Scroll is superseded by Lenis. Framer
+Motion was renamed to Motion; the package is `motion`, imported from
+`motion/react`.
+
+**Consequence:** any future need for these requires a new entry here.
+
+---
+
+## 2026-09-11 — Monolith (WebGL) scheduled last, as v1.1
+
+**Context:** WebGL is the highest-risk page for both schedule and CWV.
+
+**Decision:** it ships after v1.0 and is first in the cut order.
+
+**Why:** it must not be able to block the launch. Four finished pages plus an
+honest note that the fifth is in progress beats five unfinished ones.
+
+**Consequence:** the hub must degrade gracefully when an experience is not yet
+live — a "coming soon" card state, not a broken link.
+
+---
+
+## 2026-09-11 — Package versions verified
+
+Verified against the npm registry on 2026-09-11: next 16.3.5, react 19.3.0,
+tailwindcss 4.3.3, gsap 3.15.0, @gsap/react 2.1.2, motion 13.2.0, three 0.186.0,
+@react-three/fiber 9.7.0, @react-three/drei 10.7.8,
+@react-three/postprocessing 3.1.1, lenis 1.3.26,
+@lottiefiles/dotlottie-react 0.19.16, sharp 0.35.4, typescript 7.0.2.
+
+Re-verify at scaffold time and pin exact versions. If TypeScript 7 causes
+toolchain friction with Next or ESLint, fall back to 5.9.x and record it here.
+
+---
+
+## 2026-09-12 — TypeScript pinned to 5.9.3, not 7.0.2
+
+**Context:** `CLAUDE.md` §3 pins TypeScript 7.0.2 with the caveat "if the
+toolchain fights it, fall back to 5.9.x and note why". It fights it.
+
+**Options:** (a) run TS 7 for `tsc --noEmit` and a second TS 6/5 install for
+lint; (b) pin 5.9.3 everywhere.
+
+**Decision:** (b).
+
+**Why:** `typescript-eslint@8` refuses to load against the TS 7.0 API — every
+`eslint` run aborts before linting a single file. Running two TypeScript copies
+to satisfy one linter is more moving parts than the native compiler is worth on
+a project this size.
+
+**Consequence:** slower `tsc` than the native port would give (5.6s on a full
+build — irrelevant here). Revisit when `typescript-eslint` ships TS ≥ 7.1
+support (tracked at typescript-eslint#10940).
+
+---
+
+## 2026-09-12 — ESLint pinned to 9.x, not 10.x
+
+**Context:** ESLint 10 is current; `eslint-config-next@16.3.5` declares
+`eslint >= 9`.
+
+**Decision:** `eslint@^9.39.5`.
+
+**Why:** `eslint-config-next` depends on `eslint-plugin-react@^7.37`, whose
+newest release (7.37.5) still uses the pre-ESLint-10 rule context API and throws
+`contextOrFilename.getFilename is not a function` on every JSX file. This is a
+transitive constraint, not a preference.
+
+**Consequence:** revisit when `eslint-plugin-react` ships ESLint 10 support.
+Also: `eslint-config-next` v16 exports flat configs directly, so no `FlatCompat`
+shim is needed — `eslint.config.mjs` imports them natively.
+
+---
+
+## 2026-09-12 — Hub chrome moved into an `(hub)` route group
+
+**Context:** `docs/02-architecture.md` §10 put `layout.tsx`, `page.tsx`,
+`about/` and `colophon/` directly under `app/`, with the root layout loading
+fonts. That breaks the two-families-per-route budget: fonts imported in the root
+layout are preloaded on *every* route, so an experience route would carry its
+own pairing plus the hub's.
+
+**Decision:** `app/(hub)/` holds the hub, `/about` and `/colophon` with its own
+layout, which is the only place the Unbounded + Inter pairing is imported. The
+root layout loads no fonts at all.
+
+**Why:** it makes the font budget structural rather than a thing to remember.
+Each route group can only load what its own layout imports.
+
+**Consequence:** two route groups instead of one. Neither appears in a URL —
+verified: `/`, `/about`, `/colophon`, `/sitemap.xml`, `/robots.txt` and
+`/opengraph-image` all resolve at the top level. `docs/02-architecture.md` §10
+updated to match.
+
+---
+
+## 2026-09-12 — Verso ships on an interim Google Fonts pairing
+
+**Context:** `docs/03-design-system.md` §2 specifies Boska + Gambetta from
+Fontshare for Verso. Fontshare's ITF Free License is fine for this use, but a
+few families on the site are demo/personal-use listings, and which is which can
+only be confirmed by reading the specific family's licence page.
+
+**Decision:** Verso runs on Playfair Display + Newsreader (both OFL, Google
+Fonts) until a human has verified the Boska and Gambetta listings and
+self-hosted them via `next/font/local`.
+
+**Why:** an unverified font licence is exactly the kind of thing this project's
+credits discipline exists to prevent, and Phase 1 does not need the final face
+to prove the layout.
+
+**Consequence:** `app/fonts/verso.ts` carries a pointer to this entry. Swapping
+the pairing later is a one-file change plus two `content/credits.ts` entries.
+
+---
+
+## 2026-09-12 — Hide-on-scroll nav cut; the chrome ships with zero JavaScript
+
+**Context:** `docs/03-design-system.md` §6 specified a nav that hides on
+scroll-down and returns on scroll-up. Built with Motion's `useScroll`, which is
+the sanctioned tool for it (`04-animation-system.md` §1).
+
+**Measured:** the Nav is in the shared layout, so `motion/react` landed in the
+initial bundle of *every* route. On the mobile profile, with no scenes built at
+all:
+
+| | with Motion nav | without |
+|---|---|---|
+| JS transfer | 230 KB | 189 KB |
+| LCP `/` | 2556 ms | 2420 ms |
+| LCP `/about` | 2567 ms | 2405 ms |
+| LCP `/colophon` | 2593 ms | 2404 ms |
+
+**Decision:** cut the behaviour. `Nav` is now a Server Component with no client
+JavaScript; the header is always visible.
+
+**Why:** three routes were over the 2.5s LCP budget on pages containing nothing
+but text, and the escalation rule is to cut the technique rather than the budget.
+A nav that hides is chrome, not one of the two wow techniques the page exists
+for. Motion stays in the stack for per-scene use, where it is scoped to the one
+route that imports it.
+
+**Consequence:** `docs/03-design-system.md` §6 updated. If the behaviour is ever
+wanted back, it has to come from a technique that does not tax every route —
+CSS `scroll-state()` when it is Baseline, not a library in the shared bundle.
+
+---
+
+## 2026-09-12 — Chrome links in the shared chrome do not prefetch
+
+**Context:** `next/link` prefetches by default. The Nav and Footer together
+produce six RSC prefetch requests on every page load.
+
+**Decision:** `prefetch={false}` on every `Link` in `components/chrome/`.
+
+**Why:** on the throttled mobile profile those requests contend with the
+critical path for links most visitors never click. Worth 100–150 ms of LCP on
+`/colophon`. Prefetching stays on for the hub cards, where a click is the
+expected next action.
+
+---
+
+## 2026-09-12 — Phase 0 baseline numbers
+
+Recorded so Phase 1 has something to regress against. Lighthouse 12.6.1, mobile
+profile, 4× CPU, Fast 3G, median of 3 runs, against `next start` on a local
+Windows machine (Vercel TTFB will be materially better than the 475 ms measured
+here).
+
+| Route | LCP | TBT | CLS | Perf | A11y | SEO | JS | Total |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 2420 ms | 136 ms | 0.000 | 97 | 100 | 100 | 189 KB | 251 KB |
+| `/about` | 2405 ms | 87 ms | 0.000 | 97 | 100 | 100 | 189 KB | 250 KB |
+| `/colophon` | 2404 ms | 74 ms | 0.000 | 97 | 100 | 100 | 189 KB | 251 KB |
+
+**Inside budget, but not comfortably.** LCP is above the 2000 ms alert threshold
+on all three routes with no imagery and no scenes. The breakdown is TTFB 475 ms
+plus ~1.9 s of render delay, which under Lighthouse's simulated throttling is
+React hydration on the critical path — the floor for a React app at this profile,
+not something a specific file is doing wrong.
+
+The implication for Phase 1: **there is roughly 100 ms of LCP headroom per
+route, not a second.** Any hero image has to be the server-rendered LCP element
+with explicit dimensions, and P1-10 is a real gate, not a formality.
+
+---
+
+## 2026-09-12 — axe caught the first real defect: dimmed cards
+
+The "in progress" hub cards were rendered at `opacity-70`. That composites the
+muted text down to **3.2:1** against the page background, below the 4.5:1 AA
+minimum — while the token itself measures 5.47:1 and looks fine in isolation.
+
+Fixed by removing the opacity; the dashed border and the label carry the state.
+Recorded because it is the general trap: **contrast must be checked on the
+composited result, not the token.** The same applies to text over a scrubbing
+canvas, where the worst frame is the one that counts.
+
+---
+
+## 2026-09-12 — P1-10 baseline audit: all eight routes, zero animation
+
+Lighthouse 12.6.1, mobile profile, 4× CPU, Fast 3G, median of 3 runs, against
+`next start` locally. axe-core via Playwright, every route in **both** motion
+states. This is the Phase-1 gate: if a route cannot pass here with no animation
+at all, it will never pass with it.
+
+| Route | LCP | TBT | CLS | Perf | A11y | SEO | JS | Total |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 2389 ms | 88 ms | 0.000 | 97 | 100 | 100 | 189 KB | 260 KB |
+| `/about` | 2397 ms | 83 ms | 0.000 | 97 | 100 | 100 | 189 KB | 253 KB |
+| `/colophon` | 2484 ms | 84 ms | 0.000 | 97 | 100 | 100 | 189 KB | 252 KB |
+| `/aether` | 2393 ms | 77 ms | 0.000 | 98 | 100 | 100 | 189 KB | 254 KB |
+| `/verso` | 2250 ms | 85 ms | 0.000 | 98 | 100 | 100 | 189 KB | 244 KB |
+| `/tidepool` | 2391 ms | 89 ms | 0.000 | 98 | 100 | 100 | 189 KB | 243 KB |
+| `/halcyon` | 2128 ms | 78 ms | 0.000 | 99 | 100 | 100 | 189 KB | 224 KB |
+| `/monolith` | 2238 ms | 77 ms | 0.000 | 98 | 100 | 100 | 189 KB | 219 KB |
+
+**Every route inside every budget. axe: 17/17 green** (8 routes × 2 motion
+states, plus the skip-link order test).
+
+Notes that matter for later phases:
+
+- **Route JS is identical at 189 KB on all eight routes**, because no route
+  imports a client component of its own yet. That number is the floor, and it is
+  already 86% of the hub's 220 KB budget. Every scene chunk from Phase 3 onward
+  has to be lazily imported through `SceneMount` — there is no room to import a
+  scene eagerly, on any route.
+- **LCP still has only ~100 ms of headroom** and the shape has not changed since
+  Phase 0: ~475 ms TTFB plus render delay that is React hydration under
+  simulated throttling. Adding copy moved it by tens of milliseconds, not
+  hundreds, which is the good news: content is not the problem, and hero imagery
+  will be the next real test.
+- **The LCP element is a server-rendered `<h1>` or `<p>` on all eight routes.**
+  Never a plate, never a dynamically imported component. Confirmed in Lighthouse
+  LCP attribution per route.
+- Font payload per route is 15–38 KB, two families each, display face preloaded.
+
+---
+
+## 2026-09-12 — Tidepool's accent darkened, and a second composited-contrast miss
+
+`--accent: oklch(0.52 0.12 220)` measured **4.16:1** against the Tidepool ground.
+Fine as a rule or a border, a failure the moment it carried small text — which
+it does, on the panel labels and the roast tags. Lowered to `oklch(0.49 …)`,
+which measures 4.69:1.
+
+Also fixed: the hub's metric strip put a `<p>` inside a `<dl>`'s wrapper `<div>`,
+which is invalid — only `dt` and `dd` may appear there — and had `dd` before
+`dt`. Both are now correct in the DOM, with `flex-col-reverse` keeping the number
+above the label visually.
+
+This is the second time in two phases that the contrast miss was in a
+*composited* or *contextual* result rather than in the token. The token table
+is not the check. axe is the check.
+
+---
+
+## 2026-09-12 — Phase 1 ships without imagery; `Plate` reserves the boxes
+
+**Context:** P1-09 (source, licence and process all Phase-1 imagery) needs
+per-asset licence decisions that are not mine to make. The other nine Phase-1
+tickets do not depend on it.
+
+**Decision:** ship Phase 1 with `components/ui/Plate.tsx` — a themed box at the
+image's declared aspect ratio, `aria-hidden`, carrying the intended `src`, `alt`,
+dimensions and a sourcing note in `content/`.
+
+**Why:** the dimensions are declared *now*, so the layout box is already the
+right size. When the files land, `Plate` swaps to `next/image` with the same
+width and height and nothing moves — CLS stays at 0.000 across the change, which
+is the number that would otherwise regress hardest when imagery arrives.
+
+**Consequence:** three routes (`/aether`, `/tidepool`, `/monolith`) currently
+show empty plates. `/verso` and `/halcyon` need no imagery at all by design and
+are visually complete. The alt text is deliberately *not* in the HTML yet — a
+`curl` check confirms it — because there is no image to describe.
+
+---
+
+## 2026-09-12 — StickyStage delivers progress by callback, not by render prop
+
+**Context:** `04-animation-system.md` §3 specified
+`{(progress) => <YourScene progress={progress} />}`.
+
+**Decision:** `children` is a plain `ReactNode`; progress arrives through
+`onProgress(p)`.
+
+**Why:** the render prop re-renders React on every scroll frame. A scrubbed
+scene updates 60 times a second, so that is 60 renders a second of a subtree
+during the exact interaction INP measures. The callback writes to a canvas, a
+ref or a custom property and React never renders at all while scrolling.
+
+**Consequence:** the doc is corrected, and `StageDemo` in the dev route is the
+reference: it writes the progress number straight into a DOM node's
+`textContent` and a bar's `transform`.
+
+---
+
+## 2026-09-12 — Two accessibility defects in the primitives, found by Lighthouse and not by axe
+
+Both would have propagated to all five experience pages from Phase 3 onward.
+
+**1. `aria-label` on a `<p>`.** `SplitLines` first used SplitText's own
+`aria: "auto"`, which puts `aria-label` carrying the original string on the
+split element. That is correct-looking and wrong: `aria-label` is *prohibited*
+on elements with no implicit role, which includes `<p>` and `<div>`. Now the
+element holds a visually-hidden copy of the string plus an `aria-hidden` span of
+fragments — a structure that works for any tag.
+
+Before that, an even worse version shipped for ten minutes: `aria: "hidden"`,
+which hides the whole element from assistive technology. A Playwright assertion
+that the accessible name survives the split caught it.
+
+**2. A `div` between `<ul>` and `<li>`.** `Reveal`'s stagger wraps each child so
+it can be offset. When the container was a list, that wrapper destroyed the list
+semantics. Fixed with an `itemAs` prop: the wrapper *is* the `<li>`, and the
+caller passes content rather than list items. The reduced-motion branch wraps
+too, so the static path does not have worse semantics than the animated one.
+
+**The lesson worth keeping:** `pnpm test:a11y` (axe, WCAG 2.1 A/AA tags) passed
+both of these. Lighthouse's accessibility category caught both. They are
+different rulesets and this project needs both in CI — which it now has.
+
+---
+
+## 2026-09-12 — The reduced-motion contract is asserted, not eyeballed
+
+`tests/primitives.spec.ts` runs every primitive in both motion states and checks
+what the contract actually promises: SplitText does not run under `reduce`, the
+stage does not pin, the marquee's transform does not change, Reveal's content
+has `opacity: 1` without scrolling, and the accessible name survives a split.
+
+**Why bother:** a primitive that animates under `reduce` looks completely fine to
+whoever wrote it. It is the one class of regression that manual review reliably
+misses, and it is the project's headline claim.
+
+One implementation note for anyone extending these: read computed styles only
+after hydration. Playwright resolves an element handle, React replaces the
+server DOM while hydrating, and `getComputedStyle` on the now-detached node
+returns empty strings — which reads as a passing test if you are comparing two
+of them. `gotoReady()` waits for `[data-motion-ready]` first.
+
+---
+
+## 2026-09-22 — The brand fonts were never rendering; the Phase 1 audit was flattering
+
+**Found by:** looking at screenshots, not at numbers. Every route was rendering
+in the system sans. Verso — a type foundry — was in Segoe UI.
+
+**Cause:** `@theme` declares `--font-display: var(--font-display-face), …` on
+`:root`. Custom properties resolve `var()` where they are *declared*, so it was
+resolved on `:root`, where no layout had set `--font-display-face` yet, and
+every descendant inherited the already-broken value. The layouts set the face
+variable correctly one level down, where nothing re-read it. The font files were
+still preloaded and downloaded on every route — 14–49 KB of bytes that were
+never used.
+
+**Fix:** a `.font-scope` class re-declares `--font-display` and `--font-body` on
+the same element that carries the next/font variable classes. Applied to all six
+route-group layouts.
+
+**The uncomfortable part:** the P1-10 audit recorded above was taken with no
+webfont applied, so it never measured a font swap. Re-measured with fonts
+working, three routes went over the LCP budget:
+
+| Route | Display font | LCP, fonts working |
+|---|---|---|
+| `/` | Unbounded, variable, 49 KB | 2700 ms ✗ |
+| `/verso` | Playfair Display, variable, 37 KB | 2867 ms ✗ |
+| `/tidepool` | Fraunces, variable, 35 KB | 2872 ms ✗ |
+| `/halcyon` | Funnel Display, 17 KB | 2400 ms ✓ |
+| `/monolith` | Instrument Serif, one weight, 14 KB | ✓ |
+
+Swapping a metrically different webfont into the LCP heading enlarges its box,
+which makes the swapped paint a new, later LCP candidate — so the size of that
+one file lands directly on LCP.
+
+**Decision:** every display face is pinned to `weight: '400'` — the only weight
+any heading uses — instead of loading the whole variable axis. Files fell to
+17–21 KB.
+
+**Result, all eight routes, fonts working** (mobile profile, median of 3):
+
+| Route | LCP | TBT | CLS | Perf | A11y |
+|---|---|---|---|---|---|
+| `/` | 2405 ms | 91 ms | 0.000 | 97 | 100 |
+| `/about` | 2408 ms | 94 ms | 0.000 | 97 | 100 |
+| `/colophon` | 2399 ms | 87 ms | 0.000 | 97 | 100 |
+| `/aether` | 2392 ms | 79 ms | 0.000 | 97 | 100 |
+| `/verso` | 2472 ms | 106 ms | 0.000 | 96 | 100 |
+| `/tidepool` | 2390 ms | 81 ms | 0.000 | 97 | 100 |
+| `/halcyon` | 2291 ms | 82 ms | 0.000 | 98 | 100 |
+| `/monolith` | 2403 ms | 92 ms | 0.000 | 97 | 100 |
+
+**Consequences:**
+
+- **These numbers supersede the P1-10 table.** That one stays in the log because
+  this file is append-only, but it is not a baseline anyone should regress
+  against.
+- **Verso has 28 ms of headroom.** It is the tightest route on the site, and it is
+  the next one to be built.
+- **Phase 3 conflict, flagged now:** Verso's pinned specimen (P3-02) animates the
+  weight *axis*, which needs the variable file this entry just removed. The
+  specimen must load its own variable instance lazily, below the fold and through
+  `SceneMount`, so the LCP heading keeps the small static file. Not solved yet —
+  it is the first design question of Phase 3.
+- **Process:** screenshots are now part of verifying a phase. Every automated
+  gate here was green while the site looked wrong.

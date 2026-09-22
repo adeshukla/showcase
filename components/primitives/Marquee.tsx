@@ -1,0 +1,100 @@
+'use client';
+
+/**
+ * Marquee
+ * Owner: the rAF governor (lib/perf/raf-governor.ts). Neither GSAP nor Motion
+ *   drives this — it is one `translate3d` written directly, which is cheaper
+ *   than a tween and is exactly what the governor exists for.
+ * Reduced motion: static. The track renders once, in place, and never moves.
+ *   WCAG 2.2.2 (Pause, Stop, Hide) is AA and non-negotiable for a loop.
+ * Mobile / low tier: static on low tier; a marquee is decoration, and decoration
+ *   is the first thing a low-tier device stops paying for.
+ *
+ * Pauses when offscreen (the governor's IntersectionObserver does this), on
+ * hover, and on focus-within — the last one matters because a keyboard user
+ * tabbing into a moving strip cannot read it otherwise.
+ *
+ * The track is duplicated so the loop is seamless; the copy is `aria-hidden`
+ * so the content is announced once, not twice.
+ */
+
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { register } from '@/lib/perf/raf-governor';
+import { useDeviceTier } from '@/lib/motion/provider';
+
+export interface MarqueeProps {
+  children: ReactNode;
+  /** Pixels per second. 40–80 reads as calm; above 140 is unreadable. */
+  speed?: number;
+  /** Reverse the travel direction. */
+  reverse?: boolean;
+  className?: string;
+  /** Describes the strip for assistive technology. */
+  label: string;
+}
+
+export default function Marquee({
+  children,
+  speed = 60,
+  reverse = false,
+  className,
+  label,
+}: MarqueeProps) {
+  const id = useId();
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const offset = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion();
+  const tier = useDeviceTier();
+
+  const still = reduced || tier === 'low';
+
+  const pause = useCallback(() => setPaused(true), []);
+  const resume = useCallback(() => setPaused(false), []);
+
+  useEffect(() => {
+    if (still || paused) return;
+
+    const el = track.current;
+    if (!el) return;
+
+    // One copy's width — the point at which the loop wraps seamlessly.
+    const span = el.scrollWidth / 2;
+    if (span === 0) return;
+
+    const direction = reverse ? 1 : -1;
+
+    return register(
+      `marquee:${id}`,
+      (_time, delta) => {
+        offset.current += (direction * speed * delta) / 1000;
+        if (offset.current <= -span) offset.current += span;
+        if (offset.current >= 0 && direction === 1) offset.current -= span;
+        el.style.transform = `translate3d(${offset.current.toFixed(2)}px, 0, 0)`;
+      },
+      { element: viewport.current, rootMargin: '0px' },
+    );
+  }, [still, paused, speed, reverse, id]);
+
+  return (
+    <div
+      ref={viewport}
+      className={className}
+      onPointerEnter={pause}
+      onPointerLeave={resume}
+      onFocusCapture={pause}
+      onBlurCapture={resume}
+      role="group"
+      aria-label={label}
+    >
+      <div ref={track} className="flex w-max">
+        <div className="flex shrink-0">{children}</div>
+        <div className="flex shrink-0" aria-hidden="true">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

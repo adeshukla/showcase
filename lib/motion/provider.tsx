@@ -1,0 +1,143 @@
+'use client';
+
+/**
+ * MotionProvider
+ * Owner: nothing visual. It owns four things and nothing else
+ * (docs/02-architecture.md §4):
+ *   1. reduced-motion state (reactive)
+ *   2. device tier (computed once, held for the session)
+ *   3. Lenis — instantiated only when motion is allowed and tier is not low,
+ *      driven from gsap.ticker, calling ScrollTrigger.update on scroll
+ *   4. one debounced ScrollTrigger.refresh() after fonts load
+ *
+ * The rAF governor is a module singleton in lib/perf/raf-governor.ts; it needs
+ * no provider state, so it is not duplicated here.
+ *
+ * Motion state is an external store read through useSyncExternalStore rather
+ * than effect-driven state: the media query and the hardware signals ARE an
+ * external system, and this keeps the value correct on the very first client
+ * render instead of one render later.
+ *
+ * GSAP and Lenis are imported dynamically so neither lands in the initial
+ * bundle of a route that never scrolls smoothly (reduced motion, low tier).
+ */
+
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { detectTier, type Tier } from '@/lib/perf/device-tier';
+import { onReducedMotionChange, prefersReduced } from '@/lib/motion/reduced-motion';
+
+interface MotionState {
+  reducedMotion: boolean;
+  tier: Tier;
+  /** False on the server. Scenes must not mount until this is true. */
+  ready: boolean;
+}
+
+/** The server assumes motion is allowed; nothing animates before hydration, and
+ *  every scene branches at mount, so this is never observed as movement. */
+const SERVER_STATE: MotionState = { reducedMotion: false, tier: 'high', ready: false };
+
+const listeners = new Set<() => void>();
+let snapshot: MotionState = SERVER_STATE;
+let tier: Tier | null = null;
+let unsubscribeMedia: (() => void) | null = null;
+
+function read(): MotionState {
+  tier ??= detectTier();
+  return { reducedMotion: prefersReduced(), tier, ready: true };
+}
+
+function refresh(): void {
+  snapshot = read();
+  for (const listener of listeners) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  unsubscribeMedia ??= onReducedMotionChange(refresh);
+
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      unsubscribeMedia?.();
+      unsubscribeMedia = null;
+    }
+  };
+}
+
+function getSnapshot(): MotionState {
+  // Cached so the reference is stable between renders, as the store contract
+  // requires. Only a media-query change replaces it.
+  if (!snapshot.ready) snapshot = read();
+  return snapshot;
+}
+
+function getServerSnapshot(): MotionState {
+  return SERVER_STATE;
+}
+
+const MotionContext = createContext<MotionState>(SERVER_STATE);
+
+export function useMotionState(): MotionState {
+  return useContext(MotionContext);
+}
+
+export function useReducedMotionPref(): boolean {
+  return useContext(MotionContext).reducedMotion;
+}
+
+export function useDeviceTier(): Tier {
+  return useContext(MotionContext).tier;
+}
+
+export function MotionProvider({ children }: { children: ReactNode }) {
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const smoothScroll = state.ready && !state.reducedMotion && state.tier !== 'low';
+
+  useEffect(() => {
+    if (!smoothScroll) return;
+
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+
+    void (async () => {
+      const [{ default: Lenis }, { default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import('lenis'),
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // One ticker. Never Lenis autoRaf alongside gsap.ticker — that is two loops.
+      const lenis = new Lenis({ autoRaf: false });
+      const raf = (time: number) => lenis.raf(time * 1000);
+
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+
+      // Pinning or splitting before fonts settle produces wrong measurements.
+      let refreshTimer: number | undefined;
+      const refreshTriggers = () => {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+      };
+      void document.fonts?.ready.then(refreshTriggers);
+
+      teardown = () => {
+        window.clearTimeout(refreshTimer);
+        gsap.ticker.remove(raf);
+        lenis.destroy();
+      };
+    })();
+
+    return () => {
+      cancelled = true;
+      teardown?.();
+    };
+  }, [smoothScroll]);
+
+  return <MotionContext value={state}>{children}</MotionContext>;
+}
