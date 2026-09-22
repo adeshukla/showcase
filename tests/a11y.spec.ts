@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { liveExperiences } from '../content';
+import { verticals } from '../content/verticals';
 
 /**
  * Every route, both motion states. Blocking in CI
@@ -11,6 +12,7 @@ const routes = [
   '/about',
   '/colophon',
   ...liveExperiences.map((e) => `/${e.slug}`),
+  ...verticals.map((v) => `/${v.slug}`),
   // Internal, noindex — but the primitives have to pass in both motion states
   // and this is the only page that renders all five at once.
   '/_dev/primitives',

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { experiences } from '@/content';
+import { verticals } from '@/content/verticals';
 import { site } from '@/content/site';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { websiteJsonLd } from '@/lib/seo/jsonld';
@@ -102,7 +103,45 @@ export default function HubPage() {
         </ul>
       </Section>
 
-      {/* 3. Colophon strip. The numbers are real and they are the argument. */}
+      {/* 3. Industry templates. A different product from the five experiences
+          above: those each demonstrate one discipline, these are meant to be
+          adopted. They share a renderer on purpose — see content/verticals.ts. */}
+      <Section labelledBy="verticals-heading">
+        <Eyebrow>Industry templates</Eyebrow>
+        <h2 id="verticals-heading" className="mt-6 text-[length:var(--text-2xl)]">
+          The same engineering, dressed as your trade
+        </h2>
+        <p className="prose-measure mt-6 text-[var(--muted)]">
+          Five working business pages, each with a pinned scroll-driven gallery, real photography
+          graded to one treatment, and the content a customer of that business actually came for —
+          as text, not as a picture of text. Every brand is invented; the layout and the
+          performance work are the deliverable.
+        </p>
+
+        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2">
+          {verticals.map((vertical) => (
+            <li key={vertical.slug} className={`theme-${vertical.theme}`}>
+              <Link
+                href={`/${vertical.slug}`}
+                className="block h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg)] p-[clamp(1.5rem,3vw,2.75rem)] text-[var(--fg)] transition-colors hover:border-[var(--accent)]"
+              >
+                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)] uppercase">
+                  {vertical.industry}
+                </p>
+                <h3 className="mt-5 text-[length:var(--text-xl)]">{vertical.brand}</h3>
+                <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">
+                  {vertical.hero.headline}
+                </p>
+                <p className="mt-8 text-[length:var(--text-xs)] text-[var(--muted)]">
+                  {vertical.rows.heading} · {vertical.gallery.frames.length} frames
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 4. Colophon strip. The numbers are real and they are the argument. */}
       <Section labelledBy="measured-heading">
         <Eyebrow>Measured, not claimed</Eyebrow>
         <h2 id="measured-heading" className="mt-6 text-[length:var(--text-2xl)]">

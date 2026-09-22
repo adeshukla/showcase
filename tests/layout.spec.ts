@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { liveExperiences } from '../content';
+import { verticals } from '../content/verticals';
 
 /**
  * No text may overflow its own box at phone width.
@@ -12,7 +13,13 @@ import { liveExperiences } from '../content';
  * Elements inside an `overflow-x: auto` container are exempt: tables, code and
  * diagrams are allowed to scroll there (docs/03-design-system.md §4).
  */
-const routes = ['/', '/about', '/colophon', ...liveExperiences.map((e) => `/${e.slug}`)];
+const routes = [
+  '/',
+  '/about',
+  '/colophon',
+  ...liveExperiences.map((e) => `/${e.slug}`),
+  ...verticals.map((v) => `/${v.slug}`),
+];
 
 for (const width of [360, 390]) {
   for (const route of routes) {
@@ -73,7 +80,7 @@ for (const route of [...routes, '/_dev/primitives']) {
  * and it happens two viewports ahead of the reader; this test starts sampling
  * after that has settled.
  */
-for (const route of liveExperiences.map((e) => `/${e.slug}`)) {
+for (const route of [...liveExperiences.map((e) => `/${e.slug}`), ...verticals.map((v) => `/${v.slug}`)]) {
   test(`${route} keeps one document height all the way down`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route);

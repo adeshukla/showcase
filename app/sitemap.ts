@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { liveExperiences } from '@/content';
+import { verticals } from '@/content/verticals';
 import { site } from '@/content/site';
 
 /** Route groups never appear in a URL: every path here is built from the slug
@@ -16,6 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
+    })),
+    ...verticals.map((vertical) => ({
+      url: `${site.url}/${vertical.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
     })),
   ];
 }

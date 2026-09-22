@@ -124,6 +124,74 @@
   --scrim: oklch(0.11 0.01 250 / 0.74);
 }
 
+/* Industry templates. Each is a plausible brand palette for its trade rather
+   than a variation on the lab's own: a restaurant is warm and dark, an estate
+   agency is cool and bright, a gym is near-monochrome and hard. */
+.theme-table,
+:root:has(.experience-shell.theme-table) {
+  color-scheme: dark;
+  --bg: oklch(0.16 0.014 40);
+  --bg-raised: oklch(0.21 0.018 40);
+  --fg: oklch(0.96 0.008 60);
+  --muted: oklch(0.67 0.018 50);
+  --accent: oklch(0.72 0.14 55);
+  --accent-fg: oklch(0.16 0.014 40);
+  --rule: oklch(0.3 0.018 40);
+  --scrim: oklch(0.12 0.014 40 / 0.76);
+}
+
+.theme-keystone,
+:root:has(.experience-shell.theme-keystone) {
+  color-scheme: light;
+  --bg: oklch(0.97 0.004 240);
+  --bg-raised: oklch(1 0 0);
+  --fg: oklch(0.22 0.012 250);
+  --muted: oklch(0.48 0.014 250);
+  --accent: oklch(0.45 0.11 250);
+  --accent-fg: oklch(0.99 0.002 240);
+  --rule: oklch(0.87 0.006 250);
+  --scrim: oklch(0.97 0.004 240 / 0.8);
+}
+
+.theme-cadence,
+:root:has(.experience-shell.theme-cadence) {
+  color-scheme: dark;
+  --bg: oklch(0.14 0.004 260);
+  --bg-raised: oklch(0.19 0.006 260);
+  --fg: oklch(0.97 0.002 260);
+  --muted: oklch(0.65 0.008 260);
+  --accent: oklch(0.82 0.19 105);
+  --accent-fg: oklch(0.14 0.004 260);
+  --rule: oklch(0.28 0.006 260);
+  --scrim: oklch(0.1 0.004 260 / 0.78);
+}
+
+.theme-ledgerly,
+:root:has(.experience-shell.theme-ledgerly) {
+  color-scheme: light;
+  --bg: oklch(0.98 0.006 280);
+  --bg-raised: oklch(1 0 0);
+  --fg: oklch(0.21 0.02 285);
+  --muted: oklch(0.47 0.02 285);
+  --accent: oklch(0.48 0.19 290);
+  --accent-fg: oklch(0.99 0.004 280);
+  --rule: oklch(0.88 0.01 285);
+  --scrim: oklch(0.98 0.006 280 / 0.8);
+}
+
+.theme-offcut,
+:root:has(.experience-shell.theme-offcut) {
+  color-scheme: light;
+  --bg: oklch(0.95 0.008 95);
+  --bg-raised: oklch(0.99 0.004 95);
+  --fg: oklch(0.23 0.01 60);
+  --muted: oklch(0.49 0.012 60);
+  --accent: oklch(0.44 0.08 150);
+  --accent-fg: oklch(0.98 0.004 95);
+  --rule: oklch(0.85 0.01 95);
+  --scrim: oklch(0.95 0.008 95 / 0.8);
+}
+
 /* ---------------------------------------------------------------------------
    Base
    ------------------------------------------------------------------------- */

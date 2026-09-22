@@ -28,6 +28,21 @@ vehicle.
 | `/tidepool` | Tidepool — coffee roaster | **Horizontal scroll + parallax + Motion reveals** |
 | `/halcyon` | Halcyon — AI dev tool | **SVG storytelling** (DrawSVG / MorphSVG) + Lottie |
 
+**Industry templates** are a second, different product (`content/verticals.ts`).
+An experience demonstrates one discipline and is deliberately unlike the others;
+a vertical exists to be *adopted*, so the five share one renderer and one
+signature on purpose — five hand-built pages would not be templates. They live
+at their own top-level routes and every brand is invented and labelled as such
+at the top of the page, not just in the footer.
+
+| Route | Trade | Business (fictional) |
+|---|---|---|
+| `/table` | Restaurant | Copper & Rye |
+| `/keystone` | Estate agency | Keystone Row |
+| `/cadence` | Gym and coaching | Cadence Club |
+| `/ledgerly` | Software | Ledgerly |
+| `/offcut` | Retail and e-commerce | Offcut |
+
 Every brand is fictional and clearly labelled as concept work in the footer. Do
 not use real company names, logos, wordmarks, or real people's likenesses
 anywhere.

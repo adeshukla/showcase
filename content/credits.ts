@@ -158,6 +158,66 @@ export const credits = [
     notes:
       'Direct download, 1280x720 at 100fps. Machinery only, no people. Cut to 60 WebP frames for the scroll-scrubbed scene and to a 3s silent loop (webm + mp4, both under 400 KB) for the ambient section.',
   },
+  {
+    id: 'pexels-table-photography',
+    files: ['img/table/*.webp'],
+    kind: 'image',
+    title: 'Copper & Rye — six plated courses',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API (the API would require attribution). Photo ids 28616663, 37336824, 33673934, 27612513, 24186393, 28561584. Graded to one treatment by scripts/source-verticals.mjs. No identifiable faces and no third-party brand marks.',
+  },
+  {
+    id: 'pexels-keystone-photography',
+    files: ['img/keystone/*.webp'],
+    kind: 'image',
+    title: 'Keystone Row — six interiors',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Photo ids 8146213, 8146214, 8146207, 7587859, 6373484, 9551386. Graded to one treatment by scripts/source-verticals.mjs. Empty rooms only — no identifiable faces, no artwork or signage that would be a third party’s.',
+  },
+  {
+    id: 'pexels-cadence-photography',
+    files: ['img/cadence/*.webp'],
+    kind: 'image',
+    title: 'Cadence Club — six gym interiors',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Photo ids 1552252, 6389516, 4753890, 6389856, 2261481, 27810156. Graded to one treatment by scripts/source-verticals.mjs. One otherwise good frame (4164515) was rejected for a manufacturer’s mark on a weight plate.',
+  },
+  {
+    id: 'pexels-offcut-photography',
+    files: ['img/offcut/*.webp'],
+    kind: 'image',
+    title: 'Offcut — six studio furniture stills',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Photo ids 11474966, 33254885, 14188823, 33254880, 7303800, 28302359. Graded to one treatment by scripts/source-verticals.mjs. Studio stills, no people, no marks.',
+  },
+  {
+    id: 'generated-ledgerly-screens',
+    files: ['img/ledgerly/*.webp'],
+    kind: 'image',
+    title: 'Ledgerly — five product screens',
+    author: 'Adesh Shukla',
+    source: 'scripts/render-ledgerly-ui.mjs',
+    licence: 'Original work — no third-party licence',
+    attributionRequired: false,
+    notes:
+      'Generated, not photographed or found. A SaaS page should show its interface, and a rendered screen restyles with the palette and carries no licence. Every company name and figure in them is invented.',
+  },
 ] satisfies readonly Credit[];
 
 export function creditsFor(ids: readonly string[]): Credit[] {

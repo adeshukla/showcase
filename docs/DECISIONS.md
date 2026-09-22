@@ -905,3 +905,88 @@ pin on the page jumps under the thumb.
   the middle of the canvas — a scene that mounts and then paints one frame
   forever passes everything else;
 - the portrait set is the one fetched, and the landscape sets are not.
+
+---
+
+## 2026-09-23 — Five industry templates, sharing one renderer on purpose
+
+Asked for as "more different verticals, probably 5 more", against the earlier
+direction: industry templates a business could adopt, showing a customer their
+own trade rather than another fictional brand.
+
+`/table` (restaurant), `/keystone` (estate agency), `/cadence` (gym),
+`/ledgerly` (software), `/offcut` (furniture retail).
+
+**They share `components/verticals/VerticalPage.tsx`, and that is the design.**
+The five brand experiences are each bespoke because each exists to demonstrate a
+different animation discipline. A template's value is the opposite: a business
+drops six photographs and six paragraphs into a slot and gets a pinned,
+scroll-driven sequence out. Five hand-built pages would not be templates. What
+differs per vertical is the theme, the photography treatment, the copy and the
+list — which is exactly what a business adopting one would change.
+
+### The signature
+
+`StickyGallery` — a pinned cross-fade through six frames, driven by the scrub,
+writing only `opacity` and `transform`. Unpinned (reduced motion, low tier, no
+JS) it is a plain stack of the same figures and captions, which is also the
+server HTML, so there is no second markup path to keep in step.
+
+Cross-fade rather than a canvas sequence: these are six *photographs*, not sixty
+frames of one motion. A canvas would buy nothing, cost a decode pipeline, and
+take the images out of the document where `next/image` and the accessibility
+tree can see them.
+
+### Photography
+
+24 direct Pexels downloads (not the API — the API licence asks for attribution),
+graded by `scripts/source-verticals.mjs`. Every id was checked by eye for the
+two things the licence does not cover: no identifiable faces and no third-party
+brand marks. One good gym frame (4164515) was rejected for a manufacturer's mark
+on a weight plate.
+
+**One treatment per vertical**, which is §0 of `docs/11-asset-sourcing.md` and
+matters more than the search did. `sharp.tint()` is not the way to get there —
+it maps the image onto the tint colour, and the first pass came back four sets
+of effectively greyscale photographs. Warmth and coolness come from
+`modulate({ hue })` plus a small `linear()` move, which leave the subject its
+own colour.
+
+### Ledgerly has no photography
+
+A SaaS page's screens *are* the product, and a photograph of somebody at a
+laptop is what a company reaches for when it does not want to show one.
+`scripts/render-ledgerly-ui.mjs` generates five interface screens — consistent
+by construction, no licence, and they restyle with the palette.
+
+Two things had to change for them, both found by looking at the rendered page:
+
+- **The hero.** Setting the headline over a screenshot is unreadable at every
+  scrim strength. `hero.layout: 'split'` puts the type beside the screen in a
+  frame instead. A photograph is atmosphere and takes type on top of it; a
+  screenshot is the subject.
+- **The gallery.** `object-cover` on a dashboard crops away the sidebar and the
+  numbers, which are the thing being shown. `fit: 'contain'` for screenshot-led
+  verticals.
+
+### Every brand says it is invented, at the top
+
+`VerticalShell` carries a panel naming the business as fictional and the page as
+a template, before any price or telephone number. A brand experience is
+self-evidently a showpiece; a page dressed convincingly as a working restaurant
+or estate agency is not, and a footer note is too late.
+
+### Gates
+
+The verticals are in `tests/a11y.spec.ts` (axe, both motion states),
+`tests/layout.spec.ts` (no clipped text at 360/390px, nothing hidden in the
+server HTML, one document height for the whole scroll) and the sitemap.
+
+**A note on the scrub test.** `tests/mobile.spec.ts` sampling took three
+attempts to make deterministic. A fixed tick count under-scrolled on the longest
+page under parallel load; stopping at the document bottom stopped on a transient
+one; over-scrolling failed too, and that one was the informative failure — the
+scrub carries over a second of catch-up smoothing, so crossing a pin *fast*
+draws only a handful of frames however far the page scrolls. The fix is to cross
+it slowly: a step sized to the page, a real beat between ticks, 2.5× the page
+length so it cannot under-run.

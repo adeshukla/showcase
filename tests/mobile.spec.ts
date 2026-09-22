@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * A phone must get the motion, not a poster of it.
@@ -14,7 +14,7 @@ import { test, expect } from '@playwright/test';
 const PHONE = { width: 390, height: 844 };
 
 /** Scroll far enough for a below-fold scene to mount and take the flow. */
-async function scrollThrough(page: import('@playwright/test').Page) {
+async function scrollThrough(page: Page) {
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let i = 0; i < 40; i++) {
     await page.mouse.wheel(0, Math.ceil(total / 30));
@@ -50,24 +50,30 @@ for (const route of ['/aether', '/tidepool']) {
     // the first one room and let the scene mount before sampling.
     await page.waitForTimeout(1500);
 
+    // Cross the pin SLOWLY. This is the part that took three attempts: the
+    // scrub carries over a second of catch-up smoothing, so a fast pass draws
+    // only a handful of frames however far it scrolls. Sizing the step to the
+    // page and waiting a real beat between ticks gives the scrub time to
+    // resolve, and going 2.5x the page length means it cannot under-run.
     const signatures = new Set<number>();
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (let i = 0; i < 90; i++) {
-      await page.mouse.wheel(0, Math.ceil(total / 45));
+    const step = Math.ceil(total / 60);
+    for (let i = 0; i < 150; i++) {
+      await page.mouse.wheel(0, step);
       await page.waitForTimeout(80);
-      const signature = await page.evaluate(() => {
+      const hash = await page.evaluate(() => {
         const canvas = document.querySelector('canvas');
         const ctx = canvas?.getContext('2d');
         if (!canvas?.width || !ctx) return null;
         const row = ctx.getImageData(0, Math.floor(canvas.height / 2), canvas.width, 1).data;
-        let hash = 2166136261;
+        let h = 2166136261;
         for (let k = 0; k < row.length; k += 16) {
-          hash ^= row[k]!;
-          hash = Math.imul(hash, 16777619) >>> 0;
+          h ^= row[k]!;
+          h = Math.imul(h, 16777619) >>> 0;
         }
-        return hash;
+        return h;
       });
-      if (signature !== null) signatures.add(signature);
+      if (hash !== null) signatures.add(hash);
     }
 
     expect(signatures.size).toBeGreaterThan(10);

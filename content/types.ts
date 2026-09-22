@@ -1,4 +1,19 @@
-export type ThemeName = 'aether' | 'monolith' | 'verso' | 'tidepool' | 'halcyon';
+export type ThemeName =
+  | 'aether'
+  | 'monolith'
+  | 'verso'
+  | 'tidepool'
+  | 'halcyon'
+  // Industry templates. These are a different product from the five brand
+  // experiences: an experience exists to demonstrate one animation discipline,
+  // a vertical exists to be *adopted* — a restaurant or an agency should be
+  // able to see their own business in it and picture their own copy in the
+  // slots. content/verticals.ts.
+  | 'table'
+  | 'keystone'
+  | 'cadence'
+  | 'ledgerly'
+  | 'offcut';
 
 /** `planned` renders as a non-navigable "in progress" card on the hub and is
  *  excluded from the sitemap. docs/DECISIONS.md — Monolith ships as v1.1. */
@@ -93,4 +108,76 @@ export interface Credit {
   readonly licence: string;
   readonly attributionRequired: boolean;
   readonly notes?: string;
+}
+
+/* ---------------------------------------------------------------------------
+   Industry templates
+   ------------------------------------------------------------------------- */
+
+/** One full-bleed frame of a vertical's pinned gallery. The caption is real
+ *  text in the server HTML; the scroll only changes which frame is on top. */
+export interface GalleryFrame {
+  readonly id: string;
+  readonly src: string;
+  readonly alt: string;
+  /** The short label the progress rail shows for this frame. */
+  readonly label: string;
+  readonly heading: string;
+  readonly body: string;
+}
+
+export interface VerticalStat {
+  readonly value: string;
+  readonly unit?: string;
+  readonly label: string;
+}
+
+/** A row in the vertical's list section — a menu course, a room, a class, a
+ *  plan, a product. One shape, because a template's job is to have a slot the
+ *  reader can picture their own content in. */
+export interface VerticalRow {
+  readonly id: string;
+  readonly name: string;
+  readonly meta: string;
+  readonly detail: string;
+  readonly price?: string;
+}
+
+export interface Vertical {
+  readonly slug: string;
+  /** The fictional business this template is dressed as. */
+  readonly brand: string;
+  /** The industry, in the words a buyer would use: "Restaurant", "Estate agency". */
+  readonly industry: string;
+  /** One line on who should adopt it and what it is doing for them. */
+  readonly premise: string;
+  readonly theme: ThemeName;
+  readonly meta: { readonly title: string; readonly description: string };
+  readonly hero: {
+    readonly eyebrow: string;
+    readonly headline: string;
+    readonly sub: string;
+    readonly cta: string;
+    readonly plate: Plate;
+    /** `bleed` puts the image behind the type under a scrim — right for
+     *  photography. `split` sets the image beside the type in a frame, which is
+     *  what a product screenshot needs: type over a screenshot is unreadable at
+     *  any scrim strength, and a UI is meant to be looked at, not atmosphere. */
+    readonly layout?: 'bleed' | 'split';
+  };
+  /** The signature: a pinned, scroll-driven cross-fade through these frames. */
+  readonly gallery: { readonly heading: string; readonly body: string; readonly frames: readonly GalleryFrame[] };
+  readonly stats: { readonly heading: string; readonly items: readonly VerticalStat[] };
+  readonly rows: {
+    readonly heading: string;
+    readonly body: string;
+    /** Column headings for the row list, in order: name, meta, detail, price. */
+    readonly columns: readonly string[];
+    readonly items: readonly VerticalRow[];
+  };
+  readonly close: { readonly heading: string; readonly body: string; readonly cta: string };
+  /** What a business adopting this would swap out. Shown on the page, because
+   *  the page is a sales tool for the template, not for the fictional brand. */
+  readonly adopt: readonly string[];
+  readonly credits: readonly string[];
 }
