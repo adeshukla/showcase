@@ -653,3 +653,26 @@ are the first to go.
 
 **Not done:** hub hover-preview videos and the card → page shared-element
 transition (Phase 8).
+
+---
+
+## 2026-09-22 — First deployment: every route under 2.0 s
+
+Deployed to Vercel (project `showcase`, `https://showcase-pink-delta.vercel.app`).
+Vercel assigned the project's first deployment to production automatically;
+`lab.devstash.me` is not attached yet (docs/10-deploy-runbook.md).
+
+Lighthouse, mobile profile, median of 3, against the deployment:
+
+| Route | LCP | TBT | CLS | Perf | A11y |
+|---|---|---|---|---|---|
+| `/` | 1939 ms | 59 ms | 0.000 | 99 | 100 |
+| `/verso` | 1832 ms | 89 ms | 0.000 | 99 | 100 |
+| `/tidepool` | 1945 ms | 65 ms | 0.000 | 99 | 100 |
+| `/halcyon` | 1980 ms | 31 ms | 0.000 | 99 | 100 |
+| `/aether` | 1980 ms | 72 ms | 0.000 | 99 | 100 |
+| `/monolith` | 1959 ms | 76 ms | 0.000 | 99 | 100 |
+
+**These supersede every local table above as the baseline.** The local figures
+carried ~475 ms of `next start` TTFB on Windows. Aether's 35 ms local overshoot
+is resolved — nothing was cut. Verso now meets its brief's stricter 2.0 s.
