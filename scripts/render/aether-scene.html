@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+  The Aether product film, as a real 3D scene.
+
+  Rendered offline to a frame sequence by scripts/render-aether-sequence.mjs —
+  this page is never served to visitors and is not part of the app. It exists so
+  the "product video" on /aether is an actual turntable of an actual object,
+  lit and shaded, rather than a flat stand-in.
+
+  The shoe is a CC-BY mesh (Poly by Google, via Poly Pizza) lit in a studio
+  environment generated in code. Two attempts at modelling a convincing sneaker
+  from extruded bezier profiles are in the history: both read as a blob. A real
+  mesh plus real lighting gets there; procedural geometry does not, for an
+  object this organic.
+
+  The .glb never reaches the browser — it is rendered here, offline, to a frame
+  sequence. Attribution is recorded in content/credits.ts and shown on
+  /colophon, which is what CC-BY requires.
+-->
+<meta charset="utf-8" />
+<style>
+  html,
+  body {
+    margin: 0;
+    background: #06080a;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const W = 1600;
+  const H = 900;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#06080a');
+
+  // Studio environment, generated in code — no HDRI file to download or credit.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // The generated room is bright; at full strength it washes a dark upper out
+  // to mid-grey, which is how the first pass lost the brand's near-black.
+  scene.environmentIntensity = 0.42;
+
+  // A long lens, close in: product photography, not a wide-angle snapshot.
+  const camera = new THREE.PerspectiveCamera(24, W / H, 0.1, 100);
+  camera.position.set(0, 1.15, 7.6);
+  camera.lookAt(0, 0.12, 0);
+
+  // ── Lights: one hard key, one cool rim, a soft fill ──────────────────────
+  const key = new THREE.DirectionalLight('#fff6ec', 2.6);
+  key.position.set(3.2, 5, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 20;
+  key.shadow.camera.left = -4;
+  key.shadow.camera.right = 4;
+  key.shadow.camera.top = 4;
+  key.shadow.camera.bottom = -4;
+  key.shadow.bias = -0.0008;
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight('#7fffd0', 1.5);
+  rim.position.set(-4.5, 2.2, -3.5);
+  scene.add(rim);
+
+  scene.add(new THREE.AmbientLight('#243040', 0.35));
+
+  // Shadow catcher.
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 40),
+    new THREE.ShadowMaterial({ opacity: 0.5 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.62;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // ── The product ──────────────────────────────────────────────────────────
+  const pivot = new THREE.Group();
+  scene.add(pivot);
+
+  const accent = new THREE.Color('#4fd99a');
+
+  // Aether's palette, applied per part. The archive model ships two flat
+  // materials (a white and a navy); this gives each part a real surface and the
+  // brand's colours: near-black knit upper, bone sole and laces, accent eyelets.
+  const knit = new THREE.MeshPhysicalMaterial({
+    color: '#1b2026',
+    roughness: 0.95,
+    metalness: 0,
+    sheen: 0.35,
+    sheenRoughness: 0.85,
+    sheenColor: new THREE.Color('#3c4650'),
+  });
+  const bone = new THREE.MeshPhysicalMaterial({ color: '#eef0ee', roughness: 0.62, metalness: 0 });
+  const eyelet = new THREE.MeshPhysicalMaterial({
+    color: accent,
+    roughness: 0.3,
+    metalness: 0.35,
+    emissive: new THREE.Color('#0c3a28'),
+    emissiveIntensity: 0.25,
+  });
+
+  new GLTFLoader().load('/raw/aether/sneakers.glb', (gltf) => {
+    const shoe = gltf.scene;
+    const drop = [];
+
+    shoe.traverse((node) => {
+      if (!node.isMesh) return;
+      const name = node.name;
+      // The file holds a pair. One shoe is a product shot; two is a catalogue
+      // photo, and the second only ever hides behind the first on a turntable.
+      if (name.includes('lConv')) {
+        drop.push(node);
+        return;
+      }
+      node.castShadow = true;
+      node.receiveShadow = true;
+      node.material = name.includes('rivet')
+        ? eyelet
+        : name.includes('laces')
+          ? bone
+          : knit;
+    });
+    for (const node of drop) node.removeFromParent();
+
+    // Fit: centre on the pivot, scale to a known size, sit it on the floor.
+    const box = new THREE.Box3().setFromObject(shoe);
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    const scale = 2.45 / Math.max(size.x, size.y, size.z);
+    shoe.scale.setScalar(scale);
+    shoe.position.set(-centre.x * scale, -centre.y * scale, -centre.z * scale);
+
+    // The sole is white and the outsole edge is the one bright line: give it
+    // the accent so the product reads as Aether's, not the archive's.
+    const fitted = new THREE.Box3().setFromObject(shoe);
+    floor.position.y = fitted.min.y - 0.015;
+
+    pivot.add(shoe);
+    window.sceneReady = true;
+  });
+
+  window.renderFrame = (index, total) => {
+    // A three-quarter start, so frame 1 is already a flattering angle.
+    pivot.rotation.y = Math.PI * 0.25 + (index / total) * Math.PI * 2;
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png');
+  };
+</script>

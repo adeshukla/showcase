@@ -716,3 +716,40 @@ skeleton, animation density is still low outside Verso and Tidepool, and
 /aether's sequence is still a generated stand-in — free stock has no locked-off
 product turntable (every sneaker clip has a person in it), so that one needs
 either a rendered 3D product or licensed footage.
+
+---
+
+## 2026-09-22 — Aether's product film is a real render, and the copy now matches it
+
+**Two attempts at modelling the shoe procedurally failed.** Extruded bezier
+profiles with heavy bevels produced a blob, then a better-proportioned blob.
+An organic object like a shoe is a modelling job, not a scripting one, and
+iterating blind was going to cost hours for a poor result.
+
+**What shipped instead:** a CC-BY mesh (Sneakers, Poly by Google via Poly
+Pizza, 28k triangles) lit in a studio environment generated in code, recoloured
+per part to Aether's palette — near-black canvas, bone laces, accent eyelets —
+and rendered offline to 90 frames. **The .glb never reaches a visitor**;
+`scripts/render-aether-sequence.mjs` renders it and writes the same paths the
+placeholder used, so no app code changed. 90 frames, 1.01 MB, 30px of scroll
+per frame at a 300svh pin. CC-BY attribution is in `content/credits.ts` and
+shows on `/colophon`, which is what the licence requires.
+
+The script re-downloads the mesh if `raw/` is empty, so a clean clone can
+reproduce the sequence.
+
+**The copy was rewritten to describe the shoe that is actually on screen.** The
+page claimed a 142g carbon-plated racer with a knit upper; the render is a
+canvas high-top. Describing a product the visitor cannot see is exactly the
+"feels fake" problem, so the mass, drop, captions, materials, spec table and
+colourways are now a canvas high-top with a vulcanised sole.
+
+**Also fixed from the same round of feedback:**
+- The Tidepool scrub raced a fast flick. Scrub smoothing is now 1.4s over a
+  260svh pin — 39px of scroll per frame, the slow end of the band — so the
+  footage glides behind the scroll instead of chasing it.
+- The ambient loop reused the scrubbed clip at a smaller size, which read as
+  filler. It is now different footage (a brew dripping into a carafe, 25/35 KB)
+  placed with the cup content rather than under the roaster.
+- `SplitLines` measured `maxDelay` from navigation start, so after a
+  client-side navigation back to a page the masthead never animated again.

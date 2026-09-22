@@ -8,35 +8,35 @@ import type { Caption, Experience, Plate, SpecRow } from '@/content/types';
 export const aether = {
   slug: 'aether',
   brand: 'Aether',
-  tagline: 'A running shoe that disappears.',
+  tagline: 'A high-top that disappears.',
   technique: 'Image-sequence canvas scrub',
   theme: 'aether',
   status: 'live',
   meta: {
-    title: 'Aether — a running shoe that disappears',
+    title: 'Aether — a high-top that disappears',
     description:
-      'A 90-frame studio rotation drawn to canvas and driven by your scroll. Concept work by Adesh Shukla, demonstrating the Apple-pattern image sequence done to budget.',
+      'A 90-frame studio turntable, rendered in 3D, drawn to canvas and driven by your scroll. Concept work by Adesh Shukla, demonstrating the Apple-pattern image sequence done to budget.',
   },
   hero: {
     eyebrow: 'Aether / Drop 01',
     headline: 'Nothing between you and the ground.',
-    sub: 'One hundred and forty-two grams of engineered mesh, a carbon plate you feel only at toe-off, and no logo anywhere on the upper. Turn it over.',
+    sub: 'A canvas high-top with an unlined collar, a vulcanised sole, and no logo anywhere on it. Two hundred and sixty grams. Turn it over.',
   },
   scenes: [
     {
       id: 'sequence',
       mount: 'aether/sequence',
       headline: 'Three hundred and sixty degrees of nothing',
-      body: 'A full rotation, frame by frame, at the speed you decide. Ninety WebP frames decoded to bitmaps and drawn to a canvas pinned for three viewport heights.',
+      body: 'A full rotation, frame by frame, at the speed you decide. Ninety frames rendered from a 3D scene, decoded to bitmaps and drawn to a canvas pinned for three viewport heights.',
       reducedMotion: 'Section un-pins. One representative frame is drawn and the canvas stops. Captions stack as a normal list.',
       fallback: 'Below 1024px or on a low-tier device the canvas never mounts. A poster image and the same three captions.',
     },
   ],
-  credits: ['google-fonts-unbounded', 'google-fonts-inter'],
+  credits: ['google-fonts-unbounded', 'google-fonts-inter', 'poly-aether-sneaker-model'],
 } satisfies Experience;
 
 export const aetherPage = {
-  specLine: '142 g · 4 mm drop · carbon plate · recycled knit upper',
+  specLine: '260 g · 8 mm drop · vulcanised sole · unlined canvas upper',
 
   sequence: {
     /** Drawn from the brief: 90 frames across 300svh is ~30px per frame on a
@@ -47,49 +47,49 @@ export const aetherPage = {
       {
         id: 'upper',
         at: 0.15,
-        text: 'The upper is one piece. No overlays, no stitched logo, no seam to rub at mile eighteen.',
+        text: 'One piece of canvas, unlined. No overlays, no stitched logo, no seam to rub at the ankle.',
       },
       {
         id: 'plate',
         at: 0.5,
-        text: 'The plate runs three-quarter length. You will not notice it until the moment you push off, which is the only moment it is for.',
+        text: 'Seven eyelets, set in anodised aluminium. They are the only metal on the shoe and the only colour.',
       },
       {
         id: 'outsole',
         at: 0.85,
-        text: 'Four millimetres of drop and a flat outsole. It asks nothing of your stride and gives nothing back but the road.',
+        text: 'A vulcanised sole, bonded rather than glued, so the one part that wears can be replaced without the shoe falling apart.'
       },
     ] satisfies readonly Caption[],
     plate: {
       src: '/img/aether/poster.webp',
-      alt: 'The Aether shoe, three-quarter view, lit against a seamless near-black backdrop.',
+      alt: 'The Aether high-top, three-quarter view, lit against a seamless near-black backdrop.',
       width: 1600,
       height: 900,
-      note: 'Frame ~30 of the rotation set. Render or source per docs/11-asset-sourcing.md §2.',
+      note: 'Frame 11 of the rendered turntable (scripts/render-aether-sequence.mjs).',
     } satisfies Plate,
   },
 
   stats: {
     heading: 'The numbers, without the adjectives',
     items: [
-      { value: '142', unit: 'g', label: 'Mass, UK 9' },
-      { value: '4', unit: 'mm', label: 'Heel-to-toe drop' },
-      { value: '32', unit: 'mm', label: 'Stack, heel' },
-      { value: '68', unit: '%', label: 'Recycled content, upper' },
+      { value: '260', unit: 'g', label: 'Mass, UK 9' },
+      { value: '8', unit: 'mm', label: 'Heel-to-toe drop' },
+      { value: '7', unit: '', label: 'Eyelets per side' },
+      { value: '68', unit: '%', label: 'Organic cotton, upper' },
       { value: '0', unit: '', label: 'Logos on the upper' },
-      { value: '800', unit: 'km', label: 'Rated midsole life' },
+      { value: '1', unit: '', label: 'Resoleable, by any cobbler' },
     ],
   },
 
   materials: {
-    heading: 'Knit, plate, nothing else',
+    heading: 'Canvas, rubber, nothing else',
     body: [
-      'The upper is a single circular-knit tube with zones rather than panels: dense through the midfoot where it has to hold, open across the forefoot where it has to breathe. There is no glue in it. When it wears out, it is one material, which is the only honest way to make a shoe recyclable.',
-      'Under it, a two-density foam and a plate that stops short of the heel. We tested a full-length plate and it made the shoe faster on paper and worse to run in. This is the version we would run in ourselves.',
+      'The upper is one piece of 12oz organic canvas, unlined, cut so the only seam runs up the heel. It softens in a fortnight and keeps its shape for years, which is the whole argument for canvas over anything technical.',
+      'Under it, a vulcanised rubber sole — heat-bonded rather than glued, which is slower to make and considerably harder to pull apart. When the outsole finally goes, a cobbler can replace it. That is not true of most shoes you can buy this year.',
     ],
     plate: {
       src: '/img/aether/macro-upper.webp',
-      alt: 'Macro detail of the knitted upper, showing the density change across the midfoot.',
+      alt: 'Macro detail of the canvas upper where it meets the vulcanised sole.',
       width: 1600,
       height: 1200,
       note: 'Macro still, hard key light, seamless backdrop, graded to the theme accent.',
@@ -98,23 +98,23 @@ export const aetherPage = {
 
   colourways: {
     heading: 'Three, and only three',
-    body: 'Each one is the same shoe. We are not going to pretend the colour changes how it runs.',
+    body: 'Each one is the same shoe. We are not going to pretend the colour changes how it wears.',
     options: [
-      { id: 'void', name: 'Void', hint: 'Near-black upper, black plate, black outsole.' },
-      { id: 'signal', name: 'Signal', hint: 'Bone upper, electric green plate, translucent outsole.' },
-      { id: 'ash', name: 'Ash', hint: 'Warm grey upper, ivory plate, gum outsole.' },
+      { id: 'void', name: 'Void', hint: 'Near-black canvas, bone laces, green eyelets.' },
+      { id: 'signal', name: 'Signal', hint: 'Bone canvas, green eyelets, translucent sole.' },
+      { id: 'ash', name: 'Ash', hint: 'Warm grey canvas, ivory laces, gum sole.' },
     ],
   },
 
   spec: {
     heading: 'Specification',
     rows: [
-      { label: 'Upper', value: 'Single-piece circular knit, 68% recycled PET' },
-      { label: 'Midsole', value: 'Two-density supercritical foam' },
-      { label: 'Plate', value: 'Three-quarter-length unidirectional carbon' },
-      { label: 'Outsole', value: 'Abrasion rubber, 1.2 mm, forefoot and heel only' },
-      { label: 'Drop', value: '4 mm (32 mm heel / 28 mm forefoot)' },
-      { label: 'Mass', value: '142 g, UK 9' },
+      { label: 'Upper', value: 'One-piece 12oz organic canvas, unlined' },
+      { label: 'Eyelets', value: 'Anodised aluminium, seven per side' },
+      { label: 'Sole', value: 'Vulcanised natural rubber, heat-bonded' },
+      { label: 'Outsole', value: 'Abrasion rubber, 3 mm, full length' },
+      { label: 'Drop', value: '8 mm (22 mm heel / 14 mm forefoot)' },
+      { label: 'Mass', value: '260 g, UK 9' },
       { label: 'Sizing', value: 'UK 3–14, half sizes to 12' },
     ] satisfies readonly SpecRow[],
   },
