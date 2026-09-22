@@ -161,6 +161,16 @@ server-rendered.
   `createImageBitmap(blob, { resizeWidth, resizeQuality: 'high' })` and
   `.close()` on teardown.
 - Cap DPR at 2 everywhere: `Math.min(window.devicePixelRatio || 1, 2)`.
+- **Never import GSAP or Motion statically on a route.** Anything requested
+  before first paint counts against simulated LCP. Use `loadGsap()`.
+- With Lenis, `lagSmoothing(0)` is on: a tween created inside a long task jumps
+  straight to its end. Defer it with `gsap.delayedCall(0, …)`.
+- Motion server-renders `initial` — never use it for entrances; content ships
+  as `opacity:0`. Use `<Reveal>`.
+- next/font gives two instances of one family the same family name. Select
+  between them with `font-weight`, not `font-variation-settings`.
+- **Verify motion by sampling it, not by checking it exists.** Every animation
+  bug so far passed a test that checked for a class or a style string.
 - Native CSS scroll-driven animations are **not Baseline** (Firefox stable still
   flagged). Always wrap in `@supports (animation-timeline: view())` with a
   final-state fallback.

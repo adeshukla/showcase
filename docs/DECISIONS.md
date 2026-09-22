@@ -484,3 +484,117 @@ any heading uses — instead of loading the whole variable axis. Files fell to
   it is the first design question of Phase 3.
 - **Process:** screenshots are now part of verifying a phase. Every automated
   gate here was green while the site looked wrong.
+
+---
+
+## 2026-09-22 — Phase 3 (Verso): what shipped, what was cut, what broke on the way
+
+Verso is the first page that moves. Five things went wrong while building it,
+and every one of them was invisible to the automated gates at the time. They
+are recorded because each is a trap the next four pages will walk into.
+
+### 1. No animation library loads before first paint — ever
+
+Adding GSAP, SplitText and Motion to Verso took Lighthouse's simulated LCP from
+2.47 s to **3.16 s**, over budget. The *observed* LCP in the same run was
+**291 ms**: Lighthouse's mobile simulation counts every byte requested before
+first paint against LCP, and the animation chunks were requested at ~140 ms.
+
+**Decision:** nothing imports GSAP statically. `lib/motion/load-gsap.ts` loads
+it from an effect, after hydration. StickyStage and SplitLines use
+`gsap.context()` + `revert()` directly instead of `useGSAP`, because
+`@gsap/react` imports GSAP at module level. The pages are already complete from
+the server, so the wait is invisible — the motion joins a finished page.
+
+### 2. Reveal no longer uses Motion — it was shipping hidden content
+
+Motion server-renders `initial`, so the first Reveal shipped **13 elements on
+/verso as `style="opacity:0"`**: invisible without JavaScript, invisible while
+it loaded, invisible to LCP. That breaks CLAUDE.md §2.1 in spirit, and it was in
+every page that would use Reveal.
+
+**Decision:** Reveal is now an IntersectionObserver plus CSS transitions. The
+server HTML is always visible; after hydration only items *below the fold* are
+armed (hidden with no transition), then revealed as they enter. A new test fails
+any route whose server HTML contains `opacity:0` or `visibility:hidden`.
+
+### 3. The entrance never actually played
+
+The masthead characters were hidden, then back at rest **one frame later**.
+Lenis needs `gsap.ticker.lagSmoothing(0)`, so GSAP does not paper over a stalled
+main thread; the tween was created at the end of the long task that loads GSAP,
+waits for fonts and splits, so it was stamped with the pre-stall clock and found
+~1 s already elapsed on its first tick. Every test passed — they checked that a
+split *existed*, not that anything *moved*.
+
+**Decision:** entrance tweens are created on the next GSAP tick
+(`gsap.delayedCall(0, …)`). Measured afterwards: 31 frames of motion, 187 px →
+0 over ~550 ms. A test now samples the real transform frame by frame.
+
+### 4. The weight axis did not change weight
+
+Two failures stacked. The specimen word was a `<span>`, so it inherited the
+*body* face (Newsreader, also a serif, so screenshots looked plausible). And
+both Playfair instances — the static 400 used by headings and the variable
+400–900 — share one family name under next/font, so the browser picks a face by
+`font-weight`; `font-variation-settings` never changes which face is chosen, so
+on the static file it did nothing. The test read the inline style and passed.
+
+**Decision:** the scene drives `font-weight`, on an explicit display-face span.
+Weights above 400 can only come from the variable file, which is fetched with
+`document.fonts.load()` when the section is near — never preloaded, never before
+LCP. The test now checks the computed weight and that the variable face loaded.
+
+This is a **scoped exception to "transform and opacity only"**: there is no
+transform that changes a letter's weight, and the axis *is* the product. It is
+one word in a `contain: layout paint` box of fixed size, so a weight change
+re-lays-out six glyphs and nothing else. Everything around it is transform-only.
+
+### 5. The hero sub-line is not split
+
+The brief asks for the positioning line under the masthead to reveal by lines.
+It is the largest text block above the fold, so it is the LCP element, and
+hiding its lines in masks until the reveal finishes moved LCP to 3.1 s+. Cut;
+the masthead keeps its character reveal.
+
+### Also changed
+
+- **Body faces pinned to weight 400**, like the display faces — Newsreader was
+  57 KB on the LCP paragraph. Every route's LCP improved by ~20–90 ms.
+- **Experience pages theme the document root** (`:root:has(.experience-shell…)`),
+  so a light page never shows the dark hub ground through a gap, and
+  scrollbars/overscroll match. A one-frame offset is still visible during an
+  *instant* programmatic 3,000 px jump past the pin — not during real scrolling.
+  Worth checking on a real device with anchor links.
+- **Marquee wraps under reduced motion.** A frozen single-line strip hid every
+  sample past the screen edge, which is not "fully legible".
+- **SplitLines re-splits without replaying**, and kills its previous tween.
+- **The masthead skips its entrance if GSAP lands after 1.5 s**, rather than
+  making text the reader has been looking at vanish.
+- **Specimen copy matches the real font**: Playfair's axis is 400–900, not the
+  100–900 the fictional brief described.
+
+### Result — all routes, mobile profile, median of 3
+
+| Route | LCP | TBT | CLS | Perf | A11y | JS | Total |
+|---|---|---|---|---|---|---|---|
+| `/verso` | **2393 ms** | 96 ms | 0.000 | 97 | 100 | 196 KB | 299 KB |
+| `/` | 2392 ms | 82 ms | 0.000 | 98 | 100 | 189 KB | 254 KB |
+| `/about` | 2383 ms | 72 ms | 0.000 | 98 | 100 | 189 KB | 247 KB |
+| `/colophon` | 2384 ms | 74 ms | 0.000 | 98 | 100 | 189 KB | 246 KB |
+| `/aether` | 2383 ms | 80 ms | 0.000 | 98 | 100 | 189 KB | 248 KB |
+| `/tidepool` | 2304 ms | 75 ms | 0.000 | 98 | 100 | 189 KB | 249 KB |
+| `/halcyon` | 2397 ms | 75 ms | 0.000 | 97 | 100 | 189 KB | 249 KB |
+| `/monolith` | 2245 ms | 84 ms | 0.000 | 98 | 100 | 189 KB | 231 KB |
+
+Verso *animated* is faster than Verso *static* was (2472 ms).
+
+### Brief acceptance criteria not met
+
+- **LCP < 2.0 s** (the brief's own, stricter than the site's 2.5 s). 2.39 s
+  locally; the floor is ~475 ms TTFB plus React hydration under simulated
+  throttling. Re-measure on Vercel before treating it as a miss.
+- **Resize re-split** is tested at 1440 → 390, not also at 768.
+- **Glyph grid without `animation-timeline`** is tested via reduced motion, not
+  in Firefox itself.
+- **Boska / Gambetta** are still the interim Playfair / Newsreader pairing.

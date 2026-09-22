@@ -23,7 +23,7 @@ export const verso = {
       id: 'specimen',
       mount: 'verso/specimen',
       headline: 'One word, every weight',
-      body: 'A single display word pinned for 180svh while the scroll drives its weight axis from Thin to Black, with a live numeric readout.',
+      body: 'A single display word pinned for 180svh while the scroll drives its weight axis from Regular to Black, with a live numeric readout.',
       reducedMotion: 'No pin. The word sits at its mid weight. The full weight list is below it as text either way.',
       fallback: 'Identical — this is one CSS property on one element and costs nothing on any device.',
     },
@@ -31,7 +31,7 @@ export const verso = {
       id: 'linebreak',
       mount: 'verso/linebreak',
       headline: 'Line-break choreography',
-      body: 'A paragraph re-split on resize and after fonts load, each line wiped in behind a clip-path 80 milliseconds after the one above it.',
+      body: 'A paragraph re-split on resize and after fonts load, each line rising out of its own mask 80 milliseconds after the one above it.',
       reducedMotion: 'SplitText is never applied. The paragraph renders as plain, final text.',
       fallback: 'Identical.',
     },
@@ -43,13 +43,15 @@ export const versoPage = {
   specimen: {
     heading: 'The weight axis',
     word: 'Temper',
-    body: 'Verso Display carries a continuous weight axis from 100 to 900 and an optical size axis that tightens spacing as it grows. Both are real axes in one file, not nine static cuts pretending to be a family.',
+    body: 'Verso Display carries a continuous weight axis from 400 to 900 in a single file. Every value in between is a real instance, not six static cuts pretending to be a family — scroll, and watch it move through all of them.',
+    /** The real axis of the face on this page. The readout shows these values. */
+    axis: { min: 400, max: 900, rest: 650 },
     weights: [
-      { label: 'Thin', value: '100' },
-      { label: 'Light', value: '300' },
       { label: 'Regular', value: '400' },
       { label: 'Medium', value: '500' },
+      { label: 'Semibold', value: '600' },
       { label: 'Bold', value: '700' },
+      { label: 'Extrabold', value: '800' },
       { label: 'Black', value: '900' },
     ],
   },
@@ -97,7 +99,6 @@ export const versoPage = {
   },
 
   marquee: {
-    /** Marquee is Phase 2 (P2-05). In Phase 1 these are a static list of samples. */
     heading: 'Sample settings',
     samples: [
       'Handgloves at ninety-six point',
@@ -112,7 +113,7 @@ export const versoPage = {
     heading: 'The catalogue',
     body: 'Six families. Every one ships variable and static, with the same licence.',
     rows: [
-      { label: 'Verso Display', value: 'Variable 100–900, wght + opsz, plus italic' },
+      { label: 'Verso Display', value: 'Variable 400–900, wght, plus italic' },
       { label: 'Verso Text', value: 'Variable 300–700, wght, plus true italic' },
       { label: 'Verso Mono', value: 'Five static weights, no italic' },
       { label: 'Verso Grotesk', value: 'Variable 200–800, wght + wdth' },

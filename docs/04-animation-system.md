@@ -10,7 +10,7 @@ Four tools. The boundary between them is not taste; it is capability.
 | Job | Tool | Why |
 |---|---|---|
 | Pinning, scrubbing, multi-step scroll timelines, canvas sequence driver, horizontal tracks, SVG path drawing/morphing | **GSAP + ScrollTrigger** | Nothing else pins and scrubs with this control. Now fully free including SplitText, DrawSVG, MorphSVG. |
-| Component-level: enter/exit, `whileInView` reveals, `AnimatePresence`, layout animation, hover/tap micro-interactions, simple progress/parallax via `useScroll`+`useTransform` | **Motion (`motion/react`)** | React-native ergonomics; runs on the browser's ScrollTimeline where it can. |
+| Component-level: `AnimatePresence`, layout animation, hover/tap micro-interactions, simple progress/parallax via `useScroll`+`useTransform` | **Motion (`motion/react`)** | React-native ergonomics. **Not** for entrance reveals: Motion server-renders `initial`, which ships content as `opacity:0` (see `<Reveal>`). |
 | Cheap decorative reveals, progress rails, sticky-header states | **Native CSS scroll-driven animations** | Compositor-threaded, zero JS. Progressive enhancement only — not Baseline. |
 | Smooth scroll / inertia | **Lenis** | Runs on native scroll, so `position: sticky`, anchors, keyboard nav and screen readers keep working. |
 
@@ -85,7 +85,11 @@ Entrance animation for a block of content.
 <Reveal as="section" variant="rise" delay={0.1} stagger={0.06}>…</Reveal>
 ```
 - Variants: `rise` (y+opacity), `fade`, `mask` (clip-path wipe), `scale`.
-- Motion `whileInView` with `viewport={{ once: true, margin: '-15% 0px' }}`.
+- **IntersectionObserver + CSS transitions, no animation library.** The server
+  HTML is always the visible final state; after hydration only items below the
+  fold are armed, then revealed once as they enter. (It was Motion
+  `whileInView` until Phase 3, which shipped 13 elements on /verso as
+  `opacity:0` in the HTML — see `DECISIONS.md`, 2026-09-22.)
 - `stagger` applies to direct children, by wrapping each in its own element.
   **When `as` is a list, pass `itemAs="li"` and give Reveal the item *content*
   rather than `<li>` elements** — otherwise the wrapper sits between `<ul>` and
@@ -156,6 +160,17 @@ driven by the rAF governor. Pauses offscreen, pauses on hover, static under
 reduced motion.
 
 ## 4. GSAP usage rules
+
+> **Updated in Phase 3.** GSAP is never imported statically — load it with
+> `loadGsap()` (`lib/motion/load-gsap.ts`) from an effect, and clean up with
+> `gsap.context(…).revert()`. `useGSAP` is not used, because `@gsap/react`
+> imports GSAP at module level and that put GSAP on the critical path. The
+> sample below is the original shape, kept for the rules around it.
+>
+> **And:** with Lenis wired in, `lagSmoothing(0)` is on. Never create a tween
+> that should start immediately inside a long task — defer it with
+> `gsap.delayedCall(0, …)`, or it finds the whole stall already elapsed on its
+> first tick and jumps straight to the end.
 
 ```tsx
 'use client';

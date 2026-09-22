@@ -128,6 +128,15 @@ still `/_dev/primitives`.
 | **P3-05** | Editorial spreads + catalogue + marquee | P2-05 |
 | **P3-06** | Verso acceptance pass (all criteria in the brief) | P3-01…P3-05 |
 
+### Phase 3 status — 2026-09-22
+
+**Done: P3-01 … P3-06.** Verso moves: character masthead, pinned weight axis
+(400–900, scroll-driven), line-by-line paragraph reveal, CSS scroll-timeline
+glyph grid, mask-revealed spreads, and a marquee. `tests/verso.spec.ts` asserts
+the brief, including frame-sampled proof that the entrance moves. LCP 2393 ms,
+inside the site budget; the brief's stricter 2.0 s is not met locally — see
+`DECISIONS.md`. The hero sub-line reveal was cut for LCP.
+
 ---
 
 ## Phase 4 — Tidepool (v0.5b)

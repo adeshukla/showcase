@@ -24,7 +24,8 @@
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:credits",
     "test:motion": "playwright test tests/primitives.spec.ts",
     "test:e2e": "playwright test",
-    "test:layout": "playwright test tests/layout.spec.ts"
+    "test:layout": "playwright test tests/layout.spec.ts",
+    "test:verso": "playwright test tests/verso.spec.ts"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
