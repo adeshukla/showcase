@@ -753,3 +753,69 @@ colourways are now a canvas high-top with a vulcanised sole.
   placed with the cup content rather than under the roaster.
 - `SplitLines` measured `maxDelay` from navigation start, so after a
   client-side navigation back to a page the masthead never animated again.
+
+---
+
+## 2026-09-23 — `content-visibility: auto` is removed. It broke every scroll scene.
+
+Reported as "all the animation sliders and everything has broken, not a single
+page is working as expected". It was one cause, and it was ours.
+
+`Section` defaulted to a `defer-paint` utility:
+
+```css
+@utility defer-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60svh;
+}
+```
+
+A skipped section is sized by `contain-intrinsic-size` until the browser
+decides to render it. Every section that is not 60svh tall therefore *changes
+size* the first time the reader reaches it. Measured across a single pass down
+each route at 1440×900 and 390×844, counting distinct `scrollHeight` values:
+
+| Route | Height changes, with | Swing | Height changes, without |
+|---|---|---|---|
+| `/aether` | 6 | 6666 → 9314 px | 1 |
+| `/monolith` | 4 | 8018 → 8641 px | 1 |
+| `/verso` | 6 | 9055 → 9374 px | 1 |
+| `/tidepool` | 6 | 13941 → 14970 px | 1 |
+| `/halcyon` | 6 | 9447 → 10006 px | 1 |
+
+Every ScrollTrigger `start` and `end` is a scroll offset resolved at refresh
+time. A document that grows by 2,648 px underneath them means the pin for a
+scene now starts and ends somewhere the reader has already scrolled past: pins
+release early, scrubs jump or sit on one frame, and the page bottom retreats as
+you approach it. With `defer-paint` on, a scripted pass down every route could
+not reach the bottom of any of them; with it off, every desktop route reaches
+the bottom.
+
+This is the failure mode CLAUDE.md §5 warns about — a technique that cannot
+hold the budget gets cut, not worked around. `content-visibility: auto` is a
+paint optimisation for *static* documents. On a site whose entire premise is
+scroll-driven pinning, it is incompatible with correctness, and correctness is
+not negotiable against a paint saving we never measured a need for.
+
+`Section`'s `defer` prop and the `defer-paint` utility are both gone, along
+with the thirteen `defer={false}` opt-outs that had accumulated — which were
+themselves the signal that the default was wrong.
+
+**Regression test**: `tests/layout.spec.ts` — "keeps one document height all
+the way down" scrolls each experience and asserts `scrollHeight` takes exactly
+one value. A heavy scene replacing its fallback is the one sanctioned height
+change and happens two viewports ahead of the reader, so the test settles first.
+
+### What this did not fix
+
+Two things the same feedback is about, still open and honestly still bad:
+
+- **`/monolith` renders a featureless black box.** It is sold as a titanium
+  desk clock and has no dial, no hands, no markers legible at any scroll
+  position. The scene technically works; the object is not a product.
+- **`/aether`'s shoe reads as a low-poly toy**, because it is one — the CC-BY
+  archive mesh is a game asset, and no lighting rig fixes topology. The
+  turntable is smooth and the scrub is correct; the subject is not convincing.
+
+Both are asset problems, not motion problems, and neither is solved by more
+animation.

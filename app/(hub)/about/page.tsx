@@ -57,7 +57,7 @@ const cuts = [
 export default function AboutPage() {
   return (
     <>
-      <Section defer={false} className="pt-[clamp(4rem,12vh,9rem)] pb-[clamp(3rem,8vh,6rem)]">
+      <Section className="pt-[clamp(4rem,12vh,9rem)] pb-[clamp(3rem,8vh,6rem)]">
         <Eyebrow>About</Eyebrow>
         <h1 className="mt-6 text-[length:var(--text-2xl)]">
           Heavy animation and good Core Web Vitals are not mutually exclusive.

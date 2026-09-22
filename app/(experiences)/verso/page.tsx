@@ -45,7 +45,7 @@ export default function VersoPage() {
           from the server; the characters are split only after the webfont has
           loaded, then rise out of their line mask. Transform only — the LCP
           element is never animated from opacity 0. */}
-      <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
+      <Section className="pt-[clamp(7rem,18vh,12rem)]">
         <Eyebrow>{verso.hero.eyebrow}</Eyebrow>
         <SplitLines
           as="h1"
@@ -69,7 +69,7 @@ export default function VersoPage() {
       </Section>
 
       {/* 2. The specimen — pinned for 180svh; the scroll drives the weight axis. */}
-      <Section defer={false} labelledBy="specimen-heading">
+      <Section labelledBy="specimen-heading">
         <Eyebrow>Specimen</Eyebrow>
         <h2 id="specimen-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {specimen.heading}
@@ -103,7 +103,7 @@ export default function VersoPage() {
 
       {/* 3. Line-break choreography. Split by lines after fonts load, re-split
           on width change, each line rising from its own mask 80ms apart. */}
-      <Section defer={false} labelledBy="reading-heading">
+      <Section labelledBy="reading-heading">
         <Eyebrow>Text</Eyebrow>
         <h2 id="reading-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {linebreak.heading}

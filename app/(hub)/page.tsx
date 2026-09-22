@@ -30,7 +30,7 @@ export default function HubPage() {
       {/* 1. Statement. The h1 is the LCP element: server-rendered text, no media
           above the fold. Phase 8 gives it a single SplitLines reveal on mount,
           with no scroll dependency. */}
-      <Section defer={false} className="pt-[clamp(4rem,12vh,9rem)] pb-[clamp(3rem,8vh,6rem)]">
+      <Section className="pt-[clamp(4rem,12vh,9rem)] pb-[clamp(3rem,8vh,6rem)]">
         <Eyebrow>{site.shortName}</Eyebrow>
         {/* text-2xl below sm: Unbounded is wide enough that "performance" at the
             3xl minimum overflows a 360px screen. tests/layout.spec.ts. */}
@@ -54,7 +54,7 @@ export default function HubPage() {
       {/* 2. The five cards. Each carries its own brand theme, so the hub reads as
           a swatch set of the five worlds inside. Phase 8 adds the hover preview
           video and the shared-element transition. */}
-      <Section labelledBy="experiences-heading" defer={false}>
+      <Section labelledBy="experiences-heading">
         <h2 id="experiences-heading" className="sr-only">
           Experiences
         </h2>

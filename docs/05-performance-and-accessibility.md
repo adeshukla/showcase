@@ -110,8 +110,14 @@ Ordered by how much they actually buy.
    `for` loop over more than ~50 items must break with
    `await scheduler.yield?.() ?? new Promise(r => setTimeout(r, 0))` every ~8ms.
    Long tasks are what INP measures.
-8. **`content-visibility: auto`** with `contain-intrinsic-size` on below-fold
-   sections that are not pinned. Cheap, large rendering win on long pages.
+8. **Never `content-visibility: auto`.** It was tried and removed. A skipped
+   section is sized by `contain-intrinsic-size` until it renders, so the
+   document height changes three to six times on one pass down a route. Every
+   ScrollTrigger `start`/`end` is a scroll offset, so a moving height is a pin
+   that releases early and a scrub that sticks on one frame. It is a paint
+   optimisation for static documents; this site is not one.
+   `tests/layout.spec.ts` asserts each route keeps a single document height.
+   docs/DECISIONS.md, 2026-09-23.
 
 ## 4. Device tiers
 

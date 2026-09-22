@@ -181,13 +181,6 @@
   max-width: 62ch;
 }
 
-/* Below-fold, non-pinned sections opt into this.
-   docs/05-performance-and-accessibility.md §3.8 */
-@utility defer-paint {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 60svh;
-}
-
 /* ---------------------------------------------------------------------------
    Scroll-driven progress rail. Progressive enhancement: without support, and
    under reduced motion, the rail simply does not render its fill.

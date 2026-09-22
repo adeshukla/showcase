@@ -110,7 +110,7 @@ export default function TidepoolPage() {
       {/* 3. The roast, scrubbed. Real footage of the drum, decoded to frames and
           drawn to a canvas the scroll drives. Below 1024px, on low tier and
           under reduced motion this is the poster and the captions instead. */}
-      <Section defer={false} labelledBy="roast-heading" className="pb-12">
+      <Section labelledBy="roast-heading" className="pb-12">
         <Eyebrow>Video, frame by frame</Eyebrow>
         <h2 id="roast-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {tidepoolPage.roastSequence.heading}

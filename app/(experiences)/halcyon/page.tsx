@@ -37,7 +37,7 @@ export default function HalcyonPage() {
 
       {/* 1. Hero. The h1 is the LCP element. The circuit trace beside it draws
           itself once on load — CSS only, decorative. */}
-      <Section defer={false} className="relative pt-[clamp(7rem,18vh,12rem)]">
+      <Section className="relative pt-[clamp(7rem,18vh,12rem)]">
         <svg
           aria-hidden="true"
           viewBox="0 0 400 300"
@@ -86,7 +86,7 @@ export default function HalcyonPage() {
 
       {/* 2. The pipeline — pinned for 280svh on desktop; the diagram draws itself
           in execution order. Everywhere else it is the finished diagram. */}
-      <Section defer={false} labelledBy="pipeline-heading">
+      <Section labelledBy="pipeline-heading">
         <Eyebrow>{halcyon.technique}</Eyebrow>
         <h2 id="pipeline-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {pipeline.heading}

@@ -3,14 +3,20 @@ import { cn } from '@/lib/utils/cn';
 
 /**
  * The standard section rhythm: page gutter, centred content grid, and the
- * vertical padding from docs/03-design-system.md §4. `defer` opts a below-fold,
- * non-pinned section into `content-visibility: auto`.
+ * vertical padding from docs/03-design-system.md §4.
+ *
+ * There is deliberately no `content-visibility: auto` here. It was measured
+ * against this site and removed: a skipped section is sized by
+ * `contain-intrinsic-size` until it is rendered, so the document height moved
+ * three to six times during a single pass down every route (up to 2,648 px on
+ * /aether). Every ScrollTrigger start and end is a scroll offset, so a height
+ * that changes underneath them is a pin that releases early and a scrub that
+ * jumps. docs/DECISIONS.md, 2026-09-23.
  */
 export default function Section({
   children,
   className,
   bleed = false,
-  defer = true,
   labelledBy,
   id,
 }: {
@@ -18,7 +24,6 @@ export default function Section({
   className?: string;
   /** Skip the max-width container — the section manages its own width. */
   bleed?: boolean;
-  defer?: boolean;
   labelledBy?: string;
   id?: string;
 }) {
@@ -28,7 +33,6 @@ export default function Section({
       aria-labelledby={labelledBy}
       className={cn(
         'px-[var(--spacing-gutter)] py-[var(--spacing-section)]',
-        defer && 'defer-paint',
         !bleed && 'mx-auto max-w-[var(--container-content)]',
         className,
       )}

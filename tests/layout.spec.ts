@@ -57,3 +57,38 @@ for (const route of [...routes, '/_dev/primitives']) {
     expect(html).not.toMatch(/style="[^"]*visibility:\s*hidden/);
   });
 }
+
+/**
+ * The document height must not move while the reader scrolls.
+ *
+ * Every ScrollTrigger start and end is a scroll offset cached at refresh time.
+ * If the page grows or shrinks underneath them, pins release in the wrong
+ * place, scrubs jump, and the reader cannot reach the bottom because the
+ * bottom keeps moving. `content-visibility: auto` did exactly this: each
+ * skipped section was sized by `contain-intrinsic-size` until it rendered, so
+ * the height changed three to six times on a single pass down every route —
+ * 2,648 px of swing on /aether. docs/DECISIONS.md, 2026-09-23.
+ *
+ * A heavy scene taking the place of its fallback is the one sanctioned change,
+ * and it happens two viewports ahead of the reader; this test starts sampling
+ * after that has settled.
+ */
+for (const route of liveExperiences.map((e) => `/${e.slug}`)) {
+  test(`${route} keeps one document height all the way down`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    // Let any scene below the fold mount and take its place in the flow.
+    await page.waitForTimeout(2500);
+
+    const heights = new Set<number>();
+    const step = Math.ceil((await page.evaluate(() => document.documentElement.scrollHeight)) / 40);
+    for (let i = 0; i < 50; i++) {
+      await page.mouse.wheel(0, step);
+      await page.waitForTimeout(70);
+      heights.add(await page.evaluate(() => document.documentElement.scrollHeight));
+    }
+
+    expect([...heights]).toHaveLength(1);
+  });
+}

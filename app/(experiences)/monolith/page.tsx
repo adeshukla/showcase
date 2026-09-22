@@ -28,7 +28,7 @@ export default function MonolithPage() {
       {/* 1. Hero — the wall label. The 3D canvas never mounts here, in any
           phase. The hero is text plus a still, and that is the single most
           important decision on this page for LCP. */}
-      <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
+      <Section className="pt-[clamp(7rem,18vh,12rem)]">
         <div className="grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
           <div>
             <Eyebrow>{monolith.hero.eyebrow}</Eyebrow>
@@ -49,7 +49,7 @@ export default function MonolithPage() {
         HTML as the text equivalent; reduced motion, below 1024px, low tier, no
         WebGL and no JS all land on exactly this list.
       */}
-      <Section labelledBy="turn-heading" defer={false} className="pb-12">
+      <Section labelledBy="turn-heading" className="pb-12">
         <Eyebrow>{monolith.technique}</Eyebrow>
         <h2 id="turn-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {monolithPage.turn.heading}

@@ -27,7 +27,7 @@ export default function AetherPage() {
 
       {/* 1. Hero. The h1 is the LCP element — server-rendered text, never the
           canvas and never a dynamically imported component. */}
-      <Section defer={false} className="pt-[clamp(7rem,18vh,12rem)]">
+      <Section className="pt-[clamp(7rem,18vh,12rem)]">
         <Eyebrow>{aether.hero.eyebrow}</Eyebrow>
         <h1 className="mt-8 text-[length:var(--text-3xl)]">{aether.hero.headline}</h1>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
@@ -47,7 +47,7 @@ export default function AetherPage() {
         reduced motion, below 1024px, on low tier and with no JS, they *are* the
         scene and not one frame is requested.
       */}
-      <Section labelledBy="sequence-heading" defer={false} className="pb-12">
+      <Section labelledBy="sequence-heading" className="pb-12">
         <Eyebrow>{aether.technique}</Eyebrow>
         <h2 id="sequence-heading" className="mt-6 text-[length:var(--text-2xl)]">
           {scene.headline}
