@@ -21,7 +21,7 @@ export const monolith = {
   hero: {
     eyebrow: 'Monolith / Edition of 100',
     headline: 'One block. One hand. One hundred years.',
-    sub: 'A desk clock cut from a single billet of grade-5 titanium, with one hand, no numerals, and a movement rated to outlive the person who buys it.',
+    sub: 'A desk clock cut from a single billet of grade-5 titanium. Applied batons, no numerals, a recessed dial under a polished bezel, and a movement rated to outlive the person who buys it.',
   },
   scenes: [
     {
@@ -40,7 +40,7 @@ export const monolithPage = {
   hero: {
     plate: {
       src: '/img/monolith/hero-render.webp',
-      alt: 'The Monolith desk clock, a brushed titanium block with a single hand, lit from above left.',
+      alt: 'The Monolith desk clock: a brushed titanium block with a recessed black dial, applied batons, a minute track and three hands, lit from above left.',
       width: 1600,
       height: 1200,
       note: 'Rendered from the same Blender scene as the live canvas so the still and the 3D match exactly.',
@@ -86,10 +86,10 @@ export const monolithPage = {
       {
         id: 'dial',
         title: 'The dial',
-        body: 'No numerals, no minute track. A single hand and a 0.2 mm engraved line at twelve. You will read it to the nearest five minutes, which is all a desk clock is for.',
+        body: 'No numerals. Twelve applied batons, a double-width one at twelve, and a minute track for the times you need it exactly. The seconds hand is the only colour on the object.',
         plate: {
           src: '/img/monolith/detail-dial.webp',
-          alt: 'The dial face, showing the single hand and the engraved marker at twelve.',
+          alt: 'The dial face, showing the applied batons, the minute track and the accent seconds hand.',
           width: 1200,
           height: 1200,
           note: 'Rendered macro crop, same scene.',
