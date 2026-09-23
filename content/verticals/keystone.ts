@@ -28,7 +28,7 @@ export const keystone = {
   },
   gallery: {
     heading: 'Room by room, at your pace',
-    body: 'Six rooms, pinned and cross-faded on scroll. A portal gives a buyer a carousel they have to click; this gives them a walkthrough they can take at the speed they are actually thinking at.',
+    body: 'Every room, measured and photographed to one treatment, laid out as a numbered index rather than a carousel. A buyer comparing three houses is reading down a list, and a slideshow makes them click to do it.',
     frames: [
       {
         id: 'hall',
@@ -116,6 +116,7 @@ export const keystone = {
     'The measurements, as a real table. This is the content a buyer compares houses on and the content portals render as an image.',
     'The six headline figures — area, bedrooms, EPC, year, garden, station. These are the numbers that decide whether a viewing happens.',
     'A light theme. This one is cool and bright because an estate agency selling daylight should not open on a dark page.',
+    'One drag-to-compare, on the room where the work shows most. It is a native range input, so the arrow keys work and a screen reader announces the position — a custom slider is a week of work to get wrong.',
   ],
   signature: 'room-wipe',
   credits: ['google-fonts-inter', 'pexels-keystone-photography'],

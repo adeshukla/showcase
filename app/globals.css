@@ -192,6 +192,64 @@
   --scrim: oklch(0.95 0.008 95 / 0.8);
 }
 
+
+/* ---------------------------------------------------------------------------
+   Offcut — the stacking deck. components/verticals/StackCards.tsx
+
+   Sticky only: no scroll listener, no rAF, no library. Each card sticks a
+   little lower than the one before, so a covered card leaves a visible edge and
+   the range reads as a deck with the current piece face-up.
+
+   Under reduced motion the cards un-stick and it is a plain list.
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .stack__item {
+    position: sticky;
+    /* The nav sits at the top of the viewport; start below it. */
+    top: calc(4.5rem + var(--stack-index) * 20px);
+  }
+}
+
+.stack__item + .stack__item {
+  margin-top: clamp(2rem, 6vh, 4rem);
+}
+
+/* The last card needs room beneath it, or the stack cannot finish assembling
+   before the section ends. */
+.stack__item:last-child {
+  margin-bottom: 30svh;
+}
+
+.stack__card {
+  /* Its own ground, so a card covering another is opaque. */
+  box-shadow: 0 -1px 0 0 var(--rule), 0 24px 60px -40px rgb(0 0 0 / 0.45);
+}
+
+/* A covered card shrinks slightly, which is what makes the stack read as depth
+   rather than as overlap. Native scroll-driven animation, so it costs nothing —
+   and it is not Baseline, so it is pure enhancement: without it the cards still
+   stack, they simply do not shrink.
+
+   Scale only. Fading the covered card as well seemed like the obvious way to
+   push it back, and it made the card translucent: the heading underneath read
+   straight through the one on top of it. A card in a deck is opaque. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stack__card {
+      transform-origin: 50% 0%;
+      animation: stack-recede linear both;
+      animation-timeline: view();
+      animation-range: exit -20svh exit 60svh;
+    }
+  }
+}
+
+@keyframes stack-recede {
+  to {
+    transform: scale(0.93);
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Base
    ------------------------------------------------------------------------- */

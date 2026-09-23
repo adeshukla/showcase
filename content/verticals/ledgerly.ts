@@ -29,7 +29,7 @@ export const ledgerly = {
   },
   gallery: {
     heading: 'The whole product, five screens',
-    body: 'Pinned and cross-faded on scroll. This is the section most software sites replace with a feature grid of icons, and it is the one that actually answers the question the buyer arrived with — what does it look like when I use it.',
+    body: 'Five answers to the question the buyer arrived with. This is the section most software sites replace with a grid of icons, which answers a different one.',
     frames: [
       {
         id: 'overview',

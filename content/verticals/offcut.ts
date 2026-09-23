@@ -28,7 +28,7 @@ export const offcut = {
   },
   gallery: {
     heading: 'The range, one piece at a time',
-    body: 'Six pieces, pinned and cross-faded on scroll, each one filling the screen. A small maker’s advantage over a large retailer is that the range fits in a sequence — so show it as one, instead of imitating a catalogue grid built for ten thousand SKUs.',
+    body: 'Six pieces, dealt like a deck: each one sticks while the next slides over it, so the whole range ends up stacked with the last piece face-up. A small maker’s advantage is that the range fits in one gesture — a grid built for ten thousand lines throws that away.',
     frames: [
       {
         id: 'bentwood',
@@ -112,7 +112,8 @@ export const offcut = {
   adopt: [
     'One photograph per product, all shot against the same wall at the same distance. A small range is an advantage — use it, rather than copying a grid designed for a retailer with ten thousand lines.',
     'The lead time, in the table, next to the price. It is the number small makers hide and the one every complaint is about.',
-    'Portrait crops. This is the one vertical using the 4:5 set, because furniture is a tall subject and a 16:9 frame wastes half of it.',
+    'Portrait crops in the hero. Furniture is a tall subject and a 16:9 frame wastes half of it.',
+    'The stack itself is `position: sticky` and nothing else — no scroll listener, no rAF, no library, not one byte of JavaScript. It is the cheapest scene on this site and one of the most effective.',
     'A neutral, bright grade with the saturation almost untouched — the product’s own colour is the thing being sold, so the grade should get out of its way.',
   ],
   signature: 'stack-cards',
