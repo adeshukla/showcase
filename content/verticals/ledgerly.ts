@@ -106,5 +106,6 @@ export const ledgerly = {
     'Outcome numbers, not feature counts: days to pay, hours saved, reply rate. Nobody buys "47 integrations".',
     'A light theme and a single strong brand colour used only for emphasis. The screens carry the colour; the page around them should not compete.',
   ],
+  signature: 'ui-assembly',
   credits: ['google-fonts-inter'],
 } satisfies Vertical;

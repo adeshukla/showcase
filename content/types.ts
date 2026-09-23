@@ -180,4 +180,32 @@ export interface Vertical {
    *  the page is a sales tool for the template, not for the fictional brand. */
   readonly adopt: readonly string[];
   readonly credits: readonly string[];
+  /** The one technique this page exists to demonstrate. */
+  readonly signature: VerticalSignature;
+  /** Present only on the verticals whose signature plays video. */
+  readonly clips?: readonly VideoClip[];
 }
+
+/** A short video loop that *plays*, as opposed to a frame set that is scrubbed.
+ *  Encoded twice by scripts/source-clips.mjs; the poster is the server-rendered
+ *  still and the reduced-motion fallback. */
+export interface VideoClip {
+  readonly id: string;
+  readonly webm: string;
+  readonly mp4: string;
+  readonly poster: string;
+  readonly alt: string;
+  readonly label: string;
+  readonly heading: string;
+  readonly body: string;
+}
+
+/** Names the one technique a vertical exists to show. Each is used by exactly
+ *  one page — the point of the five is that they do not share a signature.
+ *  docs/DECISIONS.md, 2026-09-23. */
+export type VerticalSignature =
+  | 'clip-sequence'
+  | 'video-type'
+  | 'room-wipe'
+  | 'stack-cards'
+  | 'ui-assembly';

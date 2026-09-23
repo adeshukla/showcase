@@ -117,5 +117,6 @@ export const keystone = {
     'The six headline figures — area, bedrooms, EPC, year, garden, station. These are the numbers that decide whether a viewing happens.',
     'A light theme. This one is cool and bright because an estate agency selling daylight should not open on a dark page.',
   ],
+  signature: 'room-wipe',
   credits: ['google-fonts-inter', 'pexels-keystone-photography'],
 } satisfies Vertical;

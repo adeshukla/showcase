@@ -28,7 +28,7 @@ export const cadence = {
   },
   gallery: {
     heading: 'The floor, before anyone gets here',
-    body: 'Five photographs of an empty gym, pinned and cross-faded on scroll. Empty on purpose: someone deciding whether to walk in wants to know what the room is like, and a photograph of a class in full flow answers a different question.',
+    body: 'Five photographs of an empty gym, alternating left and right down the page. Empty on purpose: someone deciding whether to walk in wants to know what the room is like, and a photograph of a class in full flow answers a different question.',
     frames: [
       {
         id: 'platforms',
@@ -106,7 +106,9 @@ export const cadence = {
     'Photographs of the empty room. Counter-intuitive and correct: the buyer is deciding whether they would feel out of place, and an action shot of somebody stronger than them argues the wrong way.',
     'The timetable, as a table with real times and real availability. This is the page people come for and the one most often published as an image.',
     'A hard, cold, near-monochrome grade. It is doing brand work — the same six photographs graded warm would sell a completely different gym.',
+    'One clip, seen only through the letters of a heading. It costs 380 KB and one blend mode, and it is the only moving thing on the page — which is the point. A gym site with six autoplaying hero videos says nothing; one says the room is real.',
     'Numbers that answer an objection, not numbers that boast: capacity, minimum term, joining fee.',
   ],
-  credits: ['google-fonts-inter', 'pexels-cadence-photography'],
+  signature: 'video-type',
+  credits: ['google-fonts-inter', 'pexels-cadence-photography', 'pexels-cadence-footage'],
 } satisfies Vertical;

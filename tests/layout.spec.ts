@@ -88,14 +88,18 @@ for (const route of [...liveExperiences.map((e) => `/${e.slug}`), ...verticals.m
     // Let any scene below the fold mount and take its place in the flow.
     await page.waitForTimeout(2500);
 
-    const heights = new Set<number>();
+    const heights: number[] = [];
     const step = Math.ceil((await page.evaluate(() => document.documentElement.scrollHeight)) / 40);
     for (let i = 0; i < 50; i++) {
       await page.mouse.wheel(0, step);
       await page.waitForTimeout(70);
-      heights.add(await page.evaluate(() => document.documentElement.scrollHeight));
+      heights.push(await page.evaluate(() => document.documentElement.scrollHeight));
     }
 
-    expect([...heights]).toHaveLength(1);
+    // A tolerance, not equality. A pinned stage can round a sub-pixel height
+    // differently once it is created, and a 1px difference is not what this
+    // test is about — it is about the page growing by hundreds of pixels
+    // underneath ScrollTrigger's cached offsets.
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
   });
 }

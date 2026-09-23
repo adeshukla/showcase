@@ -218,6 +218,42 @@ export const credits = [
     notes:
       'Generated, not photographed or found. A SaaS page should show its interface, and a rendered screen restyles with the palette and carries no licence. Every company name and figure in them is invented.',
   },
+  {
+    id: 'pexels-table-footage',
+    files: ['video/table/*'],
+    kind: 'video',
+    title: 'Copper & Rye — five kitchen clips',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Video ids 7008581, 6268987, 3325983, 10641422, 3768863. Cut, scaled and encoded to silent WebM + MP4 loops by scripts/source-clips.mjs, all under 700 KB per format. Every clip was reviewed frame by frame across its whole length, not just at the poster: hands and food only, no identifiable faces, no legible brand marks.',
+  },
+  {
+    id: 'pexels-cadence-footage',
+    files: ['video/cadence/*'],
+    kind: 'video',
+    title: 'Cadence Club — four gym clips',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Video ids 31794153, 6389055, 6797051, 4745635. Silent WebM + MP4 loops by scripts/source-clips.mjs. Chalk, bars and plates; no faces, no marks.',
+  },
+  {
+    id: 'pexels-keystone-footage',
+    files: ['video/keystone/*'],
+    kind: 'video',
+    title: 'Keystone Row — window light',
+    author: 'Pexels contributor',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct download, not the API. Video id 5155190. Silent WebM + MP4 loop by scripts/source-clips.mjs. An empty room and moving daylight; no people.',
+  },
 ] satisfies readonly Credit[];
 
 export function creditsFor(ids: readonly string[]): Credit[] {

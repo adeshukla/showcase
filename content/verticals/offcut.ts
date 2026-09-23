@@ -115,5 +115,6 @@ export const offcut = {
     'Portrait crops. This is the one vertical using the 4:5 set, because furniture is a tall subject and a 16:9 frame wastes half of it.',
     'A neutral, bright grade with the saturation almost untouched — the product’s own colour is the thing being sold, so the grade should get out of its way.',
   ],
+  signature: 'stack-cards',
   credits: ['google-fonts-inter', 'pexels-offcut-photography'],
 } satisfies Vertical;
