@@ -1,6 +1,8 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Eyebrow from '@/components/ui/Eyebrow';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Reveal from '@/components/primitives/Reveal';
 import StackCards from '@/components/verticals/StackCards';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { offcut } from '@/content/verticals/offcut';
@@ -40,17 +42,22 @@ export default function OffcutPage() {
             {hero.sub}
           </p>
 
-          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[var(--rule)] pt-6 sm:grid-cols-3">
+          <Reveal
+            as="dl"
+            itemAs="div"
+            stagger={0.05}
+            className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[var(--rule)] pt-6 sm:grid-cols-3"
+          >
             {stats.items.map((stat) => (
-              <div key={stat.label}>
+              <Fragment key={stat.label}>
                 <dt className="text-[length:var(--text-2xs)] text-[var(--muted)]">{stat.label}</dt>
                 <dd className="mt-1 text-[length:var(--text-lg)] tabular-nums">
                   {stat.value}
                   <span className="text-[var(--accent)]">{stat.unit}</span>
                 </dd>
-              </div>
+              </Fragment>
             ))}
-          </dl>
+          </Reveal>
 
           <ConceptCta label={hero.cta} />
         </div>
@@ -97,21 +104,24 @@ export default function OffcutPage() {
           </p>
         </div>
 
-        <ul className="mt-10">
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.05}
+          itemClassName="rule-draw-top flex flex-wrap items-baseline gap-x-4 py-4"
+          className="mt-10"
+        >
           {rows.items.map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-baseline gap-x-4 border-t border-[var(--rule)] py-4"
-            >
+            <Fragment key={row.id}>
               <span className="text-[length:var(--text-base)]">{row.name}</span>
               <span className="min-w-8 flex-1 translate-y-[-0.25em] border-b border-dotted border-[var(--rule)]" />
               <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--muted)]">
                 {row.meta} · {row.detail}
               </span>
               <span className="w-16 text-right tabular-nums">{row.price}</span>
-            </li>
+            </Fragment>
           ))}
-        </ul>
+        </Reveal>
 
         <div className="mt-14 border-t border-[var(--rule)] pt-8">
           <h2 className="text-[length:var(--text-xl)]">{close.heading}</h2>

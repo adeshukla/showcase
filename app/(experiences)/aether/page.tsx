@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { aether, aetherPage } from '@/content/experiences/aether';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { creativeWorkJsonLd } from '@/lib/seo/jsonld';
@@ -9,6 +10,7 @@ import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
 import Parallax from '@/components/primitives/Parallax';
 import SceneMount from '@/components/scenes/SceneMount';
+import Reveal from '@/components/primitives/Reveal';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import ColourwayPicker from '@/app/(experiences)/aether/ColourwayPicker';
 
@@ -81,17 +83,23 @@ export default function AetherPage() {
           {aetherPage.stats.heading}
         </h2>
 
-        <dl className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-3">
+        <Reveal
+          as="dl"
+          itemAs="div"
+          stagger={0.07}
+          itemClassName="rule-draw-top flex flex-col-reverse pt-5"
+          className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3.5rem)] lg:grid-cols-3"
+        >
           {aetherPage.stats.items.map((stat) => (
-            <div key={stat.label} className="flex flex-col-reverse border-t border-[var(--rule)] pt-5">
+            <Fragment key={stat.label}>
               <dt className="mt-2 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</dt>
               <dd className="text-[length:var(--text-2xl)] tabular-nums">
                 <CountUp value={stat.value} />
                 <span className="text-[length:var(--text-lg)] text-[var(--muted)]">{stat.unit}</span>
               </dd>
-            </div>
+            </Fragment>
           ))}
-        </dl>
+        </Reveal>
       </Section>
 
       {/* 4. Materials — split detail. Phase 5 adds Parallax speed={-0.12} to the

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { experiences } from '@/content';
 import { verticals } from '@/content/verticals';
@@ -8,6 +9,9 @@ import JsonLd from '@/components/chrome/JsonLd';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import ShaderFieldMount from '@/components/scenes/ShaderFieldMount';
+import Reveal from '@/components/primitives/Reveal';
+import Magnetic from '@/components/primitives/Magnetic';
+import TiltCard from '@/components/primitives/TiltCard';
 
 export const metadata = buildMetadata({
   title: site.name,
@@ -80,9 +84,11 @@ export default function HubPage() {
           Every brand below is invented. The engineering is not — each page is a real answer to a
           real problem: scrub a frame sequence without stalling the main thread, pin a horizontal
           track that survives a resize, split type without breaking a screen reader. Built by{' '}
-          <a className="text-[var(--fg)] underline underline-offset-4" href={site.author.url}>
-            {site.author.name}
-          </a>
+          <Magnetic strength={6}>
+            <a className="text-[var(--fg)] underline underline-offset-4" href={site.author.url}>
+              {site.author.name}
+            </a>
+          </Magnetic>
           .
         </p>
         </div>
@@ -96,7 +102,12 @@ export default function HubPage() {
           Experiences
         </h2>
 
-        <ul className="grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2">
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.06}
+          className="grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2"
+        >
           {experiences.map((experience) => {
             const card = (
               <>
@@ -114,14 +125,16 @@ export default function HubPage() {
             );
 
             return (
-              <li key={experience.slug} className={`theme-${experience.theme}`}>
+              <div key={experience.slug} className={`theme-${experience.theme} h-full`}>
                 {experience.status === 'live' ? (
-                  <Link
-                    href={`/${experience.slug}`}
-                    className="block h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg)] p-[clamp(1.5rem,3vw,2.75rem)] text-[var(--fg)] transition-colors hover:border-[var(--accent)]"
-                  >
-                    {card}
-                  </Link>
+                  <TiltCard className="h-full overflow-hidden rounded-[var(--radius-card)]">
+                    <Link
+                      href={`/${experience.slug}`}
+                      className="block h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg)] p-[clamp(1.5rem,3vw,2.75rem)] text-[var(--fg)] transition-colors hover:border-[var(--accent)]"
+                    >
+                      {card}
+                    </Link>
+                  </TiltCard>
                 ) : (
                   /* Deliberately no opacity: dimming the whole card composites the
                      muted text down to 3.2:1. The dashed border and the label
@@ -133,34 +146,41 @@ export default function HubPage() {
                     </p>
                   </div>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </Reveal>
       </Section>
 
       {/* 3. Industry templates. A different product from the five experiences
           above: those each demonstrate one discipline, these are meant to be
-          adopted. They share a renderer on purpose — see content/verticals.ts. */}
+          adopted. Each is its own composition — see content/verticals.ts. */}
       <Section labelledBy="verticals-heading">
         <Eyebrow>Industry templates</Eyebrow>
         <h2 id="verticals-heading" className="mt-6 text-[length:var(--text-2xl)]">
           The same engineering, dressed as your trade
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">
-          Five working business pages, each with a pinned scroll-driven gallery, real photography
-          graded to one treatment, and the content a customer of that business actually came for —
-          as text, not as a picture of text. Every brand is invented; the layout and the
-          performance work are the deliverable.
+          Five working business pages, each with its own technique, its own shape and its own
+          length — from a four-block catalogue to a full property document. Real photography graded
+          to one treatment per trade, and the content a customer of that business actually came for
+          as text, not as a picture of text. Every brand is invented; the engineering is the
+          deliverable.
         </p>
 
-        <ul className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2">
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.06}
+          className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] sm:grid-cols-2"
+        >
           {verticals.map((vertical) => (
-            <li key={vertical.slug} className={`theme-${vertical.theme}`}>
-              <Link
-                href={`/${vertical.slug}`}
-                className="block h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg)] p-[clamp(1.5rem,3vw,2.75rem)] text-[var(--fg)] transition-colors hover:border-[var(--accent)]"
-              >
+            <div key={vertical.slug} className={`theme-${vertical.theme} h-full`}>
+              <TiltCard className="h-full overflow-hidden rounded-[var(--radius-card)]">
+                <Link
+                  href={`/${vertical.slug}`}
+                  className="block h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg)] p-[clamp(1.5rem,3vw,2.75rem)] text-[var(--fg)] transition-colors hover:border-[var(--accent)]"
+                >
                 <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)] uppercase">
                   {vertical.industry}
                 </p>
@@ -171,10 +191,11 @@ export default function HubPage() {
                 <p className="mt-8 text-[length:var(--text-xs)] text-[var(--muted)]">
                   {vertical.rows.heading} · {vertical.gallery.frames.length} frames
                 </p>
-              </Link>
-            </li>
+                </Link>
+              </TiltCard>
+            </div>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       {/* 4. Colophon strip. The numbers are real and they are the argument. */}
@@ -188,9 +209,18 @@ export default function HubPage() {
           breached budget fails the build. These are the worst numbers across all twelve routes.
         </p>
 
-        <dl className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3rem)] lg:grid-cols-4">
+        {/* The rules draw across as the row enters, left to right, one after
+            another. These four numbers are the page's argument, so they arrive
+            like a result being written down rather than fading in. */}
+        <Reveal
+          as="dl"
+          itemAs="div"
+          stagger={0.08}
+          itemClassName="rule-draw-top flex flex-col-reverse pt-5"
+          className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3rem)] lg:grid-cols-4"
+        >
           {measured.map((metric) => (
-            <div key={metric.label} className="flex flex-col-reverse border-t border-[var(--rule)] pt-5">
+            <Fragment key={metric.label}>
               <dt className="mt-2 text-[length:var(--text-xs)] text-[var(--muted)]">
                 {metric.label}
                 {/* A dl may wrap groups in a div, but only dt and dd may live
@@ -198,9 +228,9 @@ export default function HubPage() {
                 <span className="mt-1 block text-[length:var(--text-2xs)]">{metric.note}</span>
               </dt>
               <dd className="text-[length:var(--text-xl)] tabular-nums">{metric.value}</dd>
-            </div>
+            </Fragment>
           ))}
-        </dl>
+        </Reveal>
 
         <p className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[length:var(--text-sm)]">
           <Link className="underline underline-offset-4" href="/about">

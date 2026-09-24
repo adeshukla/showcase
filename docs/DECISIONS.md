@@ -1211,3 +1211,74 @@ computed style — a caption inside an `opacity: 0` parent reports `opacity: 1`
 itself, and text inside an absolutely positioned layer reports
 `position: static`. Checking only the leaf reported every deliberately stacked
 panel on the site as a defect.
+
+---
+
+## 2026-09-25 — A motion vocabulary, because most pages had none
+
+"Improve all the pages" — and an inventory made the problem obvious rather than
+subjective. Counting animated primitives per page:
+
+| page | Reveal | SplitLines | CountUp |
+|---|---|---|---|
+| `/` hub | **0** | 0 | 0 |
+| `/aether` | **0** | 0 | 2 |
+| `/offcut` | **0** | 0 | 0 |
+| `/monolith` | 1 | 0 | 0 |
+| `/cadence` | 1 | 0 | 0 |
+| `/keystone` | 1 | 0 | 0 |
+| `/ledgerly` | 1 | 0 | 2 |
+| `/tidepool` | 2 | 0 | 0 |
+| `/table` | 2 | 0 | 0 |
+| `/halcyon` | 3 | 0 | 0 |
+| `/verso` | 4 | **5** | 0 |
+
+The hub — the first thing anyone sees — had nothing moving but the shader.
+Two more pages had nothing at all. Verso was the only page with real density,
+and `variant="mask"` and `variant="fade"` were each used exactly once across the
+whole site: almost everything was one default fade.
+
+Three primitives added, none of which existed:
+
+- **`Magnetic`** — an element that leans towards the cursor and springs back.
+  Window-level `pointermove` so it reacts *before* the cursor arrives, a CSS
+  transition for the return, and no rAF at all. It lives inside `ConceptCta`
+  rather than being wrapped around it by each page: the pull is normalised
+  against the element's own size, and around the 576px paragraph the travel came
+  out at half a pixel. Around the 152px pill it is the few pixels it should be.
+- **`TiltCard`** — six degrees of rotation towards the pointer with a radial
+  highlight that rotates with the surface. Six, not fifteen: the common version
+  keystones the text and reads as a gimmick. The content is deliberately *not*
+  counter-rotated, which is what keeps the card feeling like a solid object.
+- **`rule-draw` / `rule-draw-top`** — hairlines that draw across as they enter,
+  used where a page's language is already rules.
+
+### Two traps, both the same trap
+
+`Reveal` with `stagger` wraps every child, and that wrapper is the layout item.
+That single fact caused both failures in this change:
+
+1. `col-span` on the child does nothing — the bento bug from earlier the same
+   day. Fixed by `itemClassName`, which lands on the wrapper. It is a
+   `string | readonly string[]` and not a function, because Reveal is a Client
+   Component and its callers are Server Components.
+2. Reveal's wrapper plus a hand-written wrapper puts `<dt>`/`<dd>` two levels
+   below the `<dl>`, which axe rejects (`only-dlitems`, `dlitem`). Six
+   accessibility failures across three pages. Fixed by dropping the inner
+   wrapper, passing its classes through `itemClassName`, and making the rule a
+   `::before` pseudo-element so no decorative `<span>` is needed inside a `<dl>`
+   at all.
+
+Also: `Magnetic` needed an `as` prop. Its default `<span>` cannot legally
+contain the `<p>` that `ConceptCta` renders, so the browser reparented the
+paragraph out of the transformed element and the effect silently did nothing.
+
+### Verifying it
+
+Screenshots cannot show whether a hover effect works, so each primitive was
+driven and sampled: the tilt's `matrix3d` changes when the pointer enters,
+`rule-draw`'s `::before` goes from `scaleX(0)` while armed to none when shown,
+and the CTA pill moves to `translate3d(0.95px, 0.87px)` near the cursor and back
+to zero when it leaves. Worth recording that Playwright's `mouse.move` does not
+emit `pointermove` in this harness — the effect looked broken for three rounds
+until the event was dispatched from inside the page instead.

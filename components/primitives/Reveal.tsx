@@ -39,7 +39,16 @@ import { cn } from '@/lib/utils/cn';
 /** `draw` animates SVG strokes marked `.draw-path` (with pathLength="1") and
  *  fades `.draw-fade` labels in after them; the container itself does not fade. */
 export type RevealVariant = 'rise' | 'fade' | 'mask' | 'scale' | 'draw';
-export type RevealTag = 'div' | 'section' | 'article' | 'ul' | 'ol' | 'li' | 'header' | 'figure';
+export type RevealTag =
+  | 'div'
+  | 'section'
+  | 'article'
+  | 'ul'
+  | 'ol'
+  | 'li'
+  | 'header'
+  | 'figure'
+  | 'dl';
 export type RevealItemTag = 'div' | 'li' | 'figure';
 
 export interface RevealProps {
