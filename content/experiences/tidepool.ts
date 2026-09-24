@@ -62,11 +62,12 @@ export const tidepoolPage = {
     heading: 'Eleven minutes, at your pace',
     body: 'This is the drum on a Tuesday, filmed at 100 frames a second and cut to sixty. Scroll it forwards and back — the beans move when you move, because the whole clip is sitting in memory as frames rather than playing as video.',
     frameCount: 60,
-    // 260svh over 60 frames is ~39px of scroll per frame: inside the 25-50 band
-    // and deliberately at the slow end, so a fast flick glides rather than
-    // racing the footage.
-    pinHeight: 260,
-    scrub: 1.4,
+    // 200svh over 60 frames is ~30px of scroll per frame, which is about five
+    // wheel gestures end to end. The smoothing is low because CanvasSequence now
+    // caps how fast the sequence may advance (MAX_FPS): a flick no longer races
+    // the footage, so the scrub no longer has to be sluggish to hide it.
+    pinHeight: 200,
+    scrub: 0.6,
     poster: {
       src: '/video/tidepool/roast-poster.webp',
       alt: 'Roasted coffee beans turning inside the drum of a roasting machine.',

@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
   path: '/',
 });
 
-/** Re-measured 2026-09-22 with fonts actually applied; worst of the eight routes. Updated per
+/** Re-measured against the deployment; worst of the twelve routes. Updated per
  *  release (docs/DECISIONS.md). */
 const measured = [
   { label: 'Largest Contentful Paint', value: '2.47 s', note: 'budget 2.5 s' },
@@ -36,7 +36,7 @@ export default function HubPage() {
         {/* text-2xl below sm: Unbounded is wide enough that "performance" at the
             3xl minimum overflows a 360px screen. tests/layout.spec.ts. */}
         <h1 className="mt-6 text-[length:var(--text-2xl)] sm:text-[length:var(--text-3xl)]">
-          Five landing pages. Five disciplines. One performance budget.
+          Ten landing pages. Ten techniques. One performance budget.
         </h1>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
           {site.description}
@@ -149,7 +149,7 @@ export default function HubPage() {
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">
           Lighthouse runs on every pull request against a throttled mid-range Android profile. A
-          breached budget fails the build. These are the worst numbers across all eight routes.
+          breached budget fails the build. These are the worst numbers across all twelve routes.
         </p>
 
         <dl className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3rem)] lg:grid-cols-4">

@@ -42,7 +42,7 @@ export default function TidepoolPage() {
       {/* 1. Hero — full-bleed photography, the headline over a scrim. The image
           is the LCP element and is marked priority; the parallax is on the
           picture only, and stops entirely under reduced motion. */}
-      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden">
+      <section className="relative isolate flex min-h-[62svh] items-end overflow-hidden sm:min-h-[78svh] lg:min-h-[86svh]">
         <Parallax speed={0.06} clamp className="absolute inset-0 -z-10" layerClassName="absolute inset-0">
           <Image
             src={tidepoolPage.hero.plate.src}
@@ -50,7 +50,7 @@ export default function TidepoolPage() {
             fill
             priority
             sizes="100vw"
-            className="scale-110 object-cover"
+            className="scale-105 object-cover object-center"
           />
         </Parallax>
         {/* Text never sits on raw photography (docs/03-design-system.md §8). */}
@@ -59,11 +59,13 @@ export default function TidepoolPage() {
           className="absolute inset-0 -z-10"
           style={{
             background:
-              'linear-gradient(0deg, var(--bg) 16%, color-mix(in oklch, var(--bg) 92%, transparent) 42%, color-mix(in oklch, var(--bg) 55%, transparent) 68%, transparent 96%)',
+              'linear-gradient(0deg, var(--bg) 20%, color-mix(in oklch, var(--bg) 93%, transparent) 40%, color-mix(in oklch, var(--bg) 52%, transparent) 62%, transparent 86%)',
           }}
         />
 
-        <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[clamp(3rem,8vh,6rem)]">
+        {/* `pt` clears the fixed back-link, which the eyebrow was sitting under
+            on a short phone hero. */}
+        <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[6.5rem] pb-[clamp(3rem,8vh,6rem)]">
           {/* Over photography the muted tone drops below 4.5:1, so the eyebrow
               takes the foreground colour here. */}
           <Eyebrow className="text-[var(--fg)]">{tidepool.hero.eyebrow}</Eyebrow>

@@ -22,6 +22,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { register } from '@/lib/perf/raf-governor';
 import { useDeviceTier, useReducedMotionPref } from '@/lib/motion/provider';
+import { cn } from '@/lib/utils/cn';
 
 export interface MarqueeProps {
   children: ReactNode;
@@ -81,7 +82,12 @@ export default function Marquee({
   return (
     <div
       ref={viewport}
-      className={className}
+      // `overflow-hidden` belongs here, not on the caller. The track is
+      // deliberately wider than the page — that is what a marquee is — so a
+      // viewport that does not clip pushes the whole document sideways. /cadence
+      // scrolled horizontally at every width until this moved into the
+      // primitive. docs/DECISIONS.md, 2026-09-24.
+      className={cn('overflow-hidden', className)}
       onPointerEnter={pause}
       onPointerLeave={resume}
       onFocusCapture={pause}

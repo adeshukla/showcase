@@ -33,11 +33,11 @@ export default function KeystonePage() {
       {/* 1. Hero — the room behind, moving slower than the page. The one place
           this template uses parallax, and it is doing a job: an interior shot
           that drifts reads as a space you are walking into. */}
-      <section className="relative isolate flex min-h-[86svh] items-end overflow-hidden">
+      <section className="relative isolate flex min-h-[62svh] items-end overflow-hidden sm:min-h-[78svh] lg:min-h-[86svh]">
         <Parallax
           speed={0.16}
           className="absolute inset-0 -z-10"
-          layerClassName="absolute inset-0 scale-110"
+          layerClassName="absolute inset-0 scale-105"
         >
           <Image
             src={hero.plate.src}
@@ -48,9 +48,18 @@ export default function KeystonePage() {
             className="object-cover"
           />
         </Parallax>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/60 to-[var(--bg)]/10" />
+        {/* Strong where the type sits, out of the way above it. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              'linear-gradient(0deg, var(--bg) 22%, color-mix(in oklch, var(--bg) 94%, transparent) 42%, color-mix(in oklch, var(--bg) 54%, transparent) 64%, transparent 88%)',
+          }}
+        />
 
-        <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[clamp(3rem,9vh,6rem)]">
+        {/* `pt` clears the fixed back-link. */}
+        <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[6.5rem] pb-[clamp(3rem,9vh,6rem)]">
           <Eyebrow className="text-[var(--fg)]">{hero.eyebrow}</Eyebrow>
           <h1 className="mt-5 max-w-[15ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
             {hero.headline}

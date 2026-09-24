@@ -1,14 +1,14 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/seo/og';
 import { site } from '@/content/site';
 
-export const alt = `${site.name} — five landing pages, five animation disciplines`;
+export const alt = `${site.name} — ten landing pages, ten animation techniques`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return ogImage({
     eyebrow: site.shortName,
-    title: 'Five disciplines. One performance budget.',
+    title: 'Ten techniques. One performance budget.',
     bg: '#0b0d10',
     fg: '#f5f6f7',
     accent: '#e0a355',

@@ -44,14 +44,18 @@ export default function StackCards({ frames, rows }: StackCardsProps) {
             // cards leave a visible edge and the stack reads as a stack.
             style={{ ['--stack-index' as string]: index }}
           >
-            <article className="stack__card grid gap-0 overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-              <figure className="relative min-h-[16rem] lg:min-h-[26rem]">
+            <article className="stack__card grid items-stretch gap-0 overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+              {/* A fixed 3:2 box, close to the source's own 16:9, so the crop
+                  is about 19% and always the same. Previously this was a
+                  min-height that stretched to match the text column next to it:
+                  the taller the copy, the more of the chair was cut off. */}
+              <figure className="relative aspect-[3/2] w-full self-center">
                 <Image
                   src={frame.src}
                   alt={frame.alt}
                   fill
                   sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="object-cover"
+                  className="object-cover object-center"
                 />
               </figure>
 

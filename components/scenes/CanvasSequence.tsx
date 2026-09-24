@@ -58,6 +58,20 @@ export interface CanvasSequenceProps {
 /** How far either side of its beat a caption is visible, in progress units. */
 const CAPTION_SPAN = 0.14;
 
+/**
+ * The most frames a second the sequence will ever advance, however fast the
+ * reader scrolls.
+ *
+ * Scrub smoothing alone does not fix this. A flick moves the scroll position a
+ * long way at once, the scrub then races to catch up, and the footage plays at
+ * whatever speed the gesture implied — which on a trackpad is several times
+ * real time and reads as a fast-forward glitch. Capping the *rate* instead
+ * means the sequence always plays at a watchable speed and simply takes a
+ * moment to arrive where the scroll already is. Footage, not a slider.
+ * docs/DECISIONS.md, 2026-09-24.
+ */
+const MAX_FPS = 24;
+
 /** Cover-fit is abandoned for letterboxing once it would magnify the frame this
  *  many times more than fitting it whole — i.e. once the crop is severe enough
  *  that the reader is looking at a blown-up detail instead of the shot. */
@@ -196,12 +210,56 @@ export default function CanvasSequence({
     };
   }, [frameCount, frameUrl, tier, draw, onReady, onFail]);
 
+  // Where the scroll says we should be. `current` chases it at MAX_FPS.
+  const target = useRef(0);
+  const playing = useRef(0);
+  const lastTick = useRef(0);
+
+  useEffect(
+    () => () => {
+      if (playing.current) cancelAnimationFrame(playing.current);
+      playing.current = 0;
+    },
+    [],
+  );
+
+  // The loop lives behind a ref because it schedules itself, and a `useCallback`
+  // that references its own binding cannot be kept current.
+  const chase = useRef<() => void>(() => {});
+  useEffect(() => {
+    chase.current = () => {
+      playing.current = 0;
+      const now = performance.now();
+      const delta = Math.min(0.25, (now - lastTick.current) / 1000);
+      lastTick.current = now;
+
+      const distance = target.current - current.current;
+      if (distance === 0) return;
+
+      // At most MAX_FPS frames of travel this tick, and never fewer than one,
+      // so a small remaining distance resolves instead of creeping.
+      const step = Math.max(1, Math.round(MAX_FPS * delta));
+      const next =
+        Math.abs(distance) <= step ? target.current : current.current + Math.sign(distance) * step;
+
+      current.current = next;
+      draw(next);
+
+      if (next !== target.current) {
+        playing.current = requestAnimationFrame(() => chase.current());
+      }
+    };
+  }, [draw]);
+
   const onProgress = useCallback(
     (progress: number) => {
       const index = Math.min(frameCount - 1, Math.round(progress * (frameCount - 1)));
-      if (index !== current.current) {
-        current.current = index;
-        draw(index);
+      if (index !== target.current) {
+        target.current = index;
+        if (!playing.current) {
+          lastTick.current = performance.now();
+          playing.current = requestAnimationFrame(() => chase.current());
+        }
       }
       captions.forEach((caption, i) => {
         const el = captionEls.current[i];
@@ -212,7 +270,7 @@ export default function CanvasSequence({
         el.style.transform = `translate3d(0, ${((1 - opacity) * 24).toFixed(1)}px, 0)`;
       });
     },
-    [captions, frameCount, draw],
+    [captions, frameCount],
   );
 
   return (

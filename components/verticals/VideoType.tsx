@@ -108,7 +108,8 @@ export default function VideoType({
         <div className="mx-auto max-w-[var(--container-content)]">
           <Tag
             id={id}
-            className={`text-[length:var(--text-4xl)] leading-[0.94] [overflow-wrap:anywhere] ${
+            // 4xl is 69px on a 390px screen — a fifth of the viewport per line.
+            className={`text-[length:var(--text-2xl)] leading-[1.02] [overflow-wrap:anywhere] sm:text-[length:var(--text-3xl)] sm:leading-[0.98] lg:text-[length:var(--text-4xl)] lg:leading-[0.94] ${
               live ? 'text-white' : 'text-[var(--fg)]'
             }`}
           >

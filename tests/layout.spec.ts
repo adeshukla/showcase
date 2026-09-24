@@ -103,3 +103,56 @@ for (const route of [...liveExperiences.map((e) => `/${e.slug}`), ...verticals.m
     expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
   });
 }
+
+/**
+ * Nothing scrolls sideways, at any width.
+ *
+ * `overflow-x: clip` was on `body` only, and the document element is what
+ * actually scrolls — so an overflowing child still dragged the page sideways
+ * and three routes did. The guard is now on `html` too, but the guard is not
+ * the point: this test fails if anything starts overflowing again.
+ */
+for (const width of [360, 390, 768, 1440]) {
+  for (const route of routes) {
+    test(`${route} never scrolls sideways at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(400);
+
+      const overflow = await page.evaluate(() => {
+        const de = document.documentElement;
+        return de.scrollWidth - de.clientWidth;
+      });
+      expect(overflow).toBeLessThanOrEqual(1);
+    });
+  }
+}
+
+/**
+ * No heading may be absurd on a phone.
+ *
+ * The fluid type scale's clamp *minimum* was a desktop size — `--text-4xl`
+ * floored at 4rem, so a headline rendered at 64px on a 390px screen whatever
+ * the slope did. Every page looked shouty and mis-set. The scale is now solved
+ * for a real pair of endpoints (390px → 1400px); this keeps it honest.
+ */
+test('no heading is oversized on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const offenders: string[] = [];
+
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const big = await page.evaluate(() =>
+      [...document.querySelectorAll('h1, h2, h3')]
+        .filter((el) => (el as HTMLElement).offsetParent !== null)
+        .map((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), text: (el.textContent ?? '').trim().slice(0, 30) }))
+        // 48px on a 390px screen is already a very large headline.
+        .filter((h) => h.size > 48),
+    );
+    offenders.push(...big.map((h) => `${route} ${Math.round(h.size)}px "${h.text}"`));
+  }
+
+  expect(offenders).toEqual([]);
+});

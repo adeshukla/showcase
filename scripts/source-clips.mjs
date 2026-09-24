@@ -15,8 +15,13 @@
  * decoded to frames first (docs/DECISIONS.md, 2026-09-11), and these are doing
  * a different job. Playing video is the point.
  *
- * Budget: every clip must come in under 700 KB per format. The script reports
+ * Budget: every clip must come in under 900 KB per format. The script reports
  * each one and shouts if it does not.
+ *
+ * **Orientation is checked, not assumed.** These clips play full-bleed in a
+ * landscape stage, so a 9:16 source has ~70% of its frame cropped away and the
+ * subject ends up outside the picture. Two of the first five were portrait and
+ * it shipped. The script now refuses anything narrower than 16:10.
  *
  * **Licence checks that the Pexels licence does not do for you**, and which
  * therefore happen by eye against `raw/<slug>/contact.jpg` before a clip ships:
@@ -44,11 +49,11 @@ const ffmpeg = require('ffmpeg-static');
  */
 const CLIPS = {
   table: [
-    { name: 'pour', id: 6268987, in: 1.5, dur: 5, note: 'Sauce poured into a bowl, macro.' },
+    { name: 'pour', id: 3297873, in: 1, dur: 5, note: 'Sauce drizzled over a plate, macro.' },
     { name: 'batter', id: 3325983, in: 0.5, dur: 5, note: 'Batter poured, close up.' },
     { name: 'plate', id: 7008581, in: 2, dur: 5, note: 'A dish being plated by hand.' },
-    { name: 'dessert', id: 3768863, in: 1, dur: 5, note: 'A dessert being finished by hand.' },
-    { name: 'wine', id: 10641422, in: 0.5, dur: 3.2, width: 900, crf: { vp9: 50, h264: 37 }, note: 'Red wine poured over beef.' },
+    { name: 'dessert', id: 3768863, in: 1, dur: 4, crf: { vp9: 40, h264: 30 }, note: 'A dessert being finished by hand.' },
+    { name: 'wine', id: 4061885, in: 0.8, dur: 5, note: 'Red wine poured into a glass.' },
   ],
   cadence: [
     { name: 'chalk', id: 31794153, in: 0.3, dur: 4, note: 'Chalk dust clapped from two hands.' },
@@ -98,17 +103,30 @@ for (const slug of slugs) {
     ]
       .filter(Boolean)
       .join(',');
+    // Refuse a portrait source before spending a minute encoding it.
+    const probe = spawnSync(ffmpeg, ['-i', source], { encoding: 'utf8' }).stderr ?? '';
+    const dims = /Stream #\d+:\d+.*?Video:.*?, (\d+)x(\d+)/.exec(probe);
+    if (dims) {
+      const ratio = Number(dims[1]) / Number(dims[2]);
+      if (ratio < 1.6) {
+        throw new Error(
+          `${slug}/${clip.name} (${clip.id}) is ${dims[1]}x${dims[2]}, ratio ${ratio.toFixed(2)}. ` +
+            'These clips play full-bleed in a landscape stage; anything under 1.6 loses its subject to the crop. Pick a landscape source.',
+        );
+      }
+    }
+
     const cut = ['-ss', String(clip.in), '-t', String(clip.dur), '-i', source, '-vf', filters, '-an'];
 
-    run([...['-y'], ...cut, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', String(clip.crf?.vp9 ?? 40),
+    run([...['-y'], ...cut, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', String(clip.crf?.vp9 ?? 33),
          '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', `${out}/${clip.name}.webm`]);
-    run([...['-y'], ...cut, '-c:v', 'libx264', '-crf', String(clip.crf?.h264 ?? 30), '-preset', 'slow',
+    run([...['-y'], ...cut, '-c:v', 'libx264', '-crf', String(clip.crf?.h264 ?? 24), '-preset', 'slow',
          '-profile:v', 'main', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
          `${out}/${clip.name}.mp4`]);
     run(['-y', '-ss', String(clip.in + 0.2), '-i', source, '-frames:v', '1',
          '-vf', `scale=${clip.width ?? WIDTH}:-2`, `${out}/${clip.name}-poster.jpg`]);
     await sharp(`${out}/${clip.name}-poster.jpg`)
-      .webp({ quality: 72 })
+      .webp({ quality: 82 })
       .toFile(`${out}/${clip.name}-poster.webp`);
     await rm(`${out}/${clip.name}-poster.jpg`);
 
@@ -117,7 +135,7 @@ for (const slug of slugs) {
       kb(`${out}/${clip.name}.mp4`),
       kb(`${out}/${clip.name}-poster.webp`),
     ]);
-    const over = Math.max(webm, mp4) > 700 ? '  ⚠ OVER BUDGET' : '';
+    const over = Math.max(webm, mp4) > 900 ? '  ⚠ OVER BUDGET' : '';
     console.log(`  ${slug}/${clip.name}: webm ${webm} KB, mp4 ${mp4} KB, poster ${poster} KB${over}`);
   }
 

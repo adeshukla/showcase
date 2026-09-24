@@ -107,7 +107,14 @@ test.describe('motion allowed', () => {
     // A short viewport puts the specimen outside the prefetch margin at load.
     // On a typical desktop it starts inside it, and is fetched straight after
     // hydration — after LCP, never preloaded — which is the intended trade.
-    await page.setViewportSize({ width: 1440, height: 400 });
+    //
+    // 400px used to be short enough. It is not any more: the fluid type scale
+    // was rebuilt with phone-sized minimums, the masthead above the specimen got
+    // shorter, and the specimen moved up inside the 200% margin — so this test
+    // started failing for a reason that was not a regression. The precondition
+    // is asserted below rather than assumed, because a version of this test that
+    // quietly stops exercising the lazy path is worse than one that fails.
+    await page.setViewportSize({ width: 1440, height: 300 });
 
     const variableLoaded = () =>
       page.evaluate(() =>
@@ -115,6 +122,14 @@ test.describe('motion allowed', () => {
       );
 
     await gotoVerso(page);
+
+    const outOfRange = await page.evaluate(() => {
+      const el = document.querySelector('#specimen-heading');
+      if (!el) return false;
+      return el.getBoundingClientRect().top > window.innerHeight * 2;
+    });
+    expect(outOfRange, 'the specimen must start outside the prefetch margin').toBe(true);
+
     await page.waitForTimeout(600);
     expect(await variableLoaded()).toBe(false);
 

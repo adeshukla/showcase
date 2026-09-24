@@ -80,7 +80,7 @@ export default function PipelineDiagram() {
       viewBox={`0 0 ${W} ${H}`}
       role="img"
       aria-labelledby="pipeline-title pipeline-desc"
-      className="pipeline h-auto w-full min-w-[40rem]"
+      className="pipeline h-auto w-full min-w-[34rem]"
     >
       <title id="pipeline-title">A continuous integration pipeline, four stages</title>
       <desc id="pipeline-desc">

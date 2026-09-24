@@ -131,7 +131,7 @@ export default function AboutPage() {
 
         <p className="prose-measure mt-12 text-[var(--muted)]">
           The full accounting — every route&rsquo;s field numbers, and what they cost — lands when
-          the five experiences do. Sources and licences for everything on the site are on the{' '}
+          the ten landing pages do. Sources and licences for everything on the site are on the{' '}
           <Link className="text-[var(--fg)] underline underline-offset-4" href="/colophon">
             colophon
           </Link>

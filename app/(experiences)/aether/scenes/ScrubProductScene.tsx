@@ -35,7 +35,8 @@ export default function ScrubProductScene({ onReady, onFail }: SceneProps) {
     <CanvasSequence
       frameUrl={frameUrl}
       frameCount={sequence.frameCount}
-      height={300}
+      height={240}
+      scrub={0.6}
       captions={sequence.captions}
       label={sequence.plate.alt}
       tier={tier}

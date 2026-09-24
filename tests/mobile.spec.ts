@@ -50,29 +50,50 @@ for (const route of ['/aether', '/tidepool']) {
     // the first one room and let the scene mount before sampling.
     await page.waitForTimeout(1500);
 
-    // Cross the pin SLOWLY. This is the part that took three attempts: the
-    // scrub carries over a second of catch-up smoothing, so a fast pass draws
-    // only a handful of frames however far it scrolls. Sizing the step to the
-    // page and waiting a real beat between ticks gives the scrub time to
-    // resolve, and going 2.5x the page length means it cannot under-run.
-    const signatures = new Set<number>();
-    const total = await page.evaluate(() => document.documentElement.scrollHeight);
-    const step = Math.ceil(total / 60);
-    for (let i = 0; i < 150; i++) {
-      await page.mouse.wheel(0, step);
-      await page.waitForTimeout(80);
-      const hash = await page.evaluate(() => {
+    // Find the pin, then cross it in small steps.
+    //
+    // The previous version scrolled a fixed number of times with the step sized
+    // to the whole page, which stopped working the moment the pin got shorter:
+    // most of the run happened outside the sequence. Crawling until the canvas
+    // is actually pinned, and only then sampling, tests the thing the name
+    // claims regardless of how long the pin is.
+    const frameSignature = () =>
+      page.evaluate(() => {
         const canvas = document.querySelector('canvas');
         const ctx = canvas?.getContext('2d');
         if (!canvas?.width || !ctx) return null;
         const row = ctx.getImageData(0, Math.floor(canvas.height / 2), canvas.width, 1).data;
-        let h = 2166136261;
+        let hash = 2166136261;
         for (let k = 0; k < row.length; k += 16) {
-          h ^= row[k]!;
-          h = Math.imul(h, 16777619) >>> 0;
+          hash ^= row[k]!;
+          hash = Math.imul(hash, 16777619) >>> 0;
         }
-        return h;
+        return hash;
       });
+
+    const pinned = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return false;
+        const box = canvas.getBoundingClientRect();
+        return box.top > -20 && box.top < 40 && box.height > 300;
+      });
+
+    let reached = false;
+    for (let i = 0; i < 260 && !reached; i++) {
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(40);
+      reached = await pinned();
+    }
+    expect(reached, 'never reached the pinned sequence').toBe(true);
+
+    const signatures = new Set<number>();
+    for (let i = 0; i < 60; i++) {
+      await page.mouse.wheel(0, 60);
+      // The advance rate is capped (CanvasSequence MAX_FPS), so the sequence
+      // keeps drawing for a moment after the scroll moves. Give it that moment.
+      await page.waitForTimeout(90);
+      const hash = await frameSignature();
       if (hash !== null) signatures.add(hash);
     }
 

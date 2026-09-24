@@ -990,3 +990,109 @@ scrub carries over a second of catch-up smoothing, so crossing a pin *fast*
 draws only a handful of frames however far the page scrolls. The fix is to cross
 it slowly: a step sized to the page, a real beat between ticks, 2.5× the page
 length so it cannot under-run.
+
+---
+
+## 2026-09-24 — The type scale's minimum was a desktop size
+
+Reported as "very very big text which is not properly aligned", plus pages not
+being mobile-responsive. Both were one cause.
+
+The fluid scale was written as `clamp(min, A + B·vw, max)` with the *minimum*
+chosen for a desktop:
+
+```css
+--text-3xl: clamp(3.2rem, 1.9rem + 6vw, 8rem);   /* 51px floor */
+--text-4xl: clamp(4rem,   1.6rem + 11vw, 14rem); /* 64px floor */
+```
+
+On a 390px screen the slope never gets a chance — the clamp floors at 51px and
+64px. Every headline on every page was set at roughly a sixth of the viewport
+width per line, which is what made them read as broken rather than as large.
+
+Each step is now solved for a real pair of endpoints — the size at 390px and
+the size at 1400px, with the slope connecting them:
+
+| token | 390px | 768px | 1440px |
+|---|---|---|---|
+| `--text-lg` | 18 | 20 | 24 |
+| `--text-xl` | 22 | 30 | 44 |
+| `--text-2xl` | 28 | 45 | 72 |
+| `--text-3xl` | 34 | 63 | 112 |
+| `--text-4xl` | 42 | 86 | 160 |
+
+Gate: `tests/layout.spec.ts` fails if any visible heading exceeds 48px at 390px.
+
+### Horizontal scroll on three routes
+
+`overflow-x: clip` was on `body`. The document element is what scrolls, so an
+overflowing child still dragged the page sideways. The guard is now on `html`
+as well — `clip` rather than `hidden`, because `hidden` would make `html` a
+scroll container and break every pin on the site.
+
+The actual overflow was `Marquee`, whose viewport had no `overflow-hidden`: its
+track is deliberately wider than the page, so a viewport that does not clip
+pushes the document. Fixed in the primitive rather than at each call site.
+
+Gate: every route is checked for sideways scroll at 360, 390, 768 and 1440.
+
+### Two of five kitchen clips were portrait
+
+`/table` plays its clips full-bleed in a landscape stage, and two sources were
+9:16 — so roughly 70% of each frame was cropped away and the subject left the
+picture. That is the "images cut off" report. Both replaced with landscape
+sources, and `scripts/source-clips.mjs` now refuses anything under 1.6:1 before
+it spends a minute encoding it.
+
+### The chair
+
+`StackCards` gave its figure a *minimum* height and then let it stretch to match
+the text column beside it, so the taller the copy the more of the chair was cut
+off. It is a fixed 3:2 box now — close to the source's own 16:9, so the crop is
+about 19% and always the same.
+
+### The coffee sequence: quality and pace
+
+Both complaints about `/tidepool` were fair.
+
+**Quality.** The frames were 1000×562 from a 1280×720 source, and the mobile set
+was 500×282 — a soft upscale on every device. `scripts/sequence-frames.mjs`
+replaces the ad-hoc extraction and never asks for more pixels than the source
+has: desktop is now native 1280×720 (5.16 MB), mobile 960×540, portrait 540×960
+cropped from the original rather than from the downscaled frames.
+
+**Pace.** "If I scroll fast it runs very very fast." Scrub smoothing cannot fix
+this — a flick moves the scroll a long way at once and the scrub then races to
+catch up, so the footage plays at whatever speed the gesture implied. The fix is
+to cap the *rate*: `CanvasSequence` now chases the scroll position at no more
+than `MAX_FPS` (24) frames per second. One hard flick draws 12 frames over
+550 ms and keeps playing after the scroll has stopped, instead of jumping.
+
+With the rate cap doing the work, the smoothing dropped from 1.4s to 0.6s and
+the pin from 260svh to 200svh — about five wheel gestures end to end, which is
+what was asked for.
+
+### The test suite was green against the wrong application
+
+Worth recording because it nearly shipped. Playwright's `reuseExistingServer`
+attaches to whatever is on the port, and something else was serving 3000. The
+whole suite ran against a different app: every route 404'd, so the generic
+checks — no clipped text, nothing hidden, no sideways scroll — passed
+*vacuously* against an empty page, and only the tests that look for real
+elements failed. 104 passed, 60 failed, and the passing half proved nothing. I
+read a truncated tail and reported the pass.
+
+Two changes: the port is configurable (`PORT=3100 pnpm exec playwright test`),
+and `tests/smoke.spec.ts` asserts the server under test is this application and
+that every route it will check returns 200. A misconfigured run now looks
+misconfigured instead of green.
+
+Two tests then failed for real, both consequences of the type change rather than
+regressions, and both were fixed by making their preconditions explicit rather
+than by loosening them:
+- the Verso lazy-font test assumed a 400px viewport put the specimen outside the
+  prefetch margin. Shorter headings moved it inside. It now asserts that
+  precondition before relying on it.
+- the mobile scrub test sized its scroll step to the whole page, so a shorter pin
+  meant most of the run happened outside the sequence. It now crawls until the
+  canvas is actually pinned and only then samples.
