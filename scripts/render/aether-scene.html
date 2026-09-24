@@ -47,8 +47,11 @@
   // floating in the middle of a letterbox. scripts/portrait-frames.mjs explains
   // why a second set exists at all.
   const PORTRAIT = location.search.includes('portrait');
+  // A macro still of the upper meeting the sole, for the materials section.
+  // That slot shipped as an empty placeholder box on a live page.
+  const MACRO = location.search.includes('macro');
   const W = PORTRAIT ? 560 : 1600;
-  const H = PORTRAIT ? 1120 : 900;
+  const H = MACRO ? 1200 : PORTRAIT ? 1120 : 900;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -80,8 +83,12 @@
   // With fov 30°, aspect 0.5 and a 2.45-unit shoe wanting ~30% margin, that is
   // ~12 units back, not the 6 that looked right in the viewport.
   const camera = new THREE.PerspectiveCamera(PORTRAIT ? 30 : 24, W / H, 0.1, 100);
-  camera.position.set(0, PORTRAIT ? 1.5 : 1.15, PORTRAIT ? 12 : 7.6);
-  camera.lookAt(0, PORTRAIT ? 0.05 : 0.12, 0);
+  camera.position.set(
+    MACRO ? 1.1 : 0,
+    MACRO ? -0.28 : PORTRAIT ? 1.5 : 1.15,
+    MACRO ? 3.4 : PORTRAIT ? 12 : 7.6,
+  );
+  camera.lookAt(MACRO ? -0.12 : 0, MACRO ? -0.34 : PORTRAIT ? 0.05 : 0.12, 0);
 
   // ── Lights: one hard key, one cool rim, a soft fill ──────────────────────
   const key = new THREE.DirectionalLight('#fff6ec', 2.6);
@@ -181,7 +188,9 @@
 
   window.renderFrame = (index, total) => {
     // A three-quarter start, so frame 1 is already a flattering angle.
-    pivot.rotation.y = Math.PI * 0.25 + (index / total) * Math.PI * 2;
+    pivot.rotation.y = MACRO
+      ? Math.PI * 0.32
+      : Math.PI * 0.25 + (index / total) * Math.PI * 2;
     renderer.render(scene, camera);
     return renderer.domElement.toDataURL('image/png');
   };

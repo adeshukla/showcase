@@ -100,7 +100,7 @@ export const credits = [
   },
   {
     id: 'poly-aether-sneaker-model',
-    files: ['sequences/aether/**', 'img/aether/poster.webp'],
+    files: ['sequences/aether/**', 'img/aether/*.webp'],
     kind: 'model',
     title: 'Sneakers — the mesh rendered for the Aether product film',
     author: 'Poly by Google, via Poly Pizza',
@@ -108,7 +108,7 @@ export const credits = [
     licence: 'CC BY 4.0',
     attributionRequired: true,
     notes:
-      'The .glb is never served to visitors: scripts/render-aether-sequence.mjs renders it offline to 90 WebP frames and a poster, relit and recoloured to the Aether palette. CC-BY requires this credit, which is why it appears on /colophon.',
+      'The .glb is never served to visitors: scripts/render-aether-sequence.mjs renders it offline to 90 WebP frames, a poster and one macro still (--macro), relit and recoloured to the Aether palette. CC-BY requires this credit, which is why it appears on /colophon.',
   },
   {
     id: 'rendered-monolith-stills',

@@ -39,7 +39,15 @@ const MODEL_URL = 'https://static.poly.pizza/adc3db5f-4ca5-475e-885a-d118bc7c608
 const MODEL_PATH = 'raw/aether/sneakers.glb';
 const FRAMES = Number(process.argv.find((a) => a.startsWith('--frames'))?.split('=')[1] ?? 90);
 const PORTRAIT = process.argv.includes('--portrait');
-const SIZE = PORTRAIT ? { width: 560, height: 1120 } : { width: 1600, height: 900 };
+/** One macro still for the materials section, from the same scene and the same
+ *  lighting as the turntable — so it reads as the same object, which a stock
+ *  photograph of somebody else's shoe would not. */
+const MACRO = process.argv.includes('--macro');
+const SIZE = MACRO
+  ? { width: 1600, height: 1200 }
+  : PORTRAIT
+    ? { width: 560, height: 1120 }
+    : { width: 1600, height: 900 };
 const PORT = 4317;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
@@ -73,7 +81,7 @@ const page = await browser.newPage({ viewport: SIZE });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
 await page.goto(
-  `http://localhost:${PORT}/scripts/render/aether-scene.html${PORTRAIT ? '?portrait' : ''}`,
+  `http://localhost:${PORT}/scripts/render/aether-scene.html${MACRO ? '?macro' : PORTRAIT ? '?portrait' : ''}`,
 );
 await page.waitForFunction(() => window.sceneReady === true, null, { timeout: 30_000 });
 
@@ -82,6 +90,16 @@ if (!PORTRAIT) await mkdir('public/sequences/aether/mobile', { recursive: true }
 await mkdir('public/img/aether', { recursive: true });
 
 const pad = (n) => String(n).padStart(4, '0');
+
+if (MACRO) {
+  const dataUrl = await page.evaluate(() => window.renderFrame(0, 1));
+  const png = Buffer.from(dataUrl.split(',')[1], 'base64');
+  await sharp(png).webp({ quality: 86 }).toFile('public/img/aether/macro-upper.webp');
+  await browser.close();
+  server.close();
+  console.log('✓ macro still → public/img/aether/macro-upper.webp');
+  process.exit(0);
+}
 
 for (let i = 0; i < FRAMES; i++) {
   const dataUrl = await page.evaluate(([index, total]) => window.renderFrame(index, total), [i, FRAMES]);

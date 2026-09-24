@@ -7,6 +7,7 @@ import { websiteJsonLd } from '@/lib/seo/jsonld';
 import JsonLd from '@/components/chrome/JsonLd';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
+import ShaderFieldMount from '@/components/scenes/ShaderFieldMount';
 
 export const metadata = buildMetadata({
   title: site.name,
@@ -28,10 +29,44 @@ export default function HubPage() {
     <>
       <JsonLd data={websiteJsonLd()} />
 
-      {/* 1. Statement. The h1 is the LCP element: server-rendered text, no media
-          above the fold. Phase 8 gives it a single SplitLines reveal on mount,
-          with no scroll dependency. */}
-      <Section className="pt-[clamp(4rem,12vh,9rem)] pb-[clamp(3rem,8vh,6rem)]">
+      {/* 1. Statement, over a live shader field.
+          The h1 is still the LCP element — server-rendered text, and the canvas
+          behind it is painted after hydration over a CSS gradient that is
+          already the right colour, so nothing above the fold waits on WebGL.
+          components/scenes/ShaderField.tsx. */}
+      <section className="relative isolate overflow-hidden">
+        {/* The gradient is the real background. The canvas draws over it and
+            simply is not there on a low-tier device or without WebGL2. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              'radial-gradient(120% 90% at 18% 8%, color-mix(in oklch, var(--accent) 16%, var(--bg)) 0%, var(--bg) 58%)',
+          }}
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <ShaderFieldMount />
+        </div>
+
+        {/* The field is busiest on the right, and the copy is on the left.
+            Ground the text column so it never sits on the marble: contrast is
+            not negotiable against decoration. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10"
+          style={{
+            background:
+              'linear-gradient(100deg, var(--bg) 0%, color-mix(in oklch, var(--bg) 88%, transparent) 38%, color-mix(in oklch, var(--bg) 30%, transparent) 62%, transparent 82%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 -z-10 h-32"
+          style={{ background: 'linear-gradient(0deg, var(--bg), transparent)' }}
+        />
+
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(5rem,15vh,10rem)] pb-[clamp(4rem,10vh,7rem)]">
         <Eyebrow>{site.shortName}</Eyebrow>
         {/* text-2xl below sm: Unbounded is wide enough that "performance" at the
             3xl minimum overflows a 360px screen. tests/layout.spec.ts. */}
@@ -50,7 +85,8 @@ export default function HubPage() {
           </a>
           .
         </p>
-      </Section>
+        </div>
+      </section>
 
       {/* 2. The five cards. Each carries its own brand theme, so the hub reads as
           a swatch set of the five worlds inside. Phase 8 adds the hover preview
