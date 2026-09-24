@@ -4,7 +4,6 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import ConceptCta from '@/components/ui/ConceptCta';
 import ClipSequence from '@/components/verticals/ClipSequence';
-import { StatGrid, RowTable, AdoptAndClose } from '@/components/verticals/parts';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { table } from '@/content/verticals/table';
 
@@ -20,10 +19,12 @@ export const metadata = buildMetadata({
  * (components/verticals/ClipSequence.tsx). Not a scrubbed frame set: this page
  * is the one that shows moving footage at its own frame rate.
  *
- * Shape: a dark, cinematic, edge-to-edge page. The type sits over black, the
- * photography is an asymmetric editorial spread rather than a grid of equals,
- * and the menu is a single centred column. Nothing here is laid out like the
- * other four verticals.
+ * **Shape: a menu card.** Dark, edge-to-edge, and it closes on the menu itself
+ * rather than on a marketing block — a restaurant's last word is what you will
+ * eat and when you can come. It uses none of the shared parts: the numbers run
+ * as a single line under the film, the plates are an asymmetric spread rather
+ * than a grid of equals, and the menu is a centred column set like a card.
+ * docs/DECISIONS.md, 2026-09-25.
  */
 export default function TablePage() {
   const { hero, gallery, stats, rows } = table;
@@ -134,9 +135,66 @@ export default function TablePage() {
         </Reveal>
       </Section>
 
-      <StatGrid stats={stats} />
-      <RowTable rows={rows} />
-      <AdoptAndClose vertical={table} />
+      {/* 4. The numbers, as one line of type. A restaurant that seats
+          twenty-two does not need six cards to say so. */}
+      <section
+        aria-labelledby="numbers-heading"
+        className="mx-auto max-w-[var(--container-content)] border-t border-[var(--rule)] px-[var(--spacing-gutter)] py-[clamp(2.5rem,6vh,4rem)]"
+      >
+        <h2 id="numbers-heading" className="sr-only">
+          {stats.heading}
+        </h2>
+        <p className="flex flex-wrap items-baseline gap-x-7 gap-y-3 font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--muted)]">
+          {stats.items.map((stat) => (
+            <span key={stat.label}>
+              <span className="text-[length:var(--text-lg)] text-[var(--fg)] tabular-nums">
+                {stat.value}
+                {stat.unit}
+              </span>{' '}
+              {stat.label.toLowerCase()}
+            </span>
+          ))}
+        </p>
+      </section>
+
+      {/* 5. The menu itself, set as a card: centred, narrow, ruled. This is the
+          last thing on the page, which is the point. */}
+      <section
+        aria-labelledby="menu-heading"
+        className="border-t border-[var(--rule)] py-[clamp(3rem,9vh,6rem)]"
+      >
+        <div className="mx-auto max-w-[38rem] px-[var(--spacing-gutter)] text-center">
+          <Eyebrow className="text-[var(--accent)]">{rows.heading}</Eyebrow>
+          <h2 id="menu-heading" className="mt-5 text-[length:var(--text-2xl)]">
+            {table.close.heading}
+          </h2>
+
+          <ul className="mt-12 grid gap-7 text-left">
+            {rows.items.map((row, index) => (
+              <li key={row.id} className="grid grid-cols-[2.5rem_1fr] gap-x-4">
+                <span className="pt-1 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--accent)] tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <p className="text-[length:var(--text-lg)]">{row.name}</p>
+                  <p className="mt-1 text-[length:var(--text-sm)] text-[var(--muted)]">
+                    {row.detail}
+                    {row.meta !== '—' ? <span className="text-[var(--rule)]"> · </span> : null}
+                    {row.meta !== '—' ? row.meta : null}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-14 border-t border-[var(--rule)] pt-8 text-[var(--muted)]">
+            {table.close.body}
+          </p>
+          <div className="flex justify-center">
+            <ConceptCta label={table.close.cta} />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,10 +1,7 @@
 import Image from 'next/image';
-import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
-import Reveal from '@/components/primitives/Reveal';
 import ConceptCta from '@/components/ui/ConceptCta';
 import StackCards from '@/components/verticals/StackCards';
-import { StatGrid, AdoptAndClose } from '@/components/verticals/parts';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { offcut } from '@/content/verticals/offcut';
 
@@ -16,34 +13,49 @@ export const metadata = buildMetadata({
 
 /**
  * Offcut — retail and e-commerce.
- * Signature: **a stacking deck** (components/verticals/StackCards.tsx). Pure
- * `position: sticky` — no scroll listener, no library, nothing to download.
- * The cheapest scene on the site.
+ * Signature: the range deals itself like a deck
+ * (components/verticals/StackCards.tsx) — `position: sticky` and no JavaScript.
  *
- * Shape: a quiet catalogue. A split hero with the product beside the type, the
- * range as a deck, and the workshop facts as a plain definition list instead of
- * a table — a six-piece range does not need one.
+ * **Shape: a catalogue back page.** Four blocks and it is over. No stat grid, no
+ * adopt list, no feature section — a workshop with six products and two people
+ * does not have nine sections of things to say, and pretending otherwise is
+ * what makes a small maker's site read as a template. The facts live in the
+ * margin beside the hero as a specification strip, and the page ends on the
+ * price list. docs/DECISIONS.md, 2026-09-25.
  */
 export default function OffcutPage() {
-  const { hero, gallery, stats, rows } = offcut;
+  const { hero, gallery, stats, rows, close } = offcut;
 
   return (
     <>
-      {/* 1. Hero — the product beside the type, not behind it. A studio still on
-          a pale ground has nowhere to put white text. */}
-      <section className="mx-auto grid max-w-[76rem] items-end gap-[clamp(2rem,5vw,4rem)] px-[var(--spacing-gutter)] pt-[clamp(6rem,16vh,9rem)] pb-[clamp(2rem,6vh,4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+      {/* 1. Hero — product beside the type, facts stacked in the margin under
+          it. One block carries what three sections used to. */}
+      <section className="mx-auto grid max-w-[76rem] gap-[clamp(2rem,5vw,4rem)] px-[var(--spacing-gutter)] pt-[clamp(5rem,14vh,8rem)] pb-[clamp(2rem,6vh,4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div>
           <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
           <h1 className="mt-6 max-w-[15ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere]">
             {hero.headline}
           </h1>
-          <p className="mt-7 max-w-[46ch] text-[length:var(--text-lg)] text-[var(--muted)]">
+          <p className="mt-6 max-w-[44ch] text-[length:var(--text-lg)] text-[var(--muted)]">
             {hero.sub}
           </p>
+
+          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[var(--rule)] pt-6 sm:grid-cols-3">
+            {stats.items.map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-[length:var(--text-2xs)] text-[var(--muted)]">{stat.label}</dt>
+                <dd className="mt-1 text-[length:var(--text-lg)] tabular-nums">
+                  {stat.value}
+                  <span className="text-[var(--accent)]">{stat.unit}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+
           <ConceptCta label={hero.cta} />
         </div>
 
-        <figure className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)]">
+        <figure className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] lg:self-start">
           <Image
             src="/img/offcut/hero-pass-tall.webp"
             alt={hero.plate.alt}
@@ -56,50 +68,57 @@ export default function OffcutPage() {
         </figure>
       </section>
 
-      {/* 2. The signature. */}
-      <Section labelledBy="range-heading" className="pb-4">
-        <Eyebrow>{offcut.industry}</Eyebrow>
-        <h2 id="range-heading" className="mt-6 max-w-[18ch] text-[length:var(--text-2xl)]">
-          Six pieces, dealt like a deck
-        </h2>
-        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">
-          Each piece sticks as the next slides over it, so by the end you are looking at the spine
-          of the whole range with the last one face-up. It is `position: sticky` and nothing else —
-          no scroll listener, no library, not one byte of JavaScript.
-        </p>
-      </Section>
-      <StackCards frames={gallery.frames} rows={rows.items} />
+      {/* 2. The deck. */}
+      <section aria-labelledby="range-heading">
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-6">
+          <h2 id="range-heading" className="max-w-[18ch] text-[length:var(--text-2xl)]">
+            Six pieces, dealt like a deck
+          </h2>
+          <p className="mt-4 max-w-[54ch] text-[length:var(--text-sm)] text-[var(--muted)]">
+            Each piece sticks while the next slides over it. It is `position: sticky` and nothing
+            else — no scroll listener, no library, not one byte of JavaScript.
+          </p>
+        </div>
+        <StackCards frames={gallery.frames} rows={rows.items} />
+      </section>
 
-      {/* 3. The workshop, as a definition list. A six-row table would be
-          ceremony; this reads like the back of a swing tag. */}
-      <Section labelledBy="workshop-heading" className="border-t border-[var(--rule)]">
-        <h2 id="workshop-heading" className="text-[length:var(--text-2xl)]">
-          {rows.heading}
-        </h2>
-        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{rows.body}</p>
+      {/* 3. The price list, and out. A swing tag, not a table. */}
+      <section
+        aria-labelledby="prices-heading"
+        className="mx-auto max-w-[var(--container-content)] border-t border-[var(--rule)] px-[var(--spacing-gutter)] py-[clamp(3rem,8vh,5rem)]"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+          <h2 id="prices-heading" className="text-[length:var(--text-2xl)]">
+            {rows.heading}
+          </h2>
+          <p className="max-w-[44ch] text-[length:var(--text-sm)] text-[var(--muted)]">
+            Lead time is next to the price, because it is the number small makers hide and the one
+            every complaint is about.
+          </p>
+        </div>
 
-        <Reveal
-          as="ul"
-          itemAs="li"
-          stagger={0.05}
-          className="mt-12 grid gap-x-[clamp(2rem,5vw,4rem)] gap-y-8 sm:grid-cols-2"
-        >
+        <ul className="mt-10">
           {rows.items.map((row) => (
-            <div key={row.id} className="flex items-baseline justify-between gap-6 border-t border-[var(--rule)] pt-5">
-              <div>
-                <p className="text-[length:var(--text-base)]">{row.name}</p>
-                <p className="mt-1 text-[length:var(--text-sm)] text-[var(--muted)]">
-                  {row.meta} · {row.detail}
-                </p>
-              </div>
-              <p className="tabular-nums">{row.price}</p>
-            </div>
+            <li
+              key={row.id}
+              className="flex flex-wrap items-baseline gap-x-4 border-t border-[var(--rule)] py-4"
+            >
+              <span className="text-[length:var(--text-base)]">{row.name}</span>
+              <span className="min-w-8 flex-1 translate-y-[-0.25em] border-b border-dotted border-[var(--rule)]" />
+              <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--muted)]">
+                {row.meta} · {row.detail}
+              </span>
+              <span className="w-16 text-right tabular-nums">{row.price}</span>
+            </li>
           ))}
-        </Reveal>
-      </Section>
+        </ul>
 
-      <StatGrid stats={stats} columns={3} />
-      <AdoptAndClose vertical={offcut} />
+        <div className="mt-14 border-t border-[var(--rule)] pt-8">
+          <h2 className="text-[length:var(--text-xl)]">{close.heading}</h2>
+          <p className="mt-4 max-w-[48ch] text-[var(--muted)]">{close.body}</p>
+          <ConceptCta label={close.cta} />
+        </div>
+      </section>
     </>
   );
 }

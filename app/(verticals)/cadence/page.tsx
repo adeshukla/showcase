@@ -1,11 +1,9 @@
 import Image from 'next/image';
-import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import Marquee from '@/components/primitives/Marquee';
 import ConceptCta from '@/components/ui/ConceptCta';
 import VideoType from '@/components/verticals/VideoType';
-import { StatGrid, RowTable, AdoptAndClose } from '@/components/verticals/parts';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { cadence } from '@/content/verticals/cadence';
 
@@ -17,22 +15,24 @@ export const metadata = buildMetadata({
 
 /**
  * Cadence Club — gym and coaching.
- * Signature: **footage seen through the letters of the heading**, by blend-mode
- * knockout (components/verticals/VideoType.tsx). Used nowhere else on the site.
+ * Signature: footage seen through the letters of a heading, by blend-mode
+ * knockout (components/verticals/VideoType.tsx).
  *
- * Shape: a hard, near-monochrome page built on horizontal rules and a running
- * ticker rather than cards. The timetable comes early, because it is the thing
- * people actually visit a gym site for — putting it under four sections of
- * atmosphere is the mistake this template exists to avoid.
+ * **Shape: the shortest page on the site, on purpose.** It uses none of the
+ * shared parts — no stat grid, no adopt list, no long gallery. A gym whose
+ * whole pitch is "no machines, no contract, eight people" cannot then make you
+ * scroll through nine sections to find the timetable. The facts run inline as a
+ * single line of text rather than as six tiles, the floor is four photographs
+ * in a strip rather than five stacked articles, and the page ends immediately
+ * after the timetable. docs/DECISIONS.md, 2026-09-25.
  */
 export default function CadencePage() {
-  const { hero, gallery, stats, rows } = cadence;
+  const { hero, gallery, stats, rows, close } = cadence;
 
   return (
     <>
-      {/* 1. Hero — type first, on the page's own ground. The photography comes
-          after the timetable, not before it. */}
-      <section className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(6rem,17vh,10rem)] pb-[clamp(2rem,6vh,4rem)]">
+      {/* 1. Hero. */}
+      <section className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(5rem,15vh,9rem)] pb-[clamp(2rem,5vh,3.5rem)]">
         <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
         <h1 className="mt-6 max-w-[13ch] text-[length:var(--text-3xl)] leading-[0.98] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
           {hero.headline}
@@ -40,11 +40,27 @@ export default function CadencePage() {
         <p className="mt-7 max-w-[46ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {hero.sub}
         </p>
+
+        {/* The facts, as a sentence. Every other page on this site puts these in
+            a grid of tiles; a gym that boasts about having nothing spare should
+            not need six boxes to say six numbers. */}
+        <p className="mt-9 max-w-[64ch] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] leading-relaxed text-[var(--muted)]">
+          {stats.items.map((stat, index) => (
+            <span key={stat.label}>
+              {index > 0 ? <span className="text-[var(--rule)]"> / </span> : null}
+              <span className="text-[var(--fg)]">
+                {stat.value}
+                {stat.unit}
+              </span>{' '}
+              {stat.label.toLowerCase()}
+            </span>
+          ))}
+        </p>
+
         <ConceptCta label={hero.cta} />
       </section>
 
-      {/* A running band of the session names, at a walk. Nothing else on the
-          site uses the marquee as page furniture. */}
+      {/* 2. The ticker. */}
       <div className="border-y border-[var(--rule)] py-4">
         <Marquee
           speed={28}
@@ -59,61 +75,95 @@ export default function CadencePage() {
         </Marquee>
       </div>
 
-      {/* 2. The signature. */}
+      {/* 3. The signature. */}
       <VideoType
         id="effort-heading"
         webm="/video/cadence/chalk.webm"
         mp4="/video/cadence/chalk.mp4"
         poster="/video/cadence/chalk-poster.webp"
-        footnote="Chalk, a bar, and somebody counting your reps out loud. The footage only exists inside the letters — everything around it is the page. No animation library is involved: it is one clip, one blend mode, and text that is still text."
+        footnote="Chalk, a bar, and somebody counting your reps out loud. The footage only exists inside the letters — everything around it is the page."
       >
         Nobody here is watching you.
       </VideoType>
 
-      {/* 3. The timetable, early and in full. */}
-      <RowTable rows={rows} />
+      {/* 4. The floor, as a four-up contact strip rather than five stacked
+          articles. You are looking for "is this room like me", which is a
+          glance, not a read. */}
+      <section
+        aria-labelledby="floor-heading"
+        className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] py-[clamp(3rem,8vh,5rem)]"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h2 id="floor-heading" className="text-[length:var(--text-xl)]">
+            {gallery.heading}
+          </h2>
+          <p className="max-w-[40ch] text-[length:var(--text-sm)] text-[var(--muted)]">
+            Empty on purpose — an action shot of somebody stronger than you argues the wrong way.
+          </p>
+        </div>
 
-      {/* 4. The floor — a plain two-column editorial list. No pinning, no
-          cross-fade: this page has spent its one big technique already. */}
-      <Section labelledBy="floor-heading" className="border-t border-[var(--rule)]">
-        <Eyebrow>{cadence.industry}</Eyebrow>
-        <h2 id="floor-heading" className="mt-6 max-w-[20ch] text-[length:var(--text-2xl)]">
-          {gallery.heading}
-        </h2>
-        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{gallery.body}</p>
-
-        <Reveal as="ul" itemAs="li" stagger={0.08} className="mt-16 grid gap-16">
-          {gallery.frames.map((frame, index) => (
-            <article
-              key={frame.id}
-              className={`grid items-center gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-6 lg:grid-cols-2 ${
-                index % 2 === 1 ? 'lg:[&>figure]:order-2' : ''
-              }`}
-            >
-              <figure>
-                <Image
-                  src={frame.src}
-                  alt={frame.alt}
-                  width={1600}
-                  height={900}
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="w-full rounded-[var(--radius-card)]"
-                />
-              </figure>
-              <div>
-                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)] uppercase">
-                  {frame.label}
-                </p>
-                <h3 className="mt-3 text-[length:var(--text-xl)]">{frame.heading}</h3>
-                <p className="mt-3 max-w-[46ch] text-[var(--muted)]">{frame.body}</p>
-              </div>
-            </article>
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.05}
+          className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-4"
+        >
+          {gallery.frames.slice(0, 4).map((frame) => (
+            <figure key={frame.id} className="relative aspect-[4/5] overflow-hidden">
+              <Image
+                src={frame.src}
+                alt={frame.alt}
+                fill
+                sizes="(min-width: 1024px) 24vw, 50vw"
+                className="object-cover"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-white uppercase">
+                {frame.label}
+              </figcaption>
+            </figure>
           ))}
         </Reveal>
-      </Section>
+      </section>
 
-      <StatGrid stats={stats} columns={3} />
-      <AdoptAndClose vertical={cadence} />
+      {/* 5. The timetable, and then the page stops. */}
+      <section
+        aria-labelledby="timetable-heading"
+        className="mx-auto max-w-[var(--container-content)] border-t border-[var(--rule)] px-[var(--spacing-gutter)] py-[clamp(3rem,8vh,5rem)]"
+      >
+        <h2 id="timetable-heading" className="text-[length:var(--text-2xl)]">
+          {rows.heading}
+        </h2>
+
+        <ul className="mt-10 grid gap-0">
+          {rows.items.map((row) => {
+            const full = row.price === 'Full';
+            return (
+              <li
+                key={row.id}
+                className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-[var(--rule)] py-4 sm:grid-cols-[1fr_8rem_6rem]"
+              >
+                <span className="text-[length:var(--text-base)]">{row.name}</span>
+                <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--muted)] tabular-nums">
+                  {row.meta} {row.detail}
+                </span>
+                <span
+                  className={`justify-self-end font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] ${
+                    full ? 'text-[var(--muted)] line-through' : 'text-[var(--accent)]'
+                  }`}
+                >
+                  {row.price}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-14 border-t border-[var(--rule)] pt-8">
+          <h2 className="text-[length:var(--text-xl)]">{close.heading}</h2>
+          <p className="mt-4 max-w-[48ch] text-[var(--muted)]">{close.body}</p>
+          <ConceptCta label={close.cta} />
+        </div>
+      </section>
     </>
   );
 }

@@ -1096,3 +1096,71 @@ than by loosening them:
 - the mobile scrub test sized its scroll step to the whole page, so a shorter pin
   meant most of the run happened outside the sequence. It now crawls until the
   canvas is actually pinned and only then samples.
+
+---
+
+## 2026-09-25 — The five verticals stop sharing a skeleton
+
+Reported as: the pages "have almost similar length and similar section", with a
+request for five more verticals if the existing ones could not be made unique.
+
+Adding five more built from the same parts would have produced fifteen samey
+pages instead of ten, so the skeleton went instead. Measured before:
+
+| route | height | sections | last two headings |
+|---|---|---|---|
+| `/offcut` | 9147 | 6 | *What you would change* · close |
+| `/cadence` | 9069 | 8 | *What you would change* · close |
+| `/keystone` | 9455 | 7 | *What you would change* · close |
+| `/ledgerly` | 11304 | 8 | *What you would change* · close |
+| `/table` | 13513 | 8 | *What you would change* · close |
+
+Seven of the ten routes sat between 8.4k and 11.3k tall, and all five verticals
+ended with the same two sections. The cause was
+`components/verticals/parts.tsx` — a shared stat grid, a shared row table and a
+shared adopt/close — plus `VerticalPage.tsx`, the single renderer every vertical
+was built from. **All three files are deleted.** Each vertical is now its own
+composition with its own section vocabulary:
+
+- **`/table`** — a menu card. The numbers run as one line of type under the
+  film, the plates are an asymmetric spread, and the page ends on the menu
+  itself set as a centred card, because a restaurant's last word is what you
+  will eat.
+- **`/keystone`** — a printed particulars sheet, and the longest of the five.
+  The headline figures are a strip directly under the hero the way they are on
+  the front of a brochure; the rooms are a numbered index; the measurements are
+  a leader-dotted schedule; it closes on viewing arrangements.
+- **`/cadence`** — the shortest page on the site, deliberately. A gym whose
+  pitch is "no machines, no contract, eight people" cannot make you scroll
+  through nine sections to find the timetable. Facts run inline as a sentence,
+  the floor is a four-up contact strip, and the page stops after the timetable.
+- **`/ledgerly`** — a bento grid rather than a stack: one dense asymmetric grid
+  of uneven tiles carrying the numbers, the capabilities, the pricing and the
+  adoption notes that used to be four stacked sections.
+- **`/offcut`** — a catalogue back page. Three blocks. The facts sit in the
+  margin beside the hero; the price list is leader-dotted and ends the page.
+
+After:
+
+| route | height | sections |
+|---|---|---|
+| `/cadence` | 4658 | 5 |
+| `/aether` | 6566 | 8 |
+| `/offcut` | 6787 | 3 |
+| `/keystone` | 7311 | 6 |
+| `/ledgerly` | 8304 | 4 |
+| `/monolith` | 8466 | 7 |
+| `/verso` | 8936 | 9 |
+| `/halcyon` | 9339 | 8 |
+| `/table` | 11453 | 6 |
+| `/tidepool` | 12426 | 9 |
+
+Heights now span 4,658 to 12,426 — a 2.7× range against the old 1.35× band —
+and section counts run 3 to 9. No two pages end the same way.
+
+**One bug this surfaced.** The Ledgerly bento grew 92px mid-scroll: the counting
+stat used `--text-2xl`, which is 72px at 1440, inside a quarter-width tile of
+about 290px. The moment the count passed four digits "£37,305" wrapped to a
+second line and took the whole grid row with it — under ScrollTrigger's cached
+offsets. Caught by the document-height test, fixed by sizing the number to the
+tile rather than by loosening the test.

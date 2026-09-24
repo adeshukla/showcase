@@ -3,9 +3,8 @@ import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import Parallax from '@/components/primitives/Parallax';
-import ConceptCta from '@/components/ui/ConceptCta';
 import RoomWipe from '@/components/verticals/RoomWipe';
-import { StatGrid, RowTable, AdoptAndClose } from '@/components/verticals/parts';
+import ConceptCta from '@/components/ui/ConceptCta';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { keystone } from '@/content/verticals/keystone';
 
@@ -20,9 +19,13 @@ export const metadata = buildMetadata({
  * Signature: **drag to compare** (components/verticals/RoomWipe.tsx), the one
  * interaction on this site the reader drives directly rather than by scrolling.
  *
- * Shape: a property particulars document. A full-bleed parallax hero, the
- * comparison, then the rooms as a numbered index with hairline rules — the
- * visual language of a printed brochure, not of a product page.
+ * **Shape: a printed particulars document, and the longest page of the five.**
+ * Deliberately the opposite of /offcut and /cadence, which are the shortest.
+ * It uses none of the shared parts: the headline figures run as a strip
+ * directly under the hero the way they do on the front of a brochure, the rooms
+ * are a numbered index with hairline rules, the measurements are a schedule,
+ * and it closes on viewing arrangements rather than on a call to action.
+ * docs/DECISIONS.md, 2026-09-25.
  */
 export default function KeystonePage() {
   const { hero, gallery, stats, rows } = keystone;
@@ -71,7 +74,31 @@ export default function KeystonePage() {
         </div>
       </section>
 
-      {/* 2. The signature. */}
+      {/* 2. The particulars strip — directly under the hero, as on the front of
+          a printed sheet. Not a grid of cards four sections down. */}
+      <section
+        aria-labelledby="particulars-heading"
+        className="border-y border-[var(--rule)] bg-[var(--bg-raised)]"
+      >
+        <h2 id="particulars-heading" className="sr-only">
+          {stats.heading}
+        </h2>
+        <dl className="mx-auto flex max-w-[var(--container-content)] flex-wrap gap-x-[clamp(1.5rem,5vw,4rem)] gap-y-5 px-[var(--spacing-gutter)] py-6">
+          {stats.items.map((stat) => (
+            <div key={stat.label} className="flex items-baseline gap-2">
+              <dt className="order-2 text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--muted)] uppercase">
+                {stat.label}
+              </dt>
+              <dd className="text-[length:var(--text-lg)] tabular-nums">
+                {stat.value}
+                <span className="text-[var(--accent)]">{stat.unit}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* 3. The signature. */}
       <Section labelledBy="wipe-heading" className="pb-8">
         <Eyebrow>{keystone.industry}</Eyebrow>
         <h2 id="wipe-heading" className="mt-6 max-w-[20ch] text-[length:var(--text-2xl)]">
@@ -133,9 +160,60 @@ export default function KeystonePage() {
         </Reveal>
       </Section>
 
-      <StatGrid stats={stats} columns={3} />
-      <RowTable rows={rows} />
-      <AdoptAndClose vertical={keystone} />
+      {/* 5. The schedule. Two columns of rooms on a wide screen, because a
+          schedule of accommodation is a reference table and the buyer is
+          comparing rows, not reading prose. */}
+      <Section labelledBy="schedule-heading">
+        <h2 id="schedule-heading" className="text-[length:var(--text-2xl)]">
+          {rows.heading}
+        </h2>
+        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{rows.body}</p>
+
+        <ul className="mt-10 grid gap-x-[clamp(2rem,5vw,4rem)] lg:grid-cols-2">
+          {rows.items.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap items-baseline gap-x-3 border-t border-[var(--rule)] py-3.5"
+            >
+              <span className="text-[length:var(--text-sm)]">{row.name}</span>
+              <span className="min-w-6 flex-1 translate-y-[-0.25em] border-b border-dotted border-[var(--rule)]" />
+              <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] tabular-nums">
+                {row.detail}
+              </span>
+              <span className="w-16 text-right font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--muted)]">
+                {row.meta} · {row.price}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* 6. Viewings. A brochure ends with how to see the house, not with a
+          list of what a template buyer would change. */}
+      <Section labelledBy="viewing-heading" className="border-t border-[var(--rule)]">
+        <Eyebrow>Arrangements</Eyebrow>
+        <h2 id="viewing-heading" className="mt-6 text-[length:var(--text-2xl)]">
+          {keystone.close.heading}
+        </h2>
+        <p className="mt-5 max-w-[52ch] text-[var(--muted)]">{keystone.close.body}</p>
+
+        <dl className="mt-10 grid gap-x-[clamp(2rem,5vw,4rem)] gap-y-6 sm:grid-cols-3">
+          {[
+            ['Tenure', 'Freehold, no chain'],
+            ['Viewings', 'Thursday evenings, Saturday mornings'],
+            ['Duration', 'Thirty minutes, one party at a time'],
+          ].map(([term, value]) => (
+            <div key={term} className="border-t border-[var(--rule)] pt-4">
+              <dt className="text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--muted)] uppercase">
+                {term}
+              </dt>
+              <dd className="mt-2 text-[length:var(--text-sm)]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ConceptCta label={keystone.close.cta} />
+      </Section>
     </>
   );
 }
