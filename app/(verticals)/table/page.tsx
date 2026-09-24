@@ -4,6 +4,7 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import ConceptCta from '@/components/ui/ConceptCta';
 import ClipSequence from '@/components/verticals/ClipSequence';
+import HoverPlay from '@/components/primitives/HoverPlay';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { table } from '@/content/verticals/table';
 
@@ -107,31 +108,50 @@ export default function TablePage() {
           </Reveal>
         ) : null}
 
+        {/* Each plate plays its own clip from the kitchen when you point at it.
+            The clips are the same five the pinned film uses, so this costs no
+            new footage — and nothing is fetched until a pointer actually
+            arrives. components/primitives/HoverPlay.tsx */}
         <Reveal
           as="ul"
           itemAs="li"
           stagger={0.07}
           className="mt-12 grid gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {restFrames.map((frame) => (
-            <figure key={frame.id}>
-              <Image
-                src={frame.src}
-                alt={frame.alt}
-                width={1600}
-                height={900}
-                sizes="(min-width: 1024px) 30vw, 50vw"
-                className="w-full rounded-[var(--radius-card)]"
-              />
-              <figcaption className="mt-4">
-                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--accent)] uppercase">
-                  {frame.label}
-                </p>
-                <h3 className="mt-2 text-[length:var(--text-lg)]">{frame.heading}</h3>
-                <p className="mt-2 text-[length:var(--text-sm)] text-[var(--muted)]">{frame.body}</p>
-              </figcaption>
-            </figure>
-          ))}
+          {restFrames.map((frame, index) => {
+            const clip = table.clips?.[index % (table.clips?.length ?? 1)];
+            return (
+              <div key={frame.id}>
+                {clip ? (
+                  <HoverPlay
+                    poster={frame.src}
+                    alt={frame.alt}
+                    webm={clip.webm}
+                    mp4={clip.mp4}
+                    className="aspect-[16/9] w-full rounded-[var(--radius-card)]"
+                  />
+                ) : (
+                  <Image
+                    src={frame.src}
+                    alt={frame.alt}
+                    width={1600}
+                    height={900}
+                    sizes="(min-width: 1024px) 30vw, 50vw"
+                    className="w-full rounded-[var(--radius-card)]"
+                  />
+                )}
+                <div className="mt-4">
+                  <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--accent)] uppercase">
+                    {frame.label}
+                  </p>
+                  <h3 className="mt-2 text-[length:var(--text-lg)]">{frame.heading}</h3>
+                  <p className="mt-2 text-[length:var(--text-sm)] text-[var(--muted)]">
+                    {frame.body}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </Reveal>
       </Section>
 

@@ -4,6 +4,7 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import Parallax from '@/components/primitives/Parallax';
 import RoomWipe from '@/components/verticals/RoomWipe';
+import FloorPlan from '@/app/(verticals)/keystone/FloorPlan';
 import ConceptCta from '@/components/ui/ConceptCta';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { keystone } from '@/content/verticals/keystone';
@@ -16,8 +17,11 @@ export const metadata = buildMetadata({
 
 /**
  * Keystone Row — estate agency.
- * Signature: **drag to compare** (components/verticals/RoomWipe.tsx), the one
- * interaction on this site the reader drives directly rather than by scrolling.
+ * Two techniques (CLAUDE.md §2.7): **drag to compare**
+ * (components/verticals/RoomWipe.tsx) and the **linked floor plan**
+ * (./FloorPlan.tsx), where pointing at a row lights the room and pointing at
+ * the room lights the row. Both are driven by the reader rather than by the
+ * scrollbar, which is what an estate agency's site should be.
  *
  * **Shape: a printed particulars document, and the longest page of the five.**
  * Deliberately the opposite of /offcut and /cadence, which are the shortest.
@@ -169,23 +173,7 @@ export default function KeystonePage() {
         </h2>
         <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{rows.body}</p>
 
-        <ul className="mt-10 grid gap-x-[clamp(2rem,5vw,4rem)] lg:grid-cols-2">
-          {rows.items.map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-baseline gap-x-3 border-t border-[var(--rule)] py-3.5"
-            >
-              <span className="text-[length:var(--text-sm)]">{row.name}</span>
-              <span className="min-w-6 flex-1 translate-y-[-0.25em] border-b border-dotted border-[var(--rule)]" />
-              <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] tabular-nums">
-                {row.detail}
-              </span>
-              <span className="w-16 text-right font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--muted)]">
-                {row.meta} · {row.price}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <FloorPlan rows={rows.items} />
       </Section>
 
       {/* 6. Viewings. A brochure ends with how to see the house, not with a
