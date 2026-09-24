@@ -156,3 +156,78 @@ test('no heading is oversized on a phone', async ({ page }) => {
 
   expect(offenders).toEqual([]);
 });
+
+/**
+ * No two pieces of text may sit on top of each other.
+ *
+ * /ledgerly shipped a bento grid whose `col-span` classes were on the wrong
+ * element — Reveal's stagger wrapper is the grid item, not the child — so every
+ * tile rendered one column wide and the pricing panel's four plans collapsed
+ * into each other: "£12 £34 £89 Free" drawn as one overlapping smear. Every
+ * existing check passed. There was no sideways scroll, no clipped text, no
+ * oversized heading and one stable document height, because overlap is none of
+ * those things.
+ *
+ * This compares the boxes of leaf text nodes and fails if two of them share
+ * space. docs/DECISIONS.md, 2026-09-25.
+ */
+for (const width of [390, 1440]) {
+  test(`no text overlaps any other text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const offenders: string[] = [];
+
+    for (const route of routes) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(400);
+
+      const clashes = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('p, h1, h2, h3, h4, li, dd, dt, span, a')]
+          .filter((el) => {
+            const e = el as HTMLElement;
+            if (e.offsetParent === null) return false;
+            // Leaf text only: a container legitimately contains its children.
+            if (e.children.length > 0) return false;
+            if (!(e.textContent ?? '').trim()) return false;
+            // Everything here has to walk ANCESTORS, not just the leaf.
+            // Opacity, visibility and positioning are all inherited in effect
+            // but not in computed style: a caption inside an `opacity: 0`
+            // parent reports `opacity: 1` itself, and text inside an absolutely
+            // positioned layer reports `position: static`. Checking only the
+            // leaf reported every cross-faded panel on the site as an overlap.
+            for (let n: HTMLElement | null = e; n && n !== document.body; n = n.parentElement) {
+              const style = getComputedStyle(n);
+              if (style.opacity === '0' || style.visibility === 'hidden') return false;
+              if (style.position === 'absolute' || style.position === 'fixed') return false;
+              if (n.hasAttribute('inert') || n.getAttribute('aria-hidden') === 'true') return false;
+            }
+            return true;
+          })
+          .map((el) => ({ el: el as HTMLElement, box: el.getBoundingClientRect() }))
+          .filter((item) => item.box.width > 8 && item.box.height > 8);
+
+        const hits: string[] = [];
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i]!;
+            const b = boxes[j]!;
+            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            const overlapX = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+            const overlapY = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+            // A few pixels of kerning overhang is not an overlap; half a line is.
+            if (overlapX > 6 && overlapY > 8) {
+              hits.push(
+                `"${(a.el.textContent ?? '').trim().slice(0, 22)}" over "${(b.el.textContent ?? '').trim().slice(0, 22)}"`,
+              );
+            }
+          }
+        }
+        return [...new Set(hits)].slice(0, 4);
+      });
+
+      offenders.push(...clashes.map((c) => `${route}: ${c}`));
+    }
+
+    expect(offenders).toEqual([]);
+  });
+}

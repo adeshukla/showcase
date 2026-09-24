@@ -1164,3 +1164,50 @@ about 290px. The moment the count passed four digits "£37,305" wrapped to a
 second line and took the whole grid row with it — under ScrollTrigger's cached
 offsets. Caught by the document-height test, fixed by sizing the number to the
 tile rather than by loosening the test.
+
+---
+
+## 2026-09-25 — Two broken sections, and the test that should have caught them
+
+Reported with a screenshot of `/ledgerly`: the pricing panel rendered as
+"£12 £34 £89 Free" drawn on top of itself, plan names overlapping prices, body
+text crushed one word per line.
+
+**Cause.** `Reveal` with `stagger > 0` wraps every child in its own element, and
+*that wrapper is the grid item*. The bento's `col-span-2 lg:col-span-4` and
+`row-span-2` were on the inner `<div>`, where they do nothing. Every tile
+rendered one column wide, so the pricing tile's inner four-column grid got about
+290px and collapsed. Reveal's own doc comment warns about this — I wrote the
+warning and then walked into it.
+
+`Reveal` now takes `itemClassName`, which lands on the wrapper. It is a
+`string | readonly string[]`, not a function: Reveal is a Client Component and
+its callers are Server Components, and a function prop cannot cross that
+boundary — the first attempt failed the build with exactly that error.
+
+**The second bug, found by the new test.** `/halcyon`'s before/after was a
+drag-wipe: a window translated to the divider with its content counter-
+translated back. That is the standard trick and it is right for two
+photographs, where every pixel of the revealed strip has image in it. Text is
+left-aligned, so revealing the strip from the divider rightwards revealed the
+*empty right half* of the second panel — the comparison shipped as a CI log next
+to a blank box. `/keystone` uses the drag-wipe on photographs, where it works.
+
+Halcyon is a toggle now: two real buttons, one panel, cross-faded, both halves
+always in the DOM. Legible at any width, and a different interaction from the
+one Keystone owns.
+
+### The gap in the suite
+
+Every existing check passed on the broken bento. No sideways scroll, no clipped
+text, no oversized heading, one stable document height — because *overlap* is
+none of those things.
+
+`tests/layout.spec.ts` now compares the boxes of leaf text nodes and fails if
+two of them share space. Getting it right took two corrections, both the same
+mistake in different clothes: the filter has to walk **ancestors**, not the leaf.
+Position, opacity, visibility and `inert` are all inherited in effect but not in
+computed style — a caption inside an `opacity: 0` parent reports `opacity: 1`
+itself, and text inside an absolutely positioned layer reports
+`position: static`. Checking only the leaf reported every deliberately stacked
+panel on the site as a defect.

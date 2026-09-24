@@ -25,6 +25,29 @@ export const metadata = buildMetadata({
  * are all tiles in one grid rather than three stacked sections.
  * docs/DECISIONS.md, 2026-09-25.
  */
+/** Grid spans in tile order: four stat squares, five capabilities (the first
+ *  double-wide and double-height), the full-width pricing panel, then two
+ *  half-width adoption notes. These sit on Reveal's wrapper, which is the grid
+ *  item — see components/primitives/Reveal.tsx. */
+const TILE_SPANS: readonly string[] = [
+  // four stat squares
+  '',
+  '',
+  '',
+  '',
+  // five capabilities; the first is double-wide and double-height
+  'col-span-2 row-span-2',
+  '',
+  '',
+  '',
+  '',
+  // pricing, full width
+  'col-span-2 lg:col-span-4',
+  // two adoption notes
+  'col-span-2',
+  'col-span-2',
+];
+
 export default function LedgerlyPage() {
   const { hero, gallery, stats, rows, close, adopt } = ledgerly;
 
@@ -56,23 +79,23 @@ export default function LedgerlyPage() {
           What Ledgerly does and what it costs
         </h2>
 
+        {/* One flat list of tiles, so the span for each one is declared right
+            next to the tile itself and the two cannot drift apart. The spans go
+            through `itemClassName` because Reveal's wrapper — not the child —
+            is the grid item. */}
         <Reveal
           as="ul"
           itemAs="li"
           stagger={0.04}
+          itemClassName={TILE_SPANS}
           className="grid auto-rows-[minmax(9rem,auto)] grid-cols-2 gap-3 lg:grid-cols-4"
         >
-          {/* The four outcome numbers, as small square tiles. */}
+          {/* Four outcome numbers. */}
           {stats.items.slice(0, 4).map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
+              className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
             >
-              {/* `--text-xl`, not `2xl`, and no wrapping. At 2xl a quarter-width
-                  tile is ~290px and "£37,305" is wider than that, so the number
-                  wrapped to a second line the moment the count passed four
-                  digits — and the whole grid row grew by 92px mid-scroll, under
-                  ScrollTrigger's cached offsets. */}
               <p className="text-[length:var(--text-xl)] whitespace-nowrap tabular-nums">
                 <CountUp value={stat.value} />
                 <span className="text-[var(--accent)]">{stat.unit}</span>
@@ -81,13 +104,11 @@ export default function LedgerlyPage() {
             </div>
           ))}
 
-          {/* The five capabilities: one wide tile, then four ordinary ones. */}
+          {/* Five capabilities; the first is the big one. */}
           {gallery.frames.map((frame, index) => (
             <div
               key={frame.id}
-              className={`flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5 ${
-                index === 0 ? 'col-span-2 row-span-2 lg:col-span-2' : ''
-              }`}
+              className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
             >
               <div>
                 <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)] uppercase">
@@ -104,13 +125,14 @@ export default function LedgerlyPage() {
                   index === 0 ? 'text-[length:var(--text-sm)]' : 'text-[length:var(--text-xs)]'
                 }`}
               >
-                {index === 0 ? frame.body : frame.body.split('. ')[0] + '.'}
+                {index === 0 ? frame.body : `${frame.body.split('. ')[0]}.`}
               </p>
             </div>
           ))}
 
-          {/* Pricing, as one wide tile with the plans as rows inside it. */}
-          <div className="col-span-2 rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5 lg:col-span-4">
+          {/* Pricing: the full width of the grid, so four plans have room to be
+              four plans rather than four crushed columns. */}
+          <div className="h-full rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
               <h3 className="text-[length:var(--text-xl)]">{rows.heading}</h3>
               <p className="max-w-[46ch] text-[length:var(--text-xs)] text-[var(--muted)]">
@@ -118,31 +140,34 @@ export default function LedgerlyPage() {
                 bookkeeper access.
               </p>
             </div>
-            <ul className="mt-6 grid gap-0 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-6 grid gap-x-6 gap-y-0 sm:grid-cols-2 lg:grid-cols-4">
               {rows.items.map((row) => (
                 <li
                   key={row.id}
-                  className="border-t border-[var(--rule)] py-4 sm:border-t-0 sm:border-l sm:px-5 sm:first:pl-0 sm:first:border-l-0"
+                  className="border-t border-[var(--rule)] py-4 lg:border-t-0 lg:border-l lg:pl-6 lg:first:border-l-0 lg:first:pl-0"
                 >
-                  <p className="flex items-baseline gap-2">
+                  <p className="flex flex-wrap items-baseline gap-x-2">
                     <span className="text-[length:var(--text-xl)] tabular-nums">{row.price}</span>
                     <span className="text-[length:var(--text-xs)] text-[var(--muted)]">
                       {row.name}
                     </span>
                   </p>
-                  <p className="mt-2 text-[length:var(--text-2xs)] text-[var(--muted)]">
-                    {row.meta} · {row.detail}
+                  <p className="mt-2 text-[length:var(--text-2xs)] leading-relaxed text-[var(--muted)]">
+                    {row.meta}
+                  </p>
+                  <p className="mt-1 text-[length:var(--text-2xs)] leading-relaxed text-[var(--muted)]">
+                    {row.detail}
                   </p>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* What you would change, as two tiles rather than a numbered list. */}
+          {/* Two adoption notes. */}
           {adopt.slice(0, 2).map((item) => (
             <div
               key={item}
-              className="col-span-2 rounded-[var(--radius-card)] border border-dashed border-[var(--rule)] p-5"
+              className="h-full rounded-[var(--radius-card)] border border-dashed border-[var(--rule)] p-5"
             >
               <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--muted)] uppercase">
                 Adopting this

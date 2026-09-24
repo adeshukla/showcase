@@ -2,23 +2,28 @@
 
 /**
  * BeforeAfter
- * Owner: none — a native range input drives two transforms. No library.
- * Reduced motion: identical. Dragging is the user's own movement, not
- *   animation, and there is no easing on it.
- * Below 768px / no JS: the two panels stacked, both fully visible — which is
- *   also the server HTML.
+ * Owner: none — two real buttons and a cross-fade. No library.
+ * Reduced motion: the transition is removed; the panels swap instantly.
+ * No JS: both panels render stacked and fully visible, which is the server HTML.
  *
- * Transform-only split: the "after" layer is a window whose left edge is the
- * divider, moved with translateX(pos%), and its content is counter-moved by
- * translateX(-pos%) so the text stays put while the window slides over it. No
- * clip-path, no width animation.
+ * **It was a drag-wipe, and a drag-wipe cannot compare two blocks of text.**
+ * The window was translated to the divider and its content counter-translated
+ * back, which is the standard trick and is right for two photographs: every
+ * pixel of the revealed strip has image in it. Text is left-aligned, so
+ * revealing the strip from the divider rightwards revealed the *empty right
+ * half* of the second panel — the comparison rendered as a CI log next to a
+ * blank box, which is what shipped. `/keystone` uses the drag-wipe on
+ * photographs, where it works.
  *
- * The control is a real <input type="range">: arrow keys, Home/End and page
- * keys work natively, and it has a visible focus state on the handle.
+ * A toggle instead: two buttons, one panel, cross-faded. It reads at a glance,
+ * it is legible at any width, both panels are always in the DOM for a screen
+ * reader, and it is a different interaction from the one Keystone owns.
+ * docs/DECISIONS.md, 2026-09-25.
  */
 
 import { useState } from 'react';
 import { useMotionState } from '@/lib/motion/provider';
+import { useReducedMotionPref } from '@/lib/motion/provider';
 
 export interface BeforeAfterProps {
   beforeLabel: string;
@@ -26,8 +31,6 @@ export interface BeforeAfterProps {
   before: readonly string[];
   after: readonly string[];
 }
-
-const TABLET = 768;
 
 function Before({ label, lines }: { label: string; lines: readonly string[] }) {
   return (
@@ -58,11 +61,13 @@ function After({ label, lines }: { label: string; lines: readonly string[] }) {
 }
 
 export default function BeforeAfter({ beforeLabel, afterLabel, before, after }: BeforeAfterProps) {
-  const [pos, setPos] = useState(50);
+  const [showing, setShowing] = useState<'before' | 'after'>('before');
   const { ready } = useMotionState();
-  const split = ready && window.innerWidth >= TABLET;
+  const reduced = useReducedMotionPref();
 
-  if (!split) {
+  // Server and first paint: both panels, side by side, no control. That is the
+  // no-JS experience and it is complete.
+  if (!ready) {
     return (
       <div className="mt-12 grid gap-[clamp(1rem,2vw,2rem)] lg:grid-cols-2">
         <Before label={beforeLabel} lines={before} />
@@ -71,44 +76,57 @@ export default function BeforeAfter({ beforeLabel, afterLabel, before, after }: 
     );
   }
 
+  const isAfter = showing === 'after';
+
   return (
-    <div className="relative mt-12 grid overflow-hidden rounded-[var(--radius-card)]">
-      <div className="[grid-area:1/1]">
-        <Before label={beforeLabel} lines={before} />
+    <div className="mt-12">
+      <div
+        role="group"
+        aria-label="Compare the CI log with Halcyon's summary"
+        className="inline-flex rounded-full border border-[var(--rule)] p-1"
+      >
+        {(
+          [
+            ['before', beforeLabel],
+            ['after', afterLabel],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={showing === key}
+            onClick={() => setShowing(key)}
+            className={`rounded-full px-4 py-2 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] uppercase transition-colors ${
+              showing === key
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                : 'text-[var(--muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* The window. Its left edge is the divider. */}
-      <div
-        className="pointer-events-none overflow-hidden border-l-2 border-[var(--accent)] [grid-area:1/1]"
-        style={{ transform: `translateX(${pos}%)` }}
-      >
-        <div className="h-full" style={{ transform: `translateX(${-pos}%)` }}>
+      {/* Both panels stay in the flow so the box never changes height as you
+          switch, and both stay in the accessibility tree. Only opacity moves. */}
+      <div className="relative mt-6 grid">
+        <div
+          className={`[grid-area:1/1] ${reduced ? '' : 'transition-opacity duration-300'}`}
+          style={{ opacity: isAfter ? 0 : 1 }}
+          aria-hidden={isAfter}
+          inert={isAfter}
+        >
+          <Before label={beforeLabel} lines={before} />
+        </div>
+        <div
+          className={`[grid-area:1/1] ${reduced ? '' : 'transition-opacity duration-300'}`}
+          style={{ opacity: isAfter ? 1 : 0 }}
+          aria-hidden={!isAfter}
+          inert={!isAfter}
+        >
           <After label={afterLabel} lines={after} />
         </div>
       </div>
-
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={pos}
-        onChange={(e) => setPos(Number(e.target.value))}
-        aria-label={`Compare: slide to reveal ${afterLabel}`}
-        className="peer absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
-      />
-
-      {/* Handle: decorative, positioned by the same transform. It follows the
-          input so the input's focus state can style it. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none flex items-center [grid-area:1/1] peer-focus-visible:[&_.handle]:outline-2 peer-focus-visible:[&_.handle]:outline-offset-4 peer-focus-visible:[&_.handle]:outline-[var(--accent)]"
-        style={{ transform: `translateX(${pos}%)` }}
-      >
-        <span className="handle -ml-5 flex size-10 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg)] font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--accent)]">
-          ⇆
-        </span>
-      </div>
-
     </div>
   );
 }

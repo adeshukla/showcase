@@ -24,6 +24,12 @@
  * and that wrapper becomes the grid/flex item. When the container is a list,
  * pass `itemAs="li"` and give Reveal the item *content*, not `<li>` elements —
  * otherwise a div sits between `<ul>` and `<li>` (Lighthouse: list/listitem).
+ *
+ * Because the wrapper is the grid item, **any `col-span` / `row-span` has to go
+ * on the wrapper**, which is what `itemClassName` is for. Putting those classes
+ * on the child instead does nothing at all: a bento grid on /ledgerly shipped
+ * with every tile one column wide and its pricing panel crushed into four
+ * overlapping columns. docs/DECISIONS.md, 2026-09-25.
  */
 
 import { Children, useEffect, useRef, type ReactNode } from 'react';
@@ -47,6 +53,12 @@ export interface RevealProps {
   stagger?: number;
   /** Element wrapped around each staggered child. Must be a legal child of `as`. */
   itemAs?: RevealItemTag;
+  /** Classes for the *wrapper*, which is the grid/flex item — this is where
+   *  `col-span-*` and `row-span-*` belong. An array varies it per child, indexed
+   *  in child order. It is an array rather than a function because Reveal is a
+   *  Client Component and most callers are Server Components: a function prop
+   *  cannot cross that boundary. */
+  itemClassName?: string | readonly string[];
   className?: string;
 }
 
@@ -57,6 +69,7 @@ export default function Reveal({
   delay = 0,
   stagger = 0,
   itemAs: Item = 'div',
+  itemClassName,
   className,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
@@ -101,7 +114,10 @@ export default function Reveal({
         {Children.toArray(children).map((child, index) => (
           <Item
             key={index}
-            className="reveal-item"
+            className={cn(
+              'reveal-item',
+              Array.isArray(itemClassName) ? itemClassName[index] : (itemClassName as string),
+            )}
             style={{
               ['--reveal-delay' as string]: `${Math.round((delay + index * stagger) * 1000)}ms`,
             }}
