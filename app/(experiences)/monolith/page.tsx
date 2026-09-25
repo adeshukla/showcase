@@ -6,6 +6,8 @@ import { sceneById } from '@/content';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import Plate from '@/components/ui/Plate';
+import Image from 'next/image';
+import OcclusionHero from '@/components/primitives/OcclusionHero';
 import ConceptCta from '@/components/ui/ConceptCta';
 import Parallax from '@/components/primitives/Parallax';
 import Reveal from '@/components/primitives/Reveal';
@@ -25,21 +27,41 @@ export default function MonolithPage() {
     <>
       <JsonLd data={creativeWorkJsonLd(monolith)} />
 
-      {/* 1. Hero — the wall label. The 3D canvas never mounts here, in any
-          phase. The hero is text plus a still, and that is the single most
-          important decision on this page for LCP. */}
-      <Section className="pt-[clamp(7rem,18vh,12rem)]">
-        <div className="grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
-          <div>
+      {/* 1. Hero — the wall label, with the clock crossing its own wordmark.
+          The 3D canvas still never mounts here: this is the same still the page
+          already ships, composited over the word. The heading below it is the
+          LCP element and is ordinary server-rendered text.
+          components/primitives/OcclusionHero.tsx */}
+      <OcclusionHero
+        word="MONOLITH"
+        drift={[-60, 120]}
+        object={
+          <Image
+            src={monolithPage.hero.plate.src}
+            alt=""
+            width={monolithPage.hero.plate.width}
+            height={monolithPage.hero.plate.height}
+            priority
+            sizes="(min-width: 1024px) 46vw, 80vw"
+            className="w-[min(46vw,34rem)] max-w-none"
+          />
+        }
+      >
+        <Section className="pt-[clamp(7rem,18vh,12rem)] pb-[clamp(3rem,10vh,7rem)]">
+          <div className="max-w-[46ch] lg:max-w-[34ch]">
             <Eyebrow>{monolith.hero.eyebrow}</Eyebrow>
             <h1 className="mt-8 text-[length:var(--text-2xl)]">{monolith.hero.headline}</h1>
             <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
               {monolith.hero.sub}
             </p>
           </div>
-          <Plate plate={monolithPage.hero.plate} priority />
-        </div>
-      </Section>
+          {/* The still stays in the document as a real, described image for
+              anyone the composited copy above is invisible to. */}
+          <div className="sr-only">
+            <Plate plate={monolithPage.hero.plate} />
+          </div>
+        </Section>
+      </OcclusionHero>
 
       {/*
         2. The turn.

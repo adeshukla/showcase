@@ -1282,3 +1282,54 @@ and the CTA pill moves to `translate3d(0.95px, 0.87px)` near the cursor and back
 to zero when it leaves. Worth recording that Playwright's `mouse.move` does not
 emit `pointermove` in this harness — the effect looked broken for three rounds
 until the event was dispatched from inside the page instead.
+
+---
+
+## 2026-09-26 — The subject passes in front of its own wordmark
+
+Taken from the two references that had not been examined yet:
+`moneyincheck.org` (8 video loops, 21 inline SVGs, no canvas) and
+`mindrobotics.com` (two canvases, isometric illustration). Screenshotting both
+while scrolling showed the technique they share and this site did not have
+anywhere: **a word set very large with an object crossing in front of it**, the
+two travelling at different speeds. The overlap is what does the work — the
+moment a photograph crosses a letter, a page stops being a flat document and
+acquires a foreground and a background.
+
+`components/primitives/OcclusionHero.tsx`, first used on `/monolith`: the word
+MONOLITH behind, the clock still in front of it, drifting −60px and +120px
+across the hero. Verified by sampling both transforms — they move in opposite
+directions at different rates.
+
+The object is composited with `screen` rather than cut to a transparent PNG. On
+a dark ground `screen` drops black to nothing, so a render on a dark backdrop
+becomes a cutout for free. It only erases *pure* black though, and the still is
+rendered on the theme's near-black, so the frame showed as a visible rectangle;
+a radial mask feathers the edge away and works for any backdrop rather than for
+this page's one.
+
+### The suite was flaky, and that mattered more
+
+Three tests failed intermittently — the document-height check, the text-overlap
+check and the phone scrub. A re-run passed. That is the worst possible result:
+a suite that sometimes lies is a suite you stop reading, which is exactly how
+the "green against the wrong application" incident got as far as it did.
+
+All three had the same shape: `waitForTimeout(400)` and a hope that the fonts
+had swapped, the scene had mounted and the reveals had finished. On a quiet
+machine that was plenty; with another project's dev server and a file sync
+competing for the same twelve cores, sometimes not.
+
+`tests/settle.ts` replaces the guesses with conditions: fonts ready, no
+`[data-scene]` still reporting `loading`, and the document height identical for
+two consecutive frames.
+
+**The first attempt at that made things worse, consistently** — `/monolith`,
+`/aether` and `/tidepool` began failing every run. Height stability is not
+enough on its own, because the height is stable *before* a lazily-mounted scene
+swaps in as well as after; the old 2.5s sleep had been covering the mount by
+luck. The fix is in the test rather than the helper: walk the whole page once so
+every scene mounts, return to the top, settle, and only then start sampling. A
+measuring pass that is also the first pass measures the mount.
+
+Three consecutive full runs green afterwards.

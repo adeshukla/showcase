@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { settle } from './settle';
 
 /**
  * A phone must get the motion, not a poster of it.
@@ -45,10 +46,9 @@ for (const route of ['/aether', '/tidepool']) {
   test(`${route} scrubs through its frames on a phone`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(route);
-    await page.evaluate(() => document.fonts.ready);
-    // Tidepool's scrub is the second pinned section on a very long page; give
-    // the first one room and let the scene mount before sampling.
-    await page.waitForTimeout(1500);
+    // Tidepool's scrub is the second pinned section on a very long page; let the
+    // layout stop moving before sampling rather than guessing at 1.5s.
+    await settle(page);
 
     // Find the pin, then cross it in small steps.
     //

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { liveExperiences } from '../content';
 import { verticals } from '../content/verticals';
+import { settle } from './settle';
 
 /**
  * No text may overflow its own box at phone width.
@@ -84,9 +85,18 @@ for (const route of [...liveExperiences.map((e) => `/${e.slug}`), ...verticals.m
   test(`${route} keeps one document height all the way down`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route);
-    await page.evaluate(() => document.fonts.ready);
-    // Let any scene below the fold mount and take its place in the flow.
-    await page.waitForTimeout(2500);
+    // Walk the whole page once first. Every heavy scene on this site mounts
+    // when it comes within two viewports, and mounting changes the height — so
+    // a measuring pass that is also the *first* pass measures the mount rather
+    // than the thing this test is about. Trigger them all, come back to the
+    // top, let it settle, and only then start sampling.
+    const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let i = 0; i < 30; i++) {
+      await page.mouse.wheel(0, Math.ceil(pageHeight / 20));
+      await page.waitForTimeout(50);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settle(page);
 
     const heights: number[] = [];
     const step = Math.ceil((await page.evaluate(() => document.documentElement.scrollHeight)) / 40);
@@ -117,8 +127,7 @@ for (const width of [360, 390, 768, 1440]) {
     test(`${route} never scrolls sideways at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
+      await settle(page);
 
       const overflow = await page.evaluate(() => {
         const de = document.documentElement;
@@ -178,8 +187,7 @@ for (const width of [390, 1440]) {
 
     for (const route of routes) {
       await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
+      await settle(page);
 
       const clashes = await page.evaluate(() => {
         const boxes = [...document.querySelectorAll('p, h1, h2, h3, h4, li, dd, dt, span, a')]
