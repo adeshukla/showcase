@@ -207,6 +207,18 @@ export const credits = [
       'Direct downloads, not the API. Photo ids 11474966, 33254885, 14188823, 33254880, 7303800, 28302359. Graded to one treatment by scripts/source-verticals.mjs. Studio stills, no people, no marks.',
   },
   {
+    id: 'pexels-meridian-photography',
+    files: ['img/meridian/*.webp'],
+    kind: 'image',
+    title: 'Meridian — seven high-route landscapes',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Photo ids 16889209, 27818328, 13264896, 18810081, 26988586, 655679, 878467. Graded to one treatment by scripts/source-verticals.mjs. Landscape only: where a walker appears they are a distant figure on a ridge, not an identifiable person, and no frame carries a maker’s mark.',
+  },
+  {
     id: 'generated-ledgerly-screens',
     files: ['img/ledgerly/*.webp'],
     kind: 'image',

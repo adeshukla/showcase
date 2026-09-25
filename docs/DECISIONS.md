@@ -1414,3 +1414,44 @@ and dims its *siblings*. Nothing is revealed by the hover — every date, room a
 price is at full opacity in the server HTML and a test asserts it, because a list
 that reveals its content on hover is a list whose content does not exist for
 anyone reading it another way.
+
+---
+
+## 2026-09-26 — /meridian, and leading with the figures instead of the view
+
+**Context:** a seventh industry template, and the one trade where the product is
+neither a photograph nor a thing on a shelf. What someone wants before booking a
+walking holiday is the line on the map: where it goes, how far each day is, how
+much of it is up. Almost every operator buries that behind a gallery, because a
+gallery is easy and a map is not.
+
+**Decision:** the map is the page. `signature: 'route-draw'` — an SVG route the
+scroll inks in, and that the pointer scrubs: hovering any day runs the line out
+to exactly that stop, which answers "how far in is that?" without a figure
+having to be read. The hero carries **no photograph at all**; it is type, then
+the four figures, then a wide photographic band. Leading with a mountain says
+what every competitor's page says.
+
+**Details worth keeping:**
+
+- **Two paths, not one.** A pale one carrying the whole route and an accent one
+  clipped by `stroke-dashoffset`. A single growing path leaves the reader unable
+  to see where the route is going.
+- **`pathLength="1"`**, so the dash arithmetic is independent of the route's real
+  length and changing the stops cannot break the drawing.
+- **The stops are numbered, not named, on the plan.** Place names at a legible
+  size are wider than the gaps between stops — the first pass had "Refuge de la
+  Croix" lying across two legs of its own route. Same failure as /keystone's
+  floor plan, same fix: the plan carries the short token, the list beside it
+  carries the name.
+- **Do not paint the finished route before the motion state is known.** The
+  first version drew it in full while `ready` was false and then reset it to
+  zero when the loop started, which is a visible flicker on every load. While
+  `ready` is false the server's undrawn state is left alone.
+
+**Contrast:** the theme's clay accent started at `oklch(0.55 0.15 40)` and
+measured 4.42:1 against the paper — under AA by a whisker. Axe caught it on the
+*hub card* before the page, because the hub renders each vertical's card in that
+vertical's theme. Now `oklch(0.5 0.15 40)`.
+
+**Counts:** the site said "ten landing pages" in four places. It is twelve.

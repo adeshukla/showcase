@@ -1,0 +1,195 @@
+import Image from 'next/image';
+import Section from '@/components/ui/Section';
+import Eyebrow from '@/components/ui/Eyebrow';
+import Reveal from '@/components/primitives/Reveal';
+import Parallax from '@/components/primitives/Parallax';
+import RouteMap from '@/app/(verticals)/meridian/RouteMap';
+import ConceptCta from '@/components/ui/ConceptCta';
+import { buildMetadata } from '@/lib/seo/metadata';
+import { meridian } from '@/content/verticals/meridian';
+
+export const metadata = buildMetadata({
+  title: meridian.meta.title,
+  description: meridian.meta.description,
+  path: '/meridian',
+});
+
+/**
+ * Meridian Routes — travel and tours.
+ * One technique (CLAUDE.md §2.7 sets a maximum, not a target): the **route
+ * map** (./RouteMap.tsx), which the scroll draws and the pointer scrubs.
+ *
+ * **Shape: a printed itinerary.** Type first on bare paper, then the figures,
+ * then a wide photographic band, then the map. Every other page here opens
+ * with a photograph — this one deliberately does not, because the product is a
+ * line on a map rather than a view, and leading with a mountain would say the
+ * same thing as every operator it is meant to beat. docs/DECISIONS.md,
+ * 2026-09-26.
+ */
+export default function MeridianPage() {
+  const { hero, legs, gallery, stats, rows, close } = meridian;
+
+  return (
+    <>
+      {/* 1. Hero — type on paper. No image behind it. */}
+      <section className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(7rem,18vh,11rem)]">
+        <Eyebrow>{hero.eyebrow}</Eyebrow>
+        <h1 className="mt-6 max-w-[17ch] text-[length:var(--text-3xl)] leading-[0.95] tracking-[-0.025em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
+          {hero.headline}
+        </h1>
+        <p className="mt-8 max-w-[56ch] text-[length:var(--text-lg)] text-[var(--muted)]">
+          {hero.sub}
+        </p>
+        <ConceptCta label={hero.cta} />
+      </section>
+
+      {/* 2. The figures, as a rule-separated strip. On a printed itinerary this
+          is the box at the top of page one. */}
+      <section aria-labelledby="figures-heading" className="mt-[clamp(3rem,8vh,5rem)]">
+        <h2 id="figures-heading" className="sr-only">
+          {stats.heading}
+        </h2>
+        <dl className="mx-auto grid max-w-[var(--container-content)] grid-cols-2 gap-px border-y border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-4">
+          {stats.items.map((stat) => (
+            <div key={stat.label} className="bg-[var(--bg)] px-[var(--spacing-gutter)] py-6">
+              <dd className="text-[length:var(--text-xl)] leading-none tabular-nums">
+                {stat.value}
+                <span className="text-[length:var(--text-sm)] text-[var(--accent)]">{stat.unit}</span>
+              </dd>
+              <dt className="mt-3 text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--muted)] uppercase">
+                {stat.label}
+              </dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* 3. The photographic band. It arrives *after* the figures, which is the
+          inversion this page is built on. */}
+      <div className="relative isolate h-[clamp(16rem,46vh,30rem)] overflow-hidden">
+        <Parallax speed={0.14} className="absolute inset-0" layerClassName="absolute inset-0 scale-110">
+          <Image
+            src={hero.plate.src}
+            alt={hero.plate.alt}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        </Parallax>
+      </div>
+
+      {/* 4. The signature. */}
+      <Section labelledBy="route-heading">
+        <Eyebrow>{meridian.industry}</Eyebrow>
+        <h2 id="route-heading" className="mt-6 max-w-[22ch] text-[length:var(--text-2xl)]">
+          Where it actually goes
+        </h2>
+        <p className="mt-5 max-w-[60ch] text-[var(--muted)]">
+          The route inks itself in as you read down the days. Point at any day &mdash; or at any
+          numbered stop &mdash; and the line runs out to exactly that place, which answers &ldquo;how
+          far in is that?&rdquo; without a single figure having to be read. Every distance and every
+          metre of ascent is also written beside it, because a map is a picture and a picture is not
+          something you can search.
+        </p>
+
+        <RouteMap legs={legs} />
+      </Section>
+
+      {/* 5. The refuges. Staggered rather than gridded: three nights, unequal,
+          the way they are on the hill. */}
+      <Section labelledBy="huts-heading" className="border-t border-[var(--rule)]">
+        <h2 id="huts-heading" className="text-[length:var(--text-2xl)]">
+          {gallery.heading}
+        </h2>
+        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{gallery.body}</p>
+
+        <Reveal
+          as="ul"
+          itemAs="li"
+          stagger={0.08}
+          className="mt-16 grid gap-[clamp(3rem,8vh,6rem)]"
+          itemClassName={['lg:pr-[22%]', 'lg:pl-[18%]', 'lg:pr-[10%] lg:pl-[8%]']}
+        >
+          {gallery.frames.map((frame) => (
+            <article key={frame.id} className="grid gap-6 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <figure className="overflow-hidden rounded-[var(--radius-card)]">
+                <Image
+                  src={frame.src}
+                  alt={frame.alt}
+                  width={1600}
+                  height={900}
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="w-full"
+                />
+              </figure>
+              <div>
+                <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--accent)] uppercase">
+                  {frame.label}
+                </p>
+                <h3 className="mt-3 text-[length:var(--text-lg)]">{frame.heading}</h3>
+                <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">{frame.body}</p>
+              </div>
+            </article>
+          ))}
+        </Reveal>
+      </Section>
+
+      {/* 6. Departures. A booking table, and it is a real table because that is
+          what a reader is doing here: comparing rows. */}
+      <Section labelledBy="dates-heading" className="border-t border-[var(--rule)]">
+        <h2 id="dates-heading" className="text-[length:var(--text-2xl)]">
+          {rows.heading}
+        </h2>
+        <p className="mt-5 max-w-[58ch] text-[var(--muted)]">{rows.body}</p>
+
+        <table className="mt-12 w-full border-collapse text-left">
+          <caption className="sr-only">Departure dates, availability and price</caption>
+          <thead>
+            <tr className="border-b border-[var(--rule)]">
+              {rows.columns.map((column, index) => (
+                <th
+                  key={column}
+                  scope="col"
+                  className={`py-3 text-[length:var(--text-2xs)] font-normal tracking-[0.12em] text-[var(--muted)] uppercase ${
+                    index === rows.columns.length - 1 ? 'text-right' : ''
+                  }`}
+                >
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.items.map((row) => (
+              <tr key={row.id} className="border-b border-[var(--rule)]">
+                <th scope="row" className="py-4 pr-3 text-[length:var(--text-sm)] font-normal">
+                  {row.name}
+                </th>
+                <td className="py-4 pr-3 text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--muted)] uppercase">
+                  {row.meta}
+                </td>
+                <td className="py-4 pr-3 text-[length:var(--text-sm)] text-[var(--muted)]">
+                  {row.detail}
+                </td>
+                <td className="py-4 text-right font-[family-name:var(--font-mono)] text-[length:var(--text-sm)] tabular-nums">
+                  {row.price}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Section>
+
+      {/* 7. Close. On the hardest day, not on a pitch. */}
+      <Section labelledBy="close-heading" className="border-t border-[var(--rule)]">
+        <Eyebrow>Day four</Eyebrow>
+        <h2 id="close-heading" className="mt-6 max-w-[24ch] text-[length:var(--text-2xl)]">
+          {close.heading}
+        </h2>
+        <p className="mt-5 max-w-[54ch] text-[var(--muted)]">{close.body}</p>
+        <ConceptCta label={close.cta} />
+      </Section>
+    </>
+  );
+}

@@ -77,6 +77,20 @@ const VERTICALS = {
       ['piece-05', 28302359, 'A wooden chair draped with white fabric.'],
     ],
   },
+  meridian: {
+    // A printed map left in a rucksack: warm paper, the saturation pulled back
+    // so the one clay accent on the page is the drawn route and not a hillside.
+    grade: (p) => p.modulate({ saturation: 0.82, brightness: 1.03, hue: 8 }).linear(0.94, 12),
+    photos: [
+      ['hero-pass', 16889209, 'A stony ridge path winding between high rock towers.'],
+      ['leg-01', 27818328, 'A footpath curving through a wide high basin at dawn.'],
+      ['leg-02', 13264896, 'A broad track across an open plateau under a clear sky.'],
+      ['leg-03', 18810081, 'Timber steps climbing a bare ridge in the High Tatras.'],
+      ['leg-04', 26988586, 'A path on a green ridge with cloud rolling over the spur.'],
+      ['leg-05', 655679, 'A summit ridge half buried in cloud.'],
+      ['leg-06', 878467, 'A weathered log fence on a ridge above a sea of cloud.'],
+    ],
+  },
 };
 
 const only = process.argv[2];

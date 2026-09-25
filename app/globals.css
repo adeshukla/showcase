@@ -224,7 +224,9 @@
   --bg-raised: oklch(0.985 0.008 80);
   --fg: oklch(0.24 0.018 250);
   --muted: oklch(0.5 0.018 250);
-  --accent: oklch(0.55 0.15 40);
+  /* 0.55 measured 4.42:1 against the paper — under AA by a whisker, and axe
+     caught it on the hub card before it caught it on the page. */
+  --accent: oklch(0.5 0.15 40);
   --accent-fg: oklch(0.985 0.008 80);
   --rule: oklch(0.83 0.016 80);
   --scrim: oklch(0.945 0.016 80 / 0.8);

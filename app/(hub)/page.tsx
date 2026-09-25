@@ -75,7 +75,7 @@ export default function HubPage() {
         {/* text-2xl below sm: Unbounded is wide enough that "performance" at the
             3xl minimum overflows a 360px screen. tests/layout.spec.ts. */}
         <h1 className="mt-6 text-[length:var(--text-2xl)] sm:text-[length:var(--text-3xl)]">
-          Ten landing pages. Ten techniques. One performance budget.
+          Twelve landing pages. Twelve techniques. One performance budget.
         </h1>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
           {site.description}
