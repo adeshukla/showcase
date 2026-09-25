@@ -4,6 +4,7 @@ import { keystone } from '@/content/verticals/keystone';
 import { cadence } from '@/content/verticals/cadence';
 import { ledgerly } from '@/content/verticals/ledgerly';
 import { offcut } from '@/content/verticals/offcut';
+import { nocturne } from '@/content/verticals/nocturne';
 
 /**
  * The industry templates. A different product from `content/index.ts`.
@@ -16,7 +17,7 @@ import { offcut } from '@/content/verticals/offcut';
  *
  * Order is the hub's display order.
  */
-export const verticals: readonly Vertical[] = [table, keystone, cadence, ledgerly, offcut];
+export const verticals: readonly Vertical[] = [table, keystone, cadence, ledgerly, offcut, nocturne];
 
 export function getVertical(slug: string): Vertical | undefined {
   return verticals.find((v) => v.slug === slug);

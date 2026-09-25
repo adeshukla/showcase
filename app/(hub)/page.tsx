@@ -161,11 +161,11 @@ export default function HubPage() {
           The same engineering, dressed as your trade
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">
-          Five working business pages, each with its own technique, its own shape and its own
-          length — from a four-block catalogue to a full property document. Real photography graded
-          to one treatment per trade, and the content a customer of that business actually came for
-          as text, not as a picture of text. Every brand is invented; the engineering is the
-          deliverable.
+          Working business pages, each with its own technique, its own shape and its own length —
+          from a four-block catalogue to a full property document to one built entirely out of
+          type. Real photography graded to one treatment per trade, and the content a customer of
+          that business actually came for as text, not as a picture of text. Every brand is
+          invented; the engineering is the deliverable.
         </p>
 
         <Reveal
@@ -189,7 +189,8 @@ export default function HubPage() {
                   {vertical.hero.headline}
                 </p>
                 <p className="mt-8 text-[length:var(--text-xs)] text-[var(--muted)]">
-                  {vertical.rows.heading} · {vertical.gallery.frames.length} frames
+                  {vertical.rows.heading}
+                  {vertical.gallery ? ` · ${vertical.gallery.frames.length} frames` : null}
                 </p>
                 </Link>
               </TiltCard>

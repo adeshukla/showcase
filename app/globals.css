@@ -199,6 +199,37 @@
   --scrim: oklch(0.95 0.008 95 / 0.8);
 }
 
+/* Nocturne — a room with the house lights down and one gel on the stage. The
+   darkest theme here by some way, because everything on the page is type and
+   type needs the contrast to carry a whole layout on its own. */
+.theme-nocturne,
+:root:has(.experience-shell.theme-nocturne) {
+  color-scheme: dark;
+  --bg: oklch(0.13 0.018 310);
+  --bg-raised: oklch(0.17 0.024 310);
+  --fg: oklch(0.97 0.006 310);
+  --muted: oklch(0.63 0.016 310);
+  --accent: oklch(0.7 0.21 355);
+  --accent-fg: oklch(0.13 0.018 310);
+  --rule: oklch(0.28 0.02 310);
+  --scrim: oklch(0.1 0.018 310 / 0.78);
+}
+
+/* Meridian — a printed map: warm paper, ink, and one clay colour for the route
+   itself, so the line reads as the only drawn thing on the sheet. */
+.theme-meridian,
+:root:has(.experience-shell.theme-meridian) {
+  color-scheme: light;
+  --bg: oklch(0.945 0.016 80);
+  --bg-raised: oklch(0.985 0.008 80);
+  --fg: oklch(0.24 0.018 250);
+  --muted: oklch(0.5 0.018 250);
+  --accent: oklch(0.55 0.15 40);
+  --accent-fg: oklch(0.985 0.008 80);
+  --rule: oklch(0.83 0.016 80);
+  --scrim: oklch(0.945 0.016 80 / 0.8);
+}
+
 
 /* ---------------------------------------------------------------------------
    Offcut — the stacking deck. components/verticals/StackCards.tsx
@@ -694,5 +725,147 @@ html.lenis body {
 @media (prefers-reduced-motion: no-preference) {
   .colourway {
     transition: opacity var(--dur-base) var(--ease-in-out-quint);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Site chrome — the three things every one of the reference sites does and
+   this one did nowhere: a load transition, a cursor that responds, and grain.
+
+   They live here rather than on a page because the complaint they answer is
+   site-wide ("I do not see any new animation"): a technique buried four
+   sections down a single route is invisible to someone who lands, looks and
+   leaves. These are felt in the first second, on all eleven routes.
+
+   None of them is a "wow technique" in the sense of CLAUDE.md §2.7 — that
+   budget counts scroll-driven scenes on a page, and none of these three is
+   either. docs/DECISIONS.md, 2026-09-26.
+   ------------------------------------------------------------------------- */
+
+/* Grain. Zero JS, zero elements, no blend mode — a blended full-screen overlay
+   forces the whole page through one compositing pass, which is a real cost for
+   a texture nobody consciously sees. Plain low opacity gets 95% of the look. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The load / route transition. Pure CSS with `forwards`, so it clears itself
+   even if the JavaScript never arrives — a curtain that needs JS to leave is a
+   blank page for anyone whose bundle fails. Transform only. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background: var(--bg);
+  transform: translateY(-101%);
+}
+
+.curtain::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* `ease-out-expo`, not the quint in-out that reads better as a gesture: an
+     in-out curve holds the panel over the content for its first third, and
+     measured from first paint that is ~270ms of a page the reader cannot see.
+     Out-expo clears 70% of the screen in the first 200ms and spends the rest
+     on the polish, which keeps the transition and gives the content back
+     almost immediately. */
+  .curtain {
+    animation: curtain-rise 760ms var(--ease-out-expo) forwards;
+  }
+}
+
+@keyframes curtain-rise {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-101%);
+  }
+}
+
+/* The cursor. A ring that trails the pointer and opens over anything you can
+   act on. Mounted only under `(hover: hover) and (pointer: fine)` and only
+   when motion is allowed, so it never exists on a phone and never exists for a
+   reader who asked for stillness. The native cursor is deliberately *kept* —
+   hiding it is the fashion, but it costs a reader their pointer for the sake
+   of a ring, and the ring reads just as well beside it. */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    opacity 220ms linear,
+    background-color 220ms var(--ease-out-expo),
+    border-color 220ms var(--ease-out-expo);
+}
+
+.cursor-ring[data-on='1'] {
+  opacity: 0.85;
+}
+
+.cursor-ring[data-hot='1'] {
+  background-color: color-mix(in oklch, var(--accent) 20%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   Nocturne — the lineup list. The listing IS the layout: the rows are set at
+   heading size and pointing at one brings it forward while its neighbours
+   recede. No JavaScript, no library, no state.
+
+   Nothing is hidden. Every date, room and price is at full opacity in the
+   server HTML and stays there; the hover only dims *siblings*, and only while
+   a pointer is actually over the list. That distinction is the whole reason
+   this is allowed under CLAUDE.md §2.1 — a list that reveals its content on
+   hover is a list whose content does not exist for anyone else.
+   ------------------------------------------------------------------------- */
+.lineup__row {
+  transform-origin: left center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lineup:hover .lineup__row,
+  .lineup:focus-within .lineup__row {
+    opacity: 0.4;
+  }
+
+  .lineup .lineup__row:hover,
+  .lineup .lineup__row:focus-within {
+    opacity: 1;
+    color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lineup__row {
+      transition:
+        opacity var(--dur-fast) linear,
+        transform var(--dur-base) var(--ease-out-expo);
+    }
+
+    .lineup .lineup__row:hover,
+    .lineup .lineup__row:focus-within {
+      transform: translateX(clamp(0.4rem, 1.2vw, 1.1rem));
+    }
   }
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { MotionProvider } from '@/lib/motion/provider';
+import SiteChrome from '@/components/chrome/SiteChrome';
 import { site } from '@/content/site';
 
 /**
@@ -29,7 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <SiteChrome />
+          {children}
+        </MotionProvider>
       </body>
     </html>
   );

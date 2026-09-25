@@ -1333,3 +1333,84 @@ every scene mounts, return to the top, settle, and only then start sampling. A
 measuring pass that is also the first pass measures the mount.
 
 Three consecutive full runs green afterwards.
+
+---
+
+## 2026-09-26 — Site chrome: a curtain, a cursor and grain, on every route
+
+**Context:** after two rounds of per-page work the feedback was still "I do not
+see any new animation". It was accurate. Every technique built so far lives
+part-way down a single route — the occlusion hero is on `/monolith`, the cupping
+wheel is four sections into `/tidepool` — so someone who lands, looks and leaves
+sees a hero and a scrollbar, exactly as before. What the five reference sites
+(moneyincheck, mindrobotics, silviamalavasi, tryclico, numa.uprock) have in
+common is not a technique, it is that all three of the following happen before
+anyone scrolls: a transition on arrival, a pointer that responds, and a texture
+over the whole page.
+
+**Options:** (a) keep adding per-page techniques; (b) add the three site-wide
+pieces of chrome.
+
+**Decision:** (b), as `components/chrome/SiteChrome.tsx` plus CSS. The curtain
+is keyed on the pathname so it replays on navigation, not only on load. The
+cursor is a ring that trails the pointer and opens over anything actionable.
+The grain is `body::after`.
+
+**Consequences and the three things this got wrong first:**
+
+1. **The curtain must clear itself without JavaScript.** It is a CSS animation
+   with `forwards`, and its *resting* transform is already off-screen. A curtain
+   that needs a bundle to leave is a blank page for anyone whose bundle fails.
+
+2. **`ease-in-out-quint` was the wrong curve.** It reads better as a gesture, but
+   an in-out curve holds the panel over the content for its first third. Measured
+   from first paint that is ~270ms of a page the reader cannot see, on top of a
+   first paint that already waits on hydration (~1s on this machine). Switched to
+   `ease-out-expo`, which clears 70% of the screen in the first 200ms.
+
+3. **The native cursor is kept.** Hiding it is the convention on sites of this
+   kind and it costs a reader their pointer for the sake of a ring. The ring
+   reads just as well beside it. Mounted only under `(hover: hover) and
+   (pointer: fine)`, never under reduced motion, never on a low-tier device.
+
+**Measured** (412×915, 4× CPU, 1.6Mbps, `scripts/lcp.mjs`): LCP 972–1300ms and
+CLS 0 across `/`, `/table`, `/nocturne`, `/aether`, `/keystone`. The curtain does
+not move LCP: it carries no text and no image, so it is never a contentful
+candidate, and Chrome's LCP does not count occlusion by a later element.
+
+**Also:** `scripts/perf-local.mjs` still cannot run on this machine —
+chrome-launcher fails to delete its own temp profile and takes the run down with
+an EPERM. `scripts/lcp.mjs` is the same measurement from Playwright, which is
+already installed.
+
+---
+
+## 2026-09-26 — /nocturne, and a vertical with no photography in it
+
+**Context:** a sixth industry template. The five that exist are all built on
+graded stock photography, which is most of what makes them read as siblings
+however different their sections are.
+
+**Decision:** a live music venue, with **no image anywhere on the page**. The
+hero is type on flat colour, the gallery is nine posters that are themselves
+type, and the running order is a time spine. `hero.plate` and `gallery` became
+optional on `Vertical` to allow it.
+
+**Why it is the right brief rather than a shortcut:** a venue's own visual
+language *is* the poster, a poster is type, and a gig listing site that leans on
+stock crowd photography looks like a chain — the one thing a four-hundred-capacity
+room cannot afford to look like. Building the posters as live DOM also means
+every act name is indexable text rather than a picture of a word, costs nothing
+to licence, and stays sharp at any zoom.
+
+**Signature:** `poster-wall` — each poster drifts at its own rate, signs mixed.
+The rate is **per poster, not per column**. A column-based version is the usual
+way to build this and it collapses on a phone, where there is one column and
+therefore one speed; CLAUDE.md §2.5 asks for the motion on a phone, not a poster
+of it.
+
+**Second technique:** the lineup list, CSS only. Hovering a row brings it forward
+and dims its *siblings*. Nothing is revealed by the hover — every date, room and
+price is at full opacity in the server HTML and a test asserts it, because a list
+that reveals its content on hover is a list whose content does not exist for
+anyone reading it another way.

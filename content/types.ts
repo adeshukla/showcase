@@ -13,7 +13,9 @@ export type ThemeName =
   | 'keystone'
   | 'cadence'
   | 'ledgerly'
-  | 'offcut';
+  | 'offcut'
+  | 'nocturne'
+  | 'meridian';
 
 /** `planned` renders as a non-navigable "in progress" card on the hub and is
  *  excluded from the sitemap. docs/DECISIONS.md — Monolith ships as v1.1. */
@@ -158,15 +160,19 @@ export interface Vertical {
     readonly headline: string;
     readonly sub: string;
     readonly cta: string;
-    readonly plate: Plate;
+    /** Absent on a vertical whose hero carries no photograph. /nocturne's is
+     *  set entirely in type, which is what a venue's own posters are. */
+    readonly plate?: Plate;
     /** `bleed` puts the image behind the type under a scrim — right for
      *  photography. `split` sets the image beside the type in a frame, which is
      *  what a product screenshot needs: type over a screenshot is unreadable at
      *  any scrim strength, and a UI is meant to be looked at, not atmosphere. */
     readonly layout?: 'bleed' | 'split';
   };
-  /** The signature: a pinned, scroll-driven cross-fade through these frames. */
-  readonly gallery: { readonly heading: string; readonly body: string; readonly frames: readonly GalleryFrame[] };
+  /** The photographic section, where there is one. Optional: not every trade
+   *  sells on a photograph, and a page that has none should not be made to
+   *  carry six pictures of nothing in particular. */
+  readonly gallery?: { readonly heading: string; readonly body: string; readonly frames: readonly GalleryFrame[] };
   readonly stats: { readonly heading: string; readonly items: readonly VerticalStat[] };
   readonly rows: {
     readonly heading: string;
@@ -184,6 +190,42 @@ export interface Vertical {
   readonly signature: VerticalSignature;
   /** Present only on the verticals whose signature plays video. */
   readonly clips?: readonly VideoClip[];
+  /** Present only on /nocturne. */
+  readonly posters?: readonly GigPoster[];
+  /** Present only on /meridian. */
+  readonly legs?: readonly RouteLeg[];
+}
+
+/**
+ * A gig poster, set entirely in type. There is no image field and that is the
+ * design: a venue's own posters are typographic, so building them as live DOM
+ * costs no bytes, stays sharp at any zoom, needs no licence, and every act name
+ * is real indexable text rather than a picture of a word.
+ */
+export interface GigPoster {
+  readonly id: string;
+  readonly act: string;
+  readonly support?: string;
+  /** Short and already formatted — "Fri 14 Nov". */
+  readonly date: string;
+  readonly room: string;
+  /** "On sale", "Last 40", "Sold out". Drives nothing but the label. */
+  readonly status: string;
+}
+
+/**
+ * One leg of a route on /meridian's map. `x`/`y` are percentages of the map's
+ * own box, so the stop markers and the drawn path are authored in one
+ * coordinate space and cannot drift apart.
+ */
+export interface RouteLeg {
+  readonly id: string;
+  readonly day: string;
+  readonly place: string;
+  readonly detail: string;
+  readonly ascent: string;
+  readonly x: number;
+  readonly y: number;
 }
 
 /** A short video loop that *plays*, as opposed to a frame set that is scrubbed.
@@ -208,4 +250,6 @@ export type VerticalSignature =
   | 'video-type'
   | 'room-wipe'
   | 'stack-cards'
-  | 'ui-assembly';
+  | 'ui-assembly'
+  | 'poster-wall'
+  | 'route-draw';
