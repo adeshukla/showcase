@@ -1508,3 +1508,15 @@ by running the suite rather than by reading it:
 **Measured** (412×915, 4× CPU, 1.6Mbps): LCP 1000–1300ms and CLS 0 on `/`,
 `/ledgerly`, `/meridian`, `/nocturne`. `/cadence` is 2164ms, which is its hero
 photograph and unchanged by any of this. Budget is 2500ms.
+
+**Postscript, same day — the sparklines shipped looking like a scratch.**
+`pathLength="1"` is the tidy way to normalise a dash to a path and it does not
+survive `vector-effect: non-scaling-stroke`: Chrome then resolves the dash in
+*screen* space while the geometry stays in user space. Under
+`preserveAspectRatio="none"` the screen path is more than twice the user-space
+path, so a `stroke-dasharray` of 1 drew one unit on and one unit off across a
+hundred-unit path, and the first fix — an exact length, still with the
+vector-effect — left every chart ending in a detached stub. The vector-effect is
+gone, the length is summed in the component with one percent of slack, and
+`tests/chrome.spec.ts` now asserts the dash is at least as long as the path.
+Caught by looking at a screenshot; no test in the suite would have.

@@ -106,7 +106,7 @@ export default function LedgerlyPage() {
               {stat.series ? (
                 <Sparkline
                   series={stat.series}
-                  className="mt-4 h-7 w-full text-[var(--rule)] transition-colors"
+                  className="mt-4 h-9 w-full text-[var(--muted)] transition-colors"
                 />
               ) : null}
               <p className="mt-3 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</p>

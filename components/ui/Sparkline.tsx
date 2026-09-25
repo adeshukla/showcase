@@ -33,13 +33,29 @@ export default function Sparkline({
   // give it a mid-height line instead.
   const range = max - min || 1;
 
-  const points = series
-    .map((value, i) => {
-      const x = (i / (series.length - 1)) * W;
-      const y = H - ((value - min) / range) * (H - 3) - 1.5;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
+  const coords = series.map((value, i) => ({
+    x: (i / (series.length - 1)) * W,
+    y: H - ((value - min) / range) * (H - 3) - 1.5,
+  }));
+  const points = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+
+  // The polyline's length, in viewBox units, worked out here rather than left
+  // to `pathLength="1"`.
+  //
+  // `pathLength` is the tidy way to normalise a dash to a path and it does not
+  // survive `vector-effect: non-scaling-stroke`, which makes Chrome resolve the
+  // dash in *screen* space. Under `preserveAspectRatio="none"` the screen path
+  // is more than twice the user-space path, so the dash ran out before the line
+  // did and every sparkline ended in a detached stub. Two passes were lost to
+  // it; the vector-effect is gone and the length is summed here, exactly.
+  //
+  // A single percent of slack on top, so floating-point rounding can never
+  // shave the last pixel of the tail.
+  const length = coords.reduce(
+    (total, point, i) =>
+      i === 0 ? 0 : total + Math.hypot(point.x - coords[i - 1]!.x, point.y - coords[i - 1]!.y),
+    0,
+  ) * 1.01;
 
   return (
     <svg
@@ -51,13 +67,12 @@ export default function Sparkline({
       <polyline
         className="spark"
         points={points}
-        pathLength="1"
+        style={{ ['--spark-len' as string]: length.toFixed(2) }}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
       />
     </svg>
   );

@@ -215,3 +215,38 @@ test('every capacity bar is drawn to its own figure', async ({ page }) => {
   // The bar and the number beside it must never disagree.
   for (const bar of bars) expect(Math.abs(bar.got - bar.want)).toBeLessThan(0.02);
 });
+
+test('every sparkline is one unbroken line, not a dashed one', async ({ page }) => {
+  await page.goto('/ledgerly');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+      window.scrollTo(0, y);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+  });
+  await page.evaluate(() => {
+    document.querySelector('.spark-tile')?.scrollIntoView();
+  });
+  await page.waitForTimeout(700);
+
+  const lines = await page.evaluate(() =>
+    [...document.querySelectorAll<SVGPolylineElement>('.spark')].map((el) => {
+      const style = getComputedStyle(el);
+      return {
+        dash: Number.parseFloat(style.strokeDasharray),
+        offset: Number.parseFloat(style.strokeDashoffset),
+        length: el.getTotalLength(),
+      };
+    }),
+  );
+
+  expect(lines.length).toBe(4);
+  for (const line of lines) {
+    // The bug this catches: a dash shorter than the path leaves the tail of
+    // the chart floating as a detached stub, which is what `pathLength` plus
+    // `vector-effect: non-scaling-stroke` produced.
+    expect(line.dash).toBeGreaterThanOrEqual(line.length);
+    expect(line.offset).toBeLessThan(0.5);
+  }
+});
