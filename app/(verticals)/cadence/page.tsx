@@ -134,13 +134,22 @@ export default function CadencePage() {
           {rows.heading}
         </h2>
 
+        <p className="mt-4 max-w-[58ch] text-[var(--muted)]">{rows.body}</p>
+
+        {/* Each session carries a bar for how full it is. It fills as the row
+            arrives — a native scroll-driven animation, so it costs no
+            JavaScript and cannot contend with the knockout scene above for the
+            main thread — and it goes solid under the pointer. The figure is
+            written beside it either way: the bar is a second reading of a
+            number that is already there, never the only one. */}
         <ul className="mt-10 grid gap-0">
           {rows.items.map((row) => {
             const full = row.price === 'Full';
+            const cap = row.capacity;
             return (
               <li
                 key={row.id}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-[var(--rule)] py-4 sm:grid-cols-[1fr_8rem_6rem]"
+                className="capacity-row grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-2 border-t border-[var(--rule)] py-4 sm:grid-cols-[1fr_8rem_6rem]"
               >
                 <span className="text-[length:var(--text-base)]">{row.name}</span>
                 <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-xs)] text-[var(--muted)] tabular-nums">
@@ -153,6 +162,21 @@ export default function CadencePage() {
                 >
                   {row.price}
                 </span>
+
+                {cap ? (
+                  <span className="col-span-2 flex items-center gap-3 sm:col-span-3">
+                    <span
+                      aria-hidden="true"
+                      className="capacity h-px flex-1 bg-[var(--rule)]"
+                      style={{ ['--fill' as string]: (cap.taken / cap.total).toFixed(3) }}
+                    >
+                      <span className="capacity__fill block h-px bg-[var(--muted)]" />
+                    </span>
+                    <span className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--muted)] tabular-nums">
+                      {cap.taken}/{cap.total}
+                    </span>
+                  </span>
+                ) : null}
               </li>
             );
           })}

@@ -32,7 +32,9 @@ export default function Section({
       id={id}
       aria-labelledby={labelledBy}
       className={cn(
-        'px-[var(--spacing-gutter)] py-[var(--spacing-section)]',
+        // `section-rhythm` is what gives every section heading on the site its
+        // wipe, in one CSS rule rather than a class on forty headings.
+        'section-rhythm px-[var(--spacing-gutter)] py-[var(--spacing-section)]',
         !bleed && 'mx-auto max-w-[var(--container-content)]',
         className,
       )}

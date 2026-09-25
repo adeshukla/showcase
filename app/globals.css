@@ -871,3 +871,140 @@ body::after {
     }
   }
 }
+
+
+/* ---------------------------------------------------------------------------
+   Section headings wipe up as they arrive. Every `<Section>` on the site, in
+   one rule — the alternative was a class on forty headings and remembering it
+   on the forty-first.
+
+   Native scroll-driven, so it costs no JavaScript at all and cannot contend
+   with the scrub scenes for the main thread. Not Baseline (Firefox still has
+   it behind a flag), so it sits inside `@supports` with the final state as the
+   fallback, exactly like `.scroll-in` above: without support, or under reduced
+   motion, the heading is simply there.
+
+   `clip-path` rather than a wrapper with `overflow: hidden`: the wrapper
+   version needs a second element around every heading, and a heading's
+   descenders then need padding that throws off the vertical rhythm. The end
+   state overshoots to -25% for the same reason — a `g` or a `y` on the last
+   line must not be shaved.
+   ------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-rhythm > h2:not(.sr-only) {
+      animation: heading-wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 6% cover 20%;
+    }
+  }
+}
+
+@keyframes heading-wipe {
+  from {
+    clip-path: inset(0 0 108% 0);
+    transform: translateY(0.5rem);
+  }
+  to {
+    clip-path: inset(0 0 -25% 0);
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cadence — capacity bars on the timetable. The most-visited page on any gym's
+   site was a plain list; now each session shows how full it is, and the bar
+   runs out as the row arrives.
+
+   `scaleX` from a left origin, never `width`: the width version animates
+   layout, which is the one thing CLAUDE.md §2.3 forbids outright. Native
+   scroll-driven, inside `@supports`, with the filled state as the fallback —
+   without support, or under reduced motion, the bar is simply at its figure.
+   ------------------------------------------------------------------------- */
+.capacity__fill {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--fill, 1));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .capacity__fill {
+      animation: capacity-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 12% cover 28%;
+    }
+  }
+}
+
+@keyframes capacity-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--fill, 1));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .capacity-row:hover .capacity__fill,
+  .capacity-row:focus-within .capacity__fill {
+    background-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .capacity__fill {
+      transition: background-color var(--dur-fast) linear;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Sparklines (components/ui/Sparkline.tsx). The line draws itself in as its
+   tile arrives, and goes to the accent under the pointer.
+
+   Same contract as every other native scroll-driven animation here: inside
+   `@supports`, no-preference only, and the *drawn* line is the state the
+   markup ships in — so a browser without `animation-timeline`, a reader who
+   asked for stillness, and a page with no JavaScript all see the finished
+   chart rather than an empty box.
+   ------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spark {
+      stroke-dasharray: 1;
+      animation: spark-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 14% cover 32%;
+    }
+  }
+}
+
+@keyframes spark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spark-tile:hover svg,
+  .spark-tile:focus-within svg {
+    color: var(--accent);
+  }
+}
+
+/* Ledgerly — graph paper behind the assembly. Before the pin begins, the frame
+   is genuinely empty, which is the honest first state of something being built
+   and which reads as a broken image. A dot grid says "nothing has been drawn
+   here yet" where blank says "this failed to load". */
+.assembly-frame {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklch, var(--fg) 9%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}

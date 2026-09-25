@@ -1,6 +1,7 @@
 import Eyebrow from '@/components/ui/Eyebrow';
 import Reveal from '@/components/primitives/Reveal';
 import ConceptCta from '@/components/ui/ConceptCta';
+import Sparkline from '@/components/ui/Sparkline';
 import UiAssembly from '@/components/verticals/UiAssembly';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -94,13 +95,21 @@ export default function LedgerlyPage() {
           {stats.items.slice(0, 4).map((stat) => (
             <div
               key={stat.label}
-              className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
+              className="spark-tile flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
             >
               <p className="text-[length:var(--text-xl)] whitespace-nowrap tabular-nums">
                 <CountUp value={stat.value} />
                 <span className="text-[var(--accent)]">{stat.unit}</span>
               </p>
-              <p className="mt-4 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</p>
+              {/* Eight months behind the figure. The number says the product
+                  works; the shape says when it started working. */}
+              {stat.series ? (
+                <Sparkline
+                  series={stat.series}
+                  className="mt-4 h-7 w-full text-[var(--rule)] transition-colors"
+                />
+              ) : null}
+              <p className="mt-3 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</p>
             </div>
           ))}
 

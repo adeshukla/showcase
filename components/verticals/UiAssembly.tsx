@@ -149,7 +149,12 @@ export default function UiAssembly() {
   );
 
   const frame = (
-    <div className="relative mx-auto flex h-[clamp(22rem,62svh,34rem)] w-full max-w-[64rem] overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] shadow-[0_30px_80px_-50px_rgb(0_0_0/0.4)]">
+    // `assembly-frame` puts a faint dot grid behind everything. Before the
+    // pin starts, the frame is genuinely empty — which is the honest first
+    // state of an assembly, and which read as a broken image. Graph paper says
+    // "nothing has been drawn here yet" where blank says "this failed to
+    // load". It is a background-image, so it costs nothing.
+    <div className="assembly-frame relative mx-auto flex h-[clamp(22rem,62svh,34rem)] w-full max-w-[64rem] overflow-hidden rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] shadow-[0_30px_80px_-50px_rgb(0_0_0/0.4)]">
       {/* Sidebar */}
       <div
         ref={sidebar}

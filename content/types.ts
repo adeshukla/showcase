@@ -132,6 +132,10 @@ export interface VerticalStat {
   readonly value: string;
   readonly unit?: string;
   readonly label: string;
+  /** Six months behind the figure, where there is one. /ledgerly draws it as a
+   *  sparkline: a single number says a product works, a shape says when it
+   *  started working, which is the question a buyer is actually asking. */
+  readonly series?: readonly number[];
 }
 
 /** A row in the vertical's list section — a menu course, a room, a class, a
@@ -143,6 +147,10 @@ export interface VerticalRow {
   readonly meta: string;
   readonly detail: string;
   readonly price?: string;
+  /** Present only where the row has a capacity worth drawing — /cadence's
+   *  timetable. `price` stays the human label ("3 left"); this is the figure
+   *  behind it, so the bar and the words cannot disagree. */
+  readonly capacity?: { readonly taken: number; readonly total: number };
 }
 
 export interface Vertical {

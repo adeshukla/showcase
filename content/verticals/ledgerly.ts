@@ -76,10 +76,32 @@ export const ledgerly = {
   stats: {
     heading: 'What it changes',
     items: [
-      { value: '21', unit: ' days', label: 'Average time to pay, after 6 months' },
-      { value: '11', unit: ' hrs', label: 'Chasing time saved per month' },
-      { value: '85', unit: '%', label: 'Reminders answered without escalation' },
-      { value: '4', unit: ' min', label: 'To connect a bank feed' },
+      {
+        value: '21',
+        unit: ' days',
+        label: 'Average time to pay, after 6 months',
+        // Falling is the good direction here, and the shape says the drop came
+        // in month three rather than on day one.
+        series: [54, 52, 49, 38, 31, 26, 23, 21],
+      },
+      {
+        value: '11',
+        unit: ' hrs',
+        label: 'Chasing time saved per month',
+        series: [1, 3, 4, 7, 8, 9, 10, 11],
+      },
+      {
+        value: '85',
+        unit: '%',
+        label: 'Reminders answered without escalation',
+        series: [41, 48, 58, 61, 70, 74, 81, 85],
+      },
+      {
+        value: '4',
+        unit: ' min',
+        label: 'To connect a bank feed',
+        series: [19, 16, 15, 11, 9, 7, 5, 4],
+      },
       { value: '30', unit: '', label: 'Day trial, no card' },
       { value: '0', unit: '', label: 'Per-user charges, ever' },
     ],

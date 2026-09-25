@@ -106,12 +106,16 @@ test.describe('the cursor', () => {
           fire(100, 100);
           fire(700, 500);
 
+          // Counted in *frames*, not milliseconds. Under four parallel
+          // workers a 400ms window sometimes contained a single frame, and a
+          // single sample can never be more than one distinct value — the test
+          // was measuring the machine's load, not the ring.
           const seen: string[] = [];
           const started = performance.now();
           const sample = () => {
             const el = document.querySelector<HTMLElement>('.cursor-ring');
             if (el) seen.push(el.style.transform);
-            if (performance.now() - started > 400) {
+            if (seen.length >= 12 || performance.now() - started > 5000) {
               resolve(seen);
               return;
             }
@@ -140,4 +144,74 @@ test('the grain never intercepts a pointer', async ({ page }) => {
   // And prove it with a real click rather than only with a computed style.
   await page.getByRole('link', { name: /motion lab/i }).first().click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test.describe('section headings', () => {
+  test('wipe up as they arrive, over many frames', async ({ page }) => {
+    await page.goto('/nocturne');
+    await page.evaluate(() => document.fonts.ready);
+
+    const seen = new Set<string>();
+    for (let y = 200; y <= 900; y += 100) {
+      await page.evaluate((to) => window.scrollTo(0, to), y);
+      await page.waitForTimeout(220);
+      seen.add(
+        await page.locator('#wall-heading').evaluate((el) => getComputedStyle(el).clipPath),
+      );
+    }
+
+    // Two values would be a cut from hidden to shown; this asserts a wipe.
+    expect(seen.size, `the heading cut rather than wiped: ${[...seen].join(' | ')}`).toBeGreaterThan(2);
+  });
+
+  test('never leave a heading clipped away after the page has been read', async ({ page }) => {
+    await page.goto('/meridian');
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+    });
+    await page.waitForTimeout(500);
+
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('.section-rhythm > h2:not(.sr-only)')]
+        // Only headings the reader has actually arrived at. One still below
+        // the fold is *meant* to be at its start state — that is the wipe
+        // waiting to happen, not a heading that failed to appear. Lenis
+        // animates `scrollTo`, so a programmatic walk does not necessarily
+        // finish at the foot of the page.
+        .filter((el) => el.getBoundingClientRect().top < window.innerHeight * 0.75)
+        .filter((el) => {
+          const clip = getComputedStyle(el).clipPath;
+          // Anything still clipping from the bottom by a positive amount is a
+          // heading the reader cannot see.
+          const match = /inset\([^)]*?\s(-?[\d.]+)%\)/.exec(clip);
+          return match ? Number(match[1]) > 0 : false;
+        })
+        .map((el) => el.textContent?.slice(0, 40)),
+    );
+
+    expect(hidden).toEqual([]);
+  });
+});
+
+test('every capacity bar is drawn to its own figure', async ({ page }) => {
+  await page.goto('/cadence');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(700);
+
+  const bars = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.capacity')].map((track) => {
+      const fill = track.querySelector<HTMLElement>('.capacity__fill');
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(fill!).transform);
+      return { want: Number(track.style.getPropertyValue('--fill')), got: matrix.a };
+    }),
+  );
+
+  expect(bars.length).toBeGreaterThan(4);
+  // The bar and the number beside it must never disagree.
+  for (const bar of bars) expect(Math.abs(bar.got - bar.want)).toBeLessThan(0.02);
 });

@@ -1455,3 +1455,56 @@ measured 4.42:1 against the paper — under AA by a whisker. Axe caught it on th
 vertical's theme. Now `oklch(0.5 0.15 40)`.
 
 **Counts:** the site said "ten landing pages" in four places. It is twelve.
+
+---
+
+## 2026-09-26 — Refinements to the pages that already existed
+
+**Context:** the other half of the same note — the new work was invisible *and*
+the existing pages had not visibly changed. Three things, all of them native
+scroll-driven or plain CSS, so none of them competes with the scrub scenes for
+the main thread.
+
+**1. Every section heading wipes up.** One rule on `.section-rhythm > h2`,
+which `Section` now carries, rather than a class on forty headings and
+remembering it on the forty-first. `clip-path` rather than a wrapper with
+`overflow: hidden`: the wrapper needs a second element around every heading and
+then padding for the descenders, which throws off the vertical rhythm. The end
+state overshoots to `-25%` so a `g` or a `y` is never shaved. Measured on
+`/nocturne`: 108% → 56% → −18% → final over roughly 300px of scroll.
+
+**2. `/cadence`'s timetable has capacity bars.** `scaleX` from a left origin,
+never `width` — the width version animates layout, which §2.3 forbids outright.
+The figure ("9/12") is written beside every bar, and a test asserts the bar's
+computed `scaleX` matches it, because a chart that disagrees with its own number
+is worse than no chart.
+
+**3. `/ledgerly`'s bento tiles have sparklines,** and the assembly frame has
+graph paper behind it. The sparkline is a Server Component with no JavaScript in
+it at all; it is `aria-hidden` because the figure and its label are already text
+beside it and eight unlabelled numbers read aloud is worse than one that matters.
+The graph paper exists because the frame's honest first state — genuinely
+empty — reads as a broken image; a dot grid says "nothing has been drawn here
+yet" where blank says "this failed to load".
+
+**All three share one contract** with `.scroll-in` and the glyph grid: inside
+`@supports (animation-timeline: view())`, `no-preference` only, and the
+*finished* state is what the markup ships. A browser without the timeline, a
+reader who asked for stillness and a page whose JavaScript never arrives all get
+the final drawing rather than an empty box.
+
+**Two tests were measuring the machine, not the feature,** and both were caught
+by running the suite rather than by reading it:
+
+- The cursor sampled for 400ms and asserted more than two distinct transforms.
+  Under six parallel workers that window sometimes held a single frame, and one
+  sample can never be more than one value. It now counts *frames*.
+- "No heading is left clipped" walked the page with `window.scrollTo` and then
+  asserted about every heading. Lenis animates `scrollTo`, so the walk does not
+  necessarily finish at the foot of the page, and a heading still below the fold
+  is *meant* to be at its start state. It now asserts only about headings the
+  reader has actually reached.
+
+**Measured** (412×915, 4× CPU, 1.6Mbps): LCP 1000–1300ms and CLS 0 on `/`,
+`/ledgerly`, `/meridian`, `/nocturne`. `/cadence` is 2164ms, which is its hero
+photograph and unchanged by any of this. Budget is 2500ms.
