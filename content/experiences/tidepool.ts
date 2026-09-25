@@ -195,6 +195,24 @@ export const tidepoolPage = {
     ],
   },
 
+  /** The cupping scores behind the tasting notes, 0-10 on the six axes the SCA
+   *  score sheet uses. A roaster has these for every lot and almost never shows
+   *  them; "red apple, cane sugar, cocoa" is the poem, this is the measurement.
+   *  Drives the flavour wheel (app/(experiences)/tidepool/FlavourWheel.tsx). */
+  cupping: {
+    heading: 'The same six coffees, measured',
+    body: 'Every roaster scores a lot on these axes before deciding what to write on the bag. Point at a coffee and the shape changes — the wheel is the score sheet, the sentence underneath is what we made of it.',
+    axes: ['Acidity', 'Body', 'Sweetness', 'Fruit', 'Cocoa', 'Finish'] as const,
+    scores: {
+      huila: [7, 6, 8, 6, 7, 6],
+      nyeri: [9, 5, 6, 9, 3, 8],
+      yirgacheffe: [8, 4, 7, 8, 2, 7],
+      antigua: [5, 8, 6, 3, 9, 7],
+      harbour: [4, 9, 7, 2, 8, 6],
+      nightshift: [5, 7, 8, 5, 8, 5],
+    } as Record<string, readonly number[]>,
+  },
+
   subscription: {
     heading: 'Subscription',
     body: 'Roasted Tuesday, posted Tuesday, with you Thursday. Pause it whenever, from the email, without talking to anyone.',

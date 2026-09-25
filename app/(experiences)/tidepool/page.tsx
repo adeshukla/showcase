@@ -14,6 +14,7 @@ import Parallax from '@/components/primitives/Parallax';
 import Image from 'next/image';
 import AmbientVideo from '@/app/(experiences)/tidepool/scenes/AmbientVideo';
 import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
+import FlavourWheel from '@/app/(experiences)/tidepool/FlavourWheel';
 
 export const metadata = buildMetadata({
   title: tidepool.meta.title,
@@ -33,7 +34,7 @@ export const metadata = buildMetadata({
  * skipped section's placeholder height would misplace every trigger below it.
  */
 export default function TidepoolPage() {
-  const { journey, curve, range, subscription, close } = tidepoolPage;
+  const { journey, curve, range, cupping, subscription, close } = tidepoolPage;
 
   return (
     <>
@@ -187,6 +188,20 @@ export default function TidepoolPage() {
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{range.body}</p>
         <RangeFilter filters={range.filters} products={range.products} />
+      </Section>
+
+      {/* The score sheet behind the tasting notes. One radar shape is pulled
+          into the next as you move down the table — an SVG `points` attribute
+          is not an animatable CSS property, so the vertices are interpolated by
+          hand, which is what makes it read as one shape changing rather than as
+          six charts being swapped. ./FlavourWheel.tsx */}
+      <Section labelledBy="cupping-heading">
+        <Eyebrow>Cupping</Eyebrow>
+        <h2 id="cupping-heading" className="mt-6 text-[length:var(--text-2xl)]">
+          {cupping.heading}
+        </h2>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{cupping.body}</p>
+        <FlavourWheel axes={cupping.axes} products={range.products} scores={cupping.scores} />
       </Section>
 
       {/* A real <video>, placed with the coffee it belongs to rather than
