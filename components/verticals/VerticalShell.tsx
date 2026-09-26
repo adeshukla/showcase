@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Vertical } from '@/content/types';
 import Footer from '@/components/chrome/Footer';
 import ProgressRail from '@/components/chrome/ProgressRail';
+import Aurora from '@/components/chrome/Aurora';
 
 /**
  * Wraps every industry template: theme class, progress rail, back link, and a
@@ -25,6 +26,7 @@ export default function VerticalShell({
     <div
       className={`experience-shell theme-${vertical.theme} min-h-svh bg-[var(--bg)] text-[var(--fg)]`}
     >
+      <Aurora />
       <ProgressRail />
 
       <Link
@@ -35,7 +37,7 @@ export default function VerticalShell({
         <span aria-hidden="true">&larr;</span> Motion Lab
       </Link>
 
-      <main id="main">
+      <main id="main" className="relative z-10">
         {children}
 
         <aside className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[var(--spacing-section)]">

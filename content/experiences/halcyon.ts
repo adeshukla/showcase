@@ -20,6 +20,21 @@ export const halcyon = {
   },
   statement:
     'Every observability product on the market shows you a graph of a thing that already went wrong. The useful picture is the one drawn before the incident: what runs, what it waits on, and which single edge in that diagram is the reason your deploys take nineteen minutes.',
+  /** The nineteen minutes, broken down. /halcyon's third section draws these
+   *  as bars: the argument the page makes in words, made in proportion. */
+  waits: {
+    heading: 'Nineteen minutes, and where they go',
+    body: 'Four stages, and one of them is not work — it is a queue. No dashboard on the market shows a team the shape of their own wait, because the shape is embarrassing and the vendor is selling the runner.',
+    total: '19m 04s',
+    bars: [
+      { id: 'w1', label: 'Queued', detail: 'Waiting for a runner', seconds: 402, blocking: true },
+      { id: 'w2', label: 'Checkout', detail: 'Clone, submodules, cache restore', seconds: 96, blocking: false },
+      { id: 'w3', label: 'Build · linux', detail: 'Compile and link', seconds: 214, blocking: false },
+      { id: 'w4', label: 'Build · darwin', detail: 'Compile, link, sign', seconds: 268, blocking: false },
+      { id: 'w5', label: 'Test', detail: '1,284 tests across 6 shards', seconds: 131, blocking: false },
+      { id: 'w6', label: 'Deploy', detail: 'Gated, then thirty seconds', seconds: 33, blocking: false },
+    ],
+  },
   scenes: [
     {
       id: 'pipeline',

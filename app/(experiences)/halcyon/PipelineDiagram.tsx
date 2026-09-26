@@ -24,8 +24,15 @@
 
 import { STATE_SHAPES } from '@/app/(experiences)/halcyon/pipeline-shapes';
 
-const W = 900;
-const H = 340;
+// 820x420 rather than 900x340, and bigger nodes inside it.
+//
+// The old proportions were the reason this section read as three screens of
+// empty black with a small drawing in them: a 2.6:1 canvas rendered at the
+// container width is only a third of a viewport-tall pinned stage, so the
+// stage was mostly air, and the nodes were 12% of the width. This page exists
+// to show this diagram; it should fill the screen it has pinned.
+const W = 820;
+const H = 420;
 
 interface Node {
   id: string;
@@ -38,15 +45,15 @@ interface Node {
 }
 
 const NODES: readonly Node[] = [
-  { id: 'source', x: 60, y: 150, label: 'Source', sub: 'commit', order: 0 },
-  { id: 'build-a', x: 270, y: 70, label: 'Build', sub: 'linux', order: 1 },
-  { id: 'build-b', x: 270, y: 230, label: 'Build', sub: 'darwin', order: 1 },
-  { id: 'test', x: 500, y: 150, label: 'Test', sub: '1,284', order: 2 },
-  { id: 'deploy', x: 730, y: 150, label: 'Deploy', sub: 'gated', order: 3 },
+  { id: 'source', x: 24, y: 172, label: 'Source', sub: 'commit', order: 0 },
+  { id: 'build-a', x: 226, y: 52, label: 'Build', sub: 'linux', order: 1 },
+  { id: 'build-b', x: 226, y: 292, label: 'Build', sub: 'darwin', order: 1 },
+  { id: 'test', x: 428, y: 172, label: 'Test', sub: '1,284', order: 2 },
+  { id: 'deploy', x: 630, y: 172, label: 'Deploy', sub: 'gated', order: 3 },
 ];
 
-const NODE_W = 110;
-const NODE_H = 56;
+const NODE_W = 166;
+const NODE_H = 76;
 
 /** Execution order: both builds start together, both feed test, test gates deploy. */
 const EDGES: ReadonlyArray<readonly [string, string, number]> = [
@@ -131,15 +138,15 @@ export default function PipelineDiagram() {
               stroke="var(--accent)"
               strokeWidth="1.5"
             />
-            <text x={node.x + NODE_W / 2} y={node.y + 26} textAnchor="middle" fill="var(--fg)" fontSize="15">
+            <text x={node.x + NODE_W / 2} y={node.y + 34} textAnchor="middle" fill="var(--fg)" fontSize="21">
               {node.label}
             </text>
             <text
               x={node.x + NODE_W / 2}
-              y={node.y + 44}
+              y={node.y + 57}
               textAnchor="middle"
               fill="var(--muted)"
-              fontSize="11"
+              fontSize="14"
             >
               {node.sub}
             </text>

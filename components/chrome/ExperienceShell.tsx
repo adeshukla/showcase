@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Experience } from '@/content/types';
 import Footer from '@/components/chrome/Footer';
 import ProgressRail from '@/components/chrome/ProgressRail';
+import Aurora from '@/components/chrome/Aurora';
 
 /** Wraps every experience: theme class, progress rail, back link, concept
  *  marker. docs/03-design-system.md §6. */
@@ -15,6 +16,7 @@ export default function ExperienceShell({
 }) {
   return (
     <div className={`experience-shell theme-${experience.theme} min-h-svh bg-[var(--bg)] text-[var(--fg)]`}>
+      <Aurora />
       <ProgressRail />
 
       <Link prefetch={false}
@@ -24,7 +26,7 @@ export default function ExperienceShell({
         <span aria-hidden="true">&larr;</span> Motion Lab
       </Link>
 
-      <main id="main">{children}</main>
+      <main id="main" className="relative z-10">{children}</main>
 
       <Footer concept />
     </div>

@@ -12,6 +12,7 @@ import PipelineScene from '@/app/(experiences)/halcyon/scenes/PipelineScene';
 import BeforeAfter from '@/app/(experiences)/halcyon/scenes/BeforeAfter';
 import Statement from '@/components/ui/Statement';
 import Marked from '@/components/ui/Marked';
+import WaitChart from '@/app/(experiences)/halcyon/WaitChart';
 
 export const metadata = buildMetadata({
   title: halcyon.meta.title,
@@ -97,7 +98,11 @@ export default function HalcyonPage() {
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{pipeline.body}</p>
 
-        <div className="mt-12">
+        {/* Full bleed, and out past the container. The diagram is the one thing
+            this page exists to show and it was rendering at half the width of
+            a stage a viewport tall, which is what made the section read as
+            three screens of empty black with a small drawing in it. */}
+        <div className="mt-12 -mx-[var(--spacing-gutter)] lg:-mx-[max(0px,calc((100vw-var(--container-content))/-2))]">
           <PipelineScene>
             <PipelineDiagram />
           </PipelineScene>
@@ -120,6 +125,16 @@ export default function HalcyonPage() {
           ))}
         </Reveal>
       </Section>
+
+      {halcyon.waits ? (
+        <WaitChart
+          headingId="waits-heading"
+          heading={halcyon.waits.heading}
+          body={halcyon.waits.body}
+          total={halcyon.waits.total}
+          bars={halcyon.waits.bars}
+        />
+      ) : null}
 
       {/* 3. Feature triptych — each icon draws itself once as its card enters. */}
       <Section labelledBy="features-heading">

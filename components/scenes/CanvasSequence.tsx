@@ -99,12 +99,51 @@ function chooseSet(tier: Tier): FrameSet {
  * The timeout keeps it honest: a page that is never idle still finishes
  * loading its frames, just slowly. docs/DECISIONS.md, 2026-09-26.
  */
+let lastScrollAt = 0;
+if (typeof window !== 'undefined') {
+  addEventListener('scroll', () => {
+    lastScrollAt = performance.now();
+  }, { passive: true });
+}
+
+/**
+ * Wait until the browser is idle *and* the reader has stopped scrolling.
+ *
+ * `scheduler.yield()` was the first attempt and it hands control back at the
+ * next opportunity, which during a scroll is every frame — so the decode loop
+ * ran flat out through the one moment it must not.
+ *
+ * `requestIdleCallback` alone was the second, and it is not enough either: on
+ * a page that is otherwise quiet there is idle time *between* frames, so it
+ * also fires continuously while the reader scrolls. It fixed /tidepool, whose
+ * sequence starts loading late, and left /aether at 51 dropped frames out of
+ * 225.
+ *
+ * So both: idle, and 90ms since the last scroll event, with a 400ms ceiling.
+ * The ceiling is not a formality — a reader who scrubs the whole scene in one
+ * continuous gesture never stops, and starving the fill-in pass entirely is
+ * how `tests/mobile.spec.ts` went from asserting ten distinct frames to
+ * asserting three. Polite, not absent.
+ * docs/DECISIONS.md, 2026-09-26.
+ */
 const whenIdle = () =>
   new Promise<void>((resolve) => {
+    const started = performance.now();
     const ric = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
       .requestIdleCallback;
-    if (ric) ric(() => resolve(), { timeout: 500 });
-    else setTimeout(resolve, 0);
+
+    const attempt = () => {
+      const quiet = performance.now() - lastScrollAt > 90;
+      if (quiet || performance.now() - started > 400) {
+        resolve();
+        return;
+      }
+      if (ric) ric(attempt, { timeout: 300 });
+      else setTimeout(attempt, 120);
+    };
+
+    if (ric) ric(attempt, { timeout: 300 });
+    else setTimeout(attempt, 0);
   });
 
 /** A frame that has not arrived yet never shows as a gap: use the closest one
@@ -200,12 +239,37 @@ export default function CanvasSequence({
       list[i] = bitmap;
     };
 
-    const firstPass = Array.from({ length: frameCount }, (_, i) => i).filter((i) => i % 8 === 0);
-    const secondPass = Array.from({ length: frameCount }, (_, i) => i).filter((i) => i % 8 !== 0);
+    // **Every fifth frame, not every eighth.**
+    //
+    // Scrub fidelity and scroll smoothness were fighting each other: making
+    // the fill-in pass polite enough to stop /aether dropping frames starved
+    // it enough that a phone scrubbing the whole scene in one gesture saw
+    // seven distinct frames instead of ten. The two are only in tension
+    // because the scrub was depending on the *polite* pass to look continuous.
+    // A denser greedy pass settles it — the scrub is smooth from the first
+    // paint, and the fill-in can then be as unhurried as it likes.
+    const STRIDE = 5;
+    const firstPass = Array.from({ length: frameCount }, (_, i) => i).filter((i) => i % STRIDE === 0);
+    const secondPass = Array.from({ length: frameCount }, (_, i) => i).filter((i) => i % STRIDE !== 0);
+
+    /** Six at a time. `Promise.all` over the whole pass is a thundering herd:
+     *  thirty concurrent fetch-and-decodes is its own stall, on the phone this
+     *  is meant to help. */
+    const inParallel = async (indices: readonly number[], width: number) => {
+      const queue = [...indices];
+      await Promise.all(
+        Array.from({ length: width }, async () => {
+          for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+            if (cancelled) return;
+            await load(next);
+          }
+        }),
+      );
+    };
 
     void (async () => {
       try {
-        await Promise.all(firstPass.map(load));
+        await inParallel(firstPass, 6);
         if (cancelled) return;
         draw(current.current);
         if (!readyCalled.current) {

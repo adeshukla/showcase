@@ -93,11 +93,8 @@ export default function CadencePage() {
       {/* 4. The floor, as a four-up contact strip rather than five stacked
           articles. You are looking for "is this room like me", which is a
           glance, not a read. */}
-      <section
-        aria-labelledby="floor-heading"
-        className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] py-[clamp(3rem,8vh,5rem)]"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+      <section aria-labelledby="floor-heading" className="py-[clamp(3rem,8vh,5rem)]">
+        <div className="mx-auto flex max-w-[var(--container-content)] flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-[var(--spacing-gutter)]">
           <h2 id="floor-heading" className="text-[length:var(--text-xl)]">
             {gallery.heading}
           </h2>
@@ -106,19 +103,23 @@ export default function CadencePage() {
           </p>
         </div>
 
+        {/* Edge to edge, and tall. Four pictures in a centred container with a
+            page gutter either side is a contact sheet; the same four run to
+            both edges of the screen is a room. The two pages that worked are
+            the two whose photography is full bleed. */}
         <Reveal
           as="ul"
           itemAs="li"
           stagger={0.05}
-          className="mt-8 grid grid-cols-2 gap-2 lg:grid-cols-4"
+          className="mt-8 grid grid-cols-2 gap-1 lg:grid-cols-4"
         >
           {gallery.frames.slice(0, 4).map((frame) => (
-            <figure key={frame.id} className="relative aspect-[4/5] overflow-hidden">
+            <figure key={frame.id} className="relative aspect-[3/4] overflow-hidden lg:aspect-[4/5]">
               <Image
                 src={frame.src}
                 alt={frame.alt}
                 fill
-                sizes="(min-width: 1024px) 24vw, 50vw"
+                sizes="(min-width: 1024px) 25vw, 50vw"
                 className="object-cover"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-white uppercase">

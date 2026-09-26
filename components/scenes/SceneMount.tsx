@@ -42,6 +42,55 @@ export interface SceneMountProps {
   className?: string;
 }
 
+
+/**
+ * True once the scene is near *and* the reader has stopped moving — or, after
+ * a ceiling, regardless.
+ *
+ * A WebGL scene compiles its shaders and uploads its geometry synchronously on
+ * the frame it first renders, and on /monolith that is a **four-second** task
+ * at 4x CPU. Nothing can make it cheap; what can be chosen is *when* it
+ * happens. `near` already fires two viewports early, so there is almost always
+ * a pause before the reader arrives, and a freeze during a pause is invisible
+ * where the same freeze mid-scroll is the whole complaint.
+ *
+ * The ceiling is the safety net: a reader who never stops still gets the
+ * scene, just at the moment they would have anyway.
+ * docs/DECISIONS.md, 2026-09-26.
+ */
+function useQuietOnce(active: boolean, ceiling = 900): boolean {
+  const [quiet, setQuiet] = useState(false);
+
+  useEffect(() => {
+    if (!active || quiet) return;
+    let last = performance.now();
+    let frame = 0;
+    const started = performance.now();
+
+    const bump = () => {
+      last = performance.now();
+    };
+    addEventListener('scroll', bump, { passive: true });
+
+    const check = () => {
+      const now = performance.now();
+      if (now - last > 120 || now - started > ceiling) {
+        setQuiet(true);
+        return;
+      }
+      frame = requestAnimationFrame(check);
+    };
+    frame = requestAnimationFrame(check);
+
+    return () => {
+      removeEventListener('scroll', bump);
+      cancelAnimationFrame(frame);
+    };
+  }, [active, quiet, ceiling]);
+
+  return quiet;
+}
+
 export default function SceneMount({
   name,
   children,
@@ -67,7 +116,8 @@ export default function SceneMount({
     !failed &&
     (!heavy || allowsHeavyScene(tier, reducedMotion));
 
-  const shouldMount = permitted && near && Scene !== undefined;
+  const quiet = useQuietOnce(permitted && near && Scene !== undefined);
+  const shouldMount = permitted && near && quiet && Scene !== undefined;
   const showScene = shouldMount && sceneReady;
 
   // The scene preloaded inside a hidden container, so anything it pinned was

@@ -1060,3 +1060,129 @@ body::after {
 :is(h1, h2, h3):has(.mark-pill) {
   line-height: 1.18;
 }
+
+/* ---------------------------------------------------------------------------
+   Aurora (components/chrome/Aurora.tsx). Off unless a theme sets `--aura`.
+   ------------------------------------------------------------------------- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.aurora__blob {
+  position: absolute;
+  display: block;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--aura, transparent) 0%, transparent 62%);
+  will-change: transform;
+}
+
+.aurora__blob--a {
+  top: -34vmax;
+  left: -22vmax;
+}
+
+.aurora__blob--b {
+  top: 18vmax;
+  right: -30vmax;
+  background: radial-gradient(circle at 50% 50%, var(--aura-2, var(--aura, transparent)) 0%, transparent 62%);
+}
+
+.aurora__blob--c {
+  bottom: -40vmax;
+  left: 24vmax;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora__blob--a {
+    animation: aura-a 42s ease-in-out infinite alternate;
+  }
+  .aurora__blob--b {
+    animation: aura-b 55s ease-in-out infinite alternate;
+  }
+  .aurora__blob--c {
+    animation: aura-c 68s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes aura-a {
+  to {
+    transform: translate3d(18vmax, 10vmax, 0) scale(1.18);
+  }
+}
+@keyframes aura-b {
+  to {
+    transform: translate3d(-16vmax, -12vmax, 0) scale(0.86);
+  }
+}
+@keyframes aura-c {
+  to {
+    transform: translate3d(12vmax, -18vmax, 0) scale(1.24);
+  }
+}
+
+/* Per-theme opt-in. Only the dark themes: on paper this reads as a stain. */
+.theme-aether {
+  --aura: oklch(0.55 0.15 165 / 0.3);
+  --aura-2: oklch(0.45 0.13 250 / 0.28);
+}
+.theme-monolith {
+  --aura: oklch(0.52 0.09 70 / 0.34);
+  --aura-2: oklch(0.42 0.06 40 / 0.3);
+}
+.theme-halcyon {
+  --aura: oklch(0.55 0.15 205 / 0.32);
+  --aura-2: oklch(0.42 0.16 285 / 0.3);
+}
+.theme-table {
+  --aura: oklch(0.5 0.13 45 / 0.3);
+  --aura-2: oklch(0.4 0.1 20 / 0.26);
+}
+.theme-cadence {
+  /* Lime over near-black at any real strength turns the whole page olive, so
+     the dominant wash here is the cold blue and the accent only glances off
+     one corner. */
+  --aura: oklch(0.42 0.08 255 / 0.34);
+  --aura-2: oklch(0.55 0.15 110 / 0.13);
+}
+.theme-nocturne {
+  --aura: oklch(0.5 0.19 350 / 0.3);
+  --aura-2: oklch(0.4 0.14 290 / 0.32);
+}
+
+/* ---------------------------------------------------------------------------
+   Halcyon — the wait chart. Bars grow from a left origin as the row arrives.
+   `scaleX`, never `width`. Server state is the full-length bar, so no
+   timeline support, reduced motion and no JavaScript all show the finished
+   chart with every figure beside it.
+   ------------------------------------------------------------------------- */
+.wait-bar {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--wait, 1));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wait-bar {
+      animation: wait-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 26%;
+    }
+  }
+}
+
+@keyframes wait-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--wait, 1));
+  }
+}

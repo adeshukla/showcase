@@ -66,6 +66,20 @@ export interface Experience {
   /** One paragraph the page slows down for, resolved word by word as the
    *  reader scrolls through it. See `Vertical.statement`. */
   readonly statement?: string;
+  /** Present only on /halcyon: the pipeline's median run, broken into the
+   *  stages that make it up, drawn as bars. */
+  readonly waits?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly total: string;
+    readonly bars: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly detail: string;
+      readonly seconds: number;
+      readonly blocking: boolean;
+    }[];
+  };
   /** Absent until the route's imagery is sourced (P1-09); the hub falls back
    *  to a themed card. */
   readonly poster?: Poster;

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { walkTo } from './settle';
 
 /**
  * The site chrome: the curtain, the cursor and the grain.
@@ -226,15 +227,16 @@ test('every capacity bar is drawn to its own figure', async ({ page }) => {
 test('every sparkline is one unbroken line, not a dashed one', async ({ page }) => {
   await page.goto('/ledgerly');
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += 400) {
-      window.scrollTo(0, y);
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    }
+  // To the foot, then back to the tiles. Walking part way and stopping leaves
+  // a scroll-driven animation mid-range, which reads as a half-drawn chart —
+  // the same trap the wait chart's test fell into.
+  await walkTo(page, 10_000_000);
+  await page.waitForTimeout(400);
+  const tiles = await page.evaluate(() => {
+    const el = document.querySelector('.spark-tile');
+    return el ? el.getBoundingClientRect().top + window.scrollY : 0;
   });
-  await page.evaluate(() => {
-    document.querySelector('.spark-tile')?.scrollIntoView();
-  });
+  await walkTo(page, tiles + 400);
   await page.waitForTimeout(700);
 
   const lines = await page.evaluate(() =>
@@ -348,4 +350,47 @@ test.describe('the statement paragraph', () => {
     expect(all.length).toBeGreaterThan(10);
     expect(Math.min(...all)).toBe(1);
   });
+});
+
+test('the wait chart draws every bar to its own figure', async ({ page }) => {
+  await page.goto('/halcyon');
+  await page.evaluate(() => document.fonts.ready);
+  // Scrolled past the *bottom* of the chart, not to its heading: the six rows
+  // are taller than a viewport, so stopping at the top leaves the last bars
+  // still at scaleX(0) and the assertion reads that as a chart that disagrees
+  // with its own data.
+  // To the foot of the page. Measuring the chart's offset first and walking
+  // to that was wrong twice over: the offset is taken before the lazily
+  // mounted scenes above it have claimed their height, so the chart is a
+  // couple of thousand pixels lower by the time the walk finishes, and bars
+  // still below the fold are *correctly* at scaleX(0). At the bottom, every
+  // bar is unambiguously past its range.
+  await walkTo(page, 10_000_000);
+  await page.waitForTimeout(700);
+
+  const bars = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.wait-bar')].map((el) => ({
+      want: Number(el.style.getPropertyValue('--wait')),
+      got: new DOMMatrixReadOnly(getComputedStyle(el).transform).a,
+    })),
+  );
+
+  expect(bars.length).toBe(6);
+  // A chart that disagrees with the number printed beside it is worse than no
+  // chart, so the bar's scale is asserted against its own data.
+  for (const bar of bars) expect(Math.abs(bar.got - bar.want)).toBeLessThan(0.03);
+  // And the queue really is the longest one: that is the argument.
+  expect(Math.max(...bars.map((b) => b.want))).toBe(bars[0]!.want);
+});
+
+test('the aurora is behind the content, not over it', async ({ page }) => {
+  await page.goto('/halcyon');
+  const aurora = page.locator('.aurora');
+  await expect(aurora).toHaveCount(1);
+  expect(await aurora.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+
+  // A fixed full-viewport layer that captures clicks breaks every page it is
+  // on, so this is proved with a real click rather than a computed style.
+  await page.getByRole('link', { name: /motion lab/i }).first().click();
+  await expect(page).toHaveURL(/\/$/);
 });

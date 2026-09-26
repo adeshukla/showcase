@@ -1622,3 +1622,96 @@ problem is the rhythm rather than the repertoire.
    `animation-timeline: view()` inactive and renders it at its *start*
    keyframe. A whole audit was spent on a hub that appeared to have three blank
    sections and did not. `scripts/sweep.mjs` scrolls and shoots instead.
+
+---
+
+## 2026-09-26 — Why two pages worked and eleven did not
+
+**Context:** "apart from the restaurant and the chair page nothing attracts me."
+That is a precise piece of feedback and it has a single structural answer.
+
+`/table` and `/offcut` carry a substantial photograph on nearly every screen,
+run to both edges, and put large type over it. Every other page put a small
+element in the middle of a large flat field. A flat field with something small
+in it does not read as restraint, it reads as unfinished — and no amount of
+per-page technique fixes it, because the problem is the proportion of the page
+that is doing something, not the repertoire.
+
+`/halcyon` was the clearest case: three consecutive screens of black with a
+diagram in them that was 12% of the width of its own canvas.
+
+### Aurora
+
+Three very large soft radial gradients drifting behind the content of the dark
+themes. A Server Component, no JavaScript, and no `filter: blur()` — a blurred
+full-viewport element is re-rasterised every frame it moves, which is the
+category of thing that made the hub drop frames in the first place. A radial
+gradient is soft already and paints once.
+
+`--aura` is transparent by default and set per theme, so a theme opts in. The
+light themes are untouched: on paper this reads as a stain. `/cadence`'s first
+attempt used its lime accent as the dominant wash and turned the whole page
+olive; the wash there is the cold blue and the lime only glances one corner.
+
+### Scale
+
+- `/halcyon`'s pipeline canvas went from 900×340 to 820×420 with nodes at 166px
+  instead of 110. A 2.6:1 canvas at container width is a third of a
+  viewport-tall pinned stage, so the stage was mostly air.
+- `/cadence`'s four plates left the centred container and run to both edges.
+
+### A new section, and it is the page's own argument
+
+`/halcyon` now has **WaitChart**: the median pipeline's nineteen minutes drawn
+as six bars, with the queue — the longest bar, and the only one that is not
+work — in the accent. The page's entire argument was "which single edge in
+that diagram is the reason your deploys take nineteen minutes", and it made
+that argument only in prose. A proportion is not something anyone can picture
+from a number.
+
+`scaleX` from a left origin, native scroll-driven, no JavaScript. The first
+version tinted the blocking row at 22% and axe failed the page: the muted
+detail text over that tint measured 3.76:1. The tint is 14% and the blocking
+row's detail is full foreground, which it should have been anyway.
+
+### The rest of the lag, and one trade-off that took four attempts
+
+`scripts/jank.mjs` again, at 4× CPU, frames over 50ms out of 225:
+
+| route | before | after |
+|---|---|---|
+| `/` | 62 (worst 1325ms) | 0 |
+| `/tidepool` | 21–53 | 0 |
+| `/monolith` | worst **4104ms** | worst 150–470ms |
+| `/aether` | 21 | 12–16 |
+
+**`/monolith`'s four-second freeze** is a WebGL scene compiling its shaders and
+uploading its geometry on the frame it first renders. Nothing makes that cheap;
+what can be chosen is *when*. `SceneMount` already starts loading two viewports
+early, so there is nearly always a pause before the reader arrives — it now
+waits for one. A freeze during a pause is invisible where the same freeze
+mid-scroll is the entire complaint. The ceiling means a reader who never stops
+still gets the scene.
+
+**The decode politeness fought the scrub quality, and I got it wrong twice.**
+Making `CanvasSequence`'s fill-in pass wait for a quiet moment took `/aether`
+from 51 dropped frames to 4 — and starved it enough that a phone scrubbing the
+whole scene in one gesture saw seven distinct frames where the gate demands
+ten. Relaxing the politeness put `/aether` straight back to 22.
+
+They were only in tension because the scrub was depending on the *fill-in* pass
+to look continuous. The greedy first pass is now every fifth frame rather than
+every eighth, with concurrency bounded at six — `Promise.all` over thirty
+fetch-and-decodes is its own stall, on the phone this is meant to help — and
+the fill-in can then be as unhurried as it likes. Mobile passes; `/aether` sits
+at 12–16, which is not zero and is honest: it has more frames than `/tidepool`
+and there is simply more to decode.
+
+### Two test traps, both the same shape
+
+A scroll-driven animation sampled from a scroll position that was measured
+*before* the page finished settling reads as an animation that does not exist.
+Both the wait chart and the sparklines failed that way, and Lenis compounds it
+by animating `window.scrollTo`, so a single five-thousand-pixel jump is a
+request rather than a move. `walkTo()` in `tests/settle.ts` steps there in
+viewport-sized hops and clamps to the foot of a document that is still growing.

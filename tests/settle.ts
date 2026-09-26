@@ -79,3 +79,35 @@ export async function wheelAndPaint(page: Page, dy: number): Promise<void> {
       }),
   );
 }
+
+/**
+ * Scroll to a document position and actually arrive there.
+ *
+ * Lenis animates `window.scrollTo`, so a single long jump is a request rather
+ * than a move: a test that jumped five thousand pixels and waited a second was
+ * still near where it started, and read the chart it was trying to measure as
+ * undrawn. Stepping there in viewport-sized hops lets the smoothing keep up.
+ */
+export async function walkTo(page: Page, y: number): Promise<void> {
+  await page.evaluate(async (wanted) => {
+    const step = Math.max(200, window.innerHeight * 0.75);
+    // Clamped, and re-clamped every step: the document grows as lazily
+    // mounted scenes claim their height, and `Infinity` (or a very large
+    // number) must mean "the foot of the page" rather than eighteen thousand
+    // iterations of nothing.
+    const floor = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let at = window.scrollY;
+    for (let guard = 0; guard < 400; guard += 1) {
+      const target = Math.min(wanted, floor());
+      if (Math.abs(target - at) <= step) {
+        window.scrollTo(0, target);
+        break;
+      }
+      at += Math.sign(target - at) * step;
+      window.scrollTo(0, at);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }, y);
+}
