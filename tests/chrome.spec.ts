@@ -14,77 +14,12 @@ import { walkTo } from './settle';
  * (CLAUDE.md §5: verify motion by sampling it, not by checking it exists).
  */
 
-test.describe('the curtain', () => {
-  test('actually travels, rather than cutting to its end state', async ({ page }) => {
-    // `domcontentloaded`, not `commit`: a render-blocking stylesheet has
-    // landed by DCL but not by commit, and before it lands `.curtain` is an
-    // unstyled zero-height block in normal flow — which is what a first pass
-    // of this test was measuring, and why it read a bottom edge of 26px on a
-    // 720px viewport. It is also early enough that an 820ms animation has
-    // barely started.
-    await page.goto('/nocturne', { waitUntil: 'domcontentloaded' });
-
-    const tops = await page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const seen: number[] = [];
-          const started = performance.now();
-          const sample = () => {
-            const el = document.querySelector('.curtain');
-            if (el) seen.push(Math.round(el.getBoundingClientRect().top));
-            // Generous, because the animation does not begin until the first
-            // paint and the first paint waits on hydration — roughly a second
-            // on this machine. A 500ms window sampled the panel before it had
-            // started and called it motionless.
-            if (performance.now() - started > 2500) {
-              resolve(seen);
-              return;
-            }
-            requestAnimationFrame(sample);
-          };
-          requestAnimationFrame(sample);
-        }),
-    );
-
-    const distinct = new Set(tops);
-    expect(distinct.size, `the curtain held one position: ${[...distinct].join(', ')}`).toBeGreaterThan(2);
-  });
-
-  test('clears itself and never intercepts a pointer', async ({ page }) => {
-    await page.goto('/nocturne');
-    const curtain = page.locator('.curtain');
-
-    // Its *bottom edge*, not its height: a translated element keeps its size,
-    // so `height` is 720 whether the curtain is covering the page or parked
-    // above it.
-    await expect
-      .poll(
-        async () => curtain.evaluate((el) => Math.round(el.getBoundingClientRect().bottom)),
-        { timeout: 4000 },
-      )
-      .toBeLessThanOrEqual(1);
-
-    expect(await curtain.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
-  });
-
-  test('never animates for a reader who asked for stillness', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/nocturne');
-
-    const state = await page.evaluate(() => {
-      const el = document.querySelector('.curtain');
-      if (!el) return null;
-      return {
-        animation: getComputedStyle(el).animationName,
-        bottom: Math.round(el.getBoundingClientRect().bottom),
-      };
-    });
-
-    expect(state?.animation).toBe('none');
-    // Its resting transform is already off-screen, so it is never seen at all.
-    expect(state?.bottom).toBeLessThanOrEqual(1);
-  });
-});
+/*
+ * The curtain's tests were here. It is gone: its panel was the page's own
+ * background sliding over the page, so the only thing it rendered was the
+ * hairline on its bottom edge sweeping up the screen on every load.
+ * docs/DECISIONS.md, 2026-09-27.
+ */
 
 test.describe('the cursor', () => {
   test('trails the pointer over several frames', async ({ page }) => {
@@ -457,4 +392,46 @@ test('no page asks for a weight its display face cannot supply', async ({ page }
   }
 
   expect(bad).toEqual([]);
+});
+
+test('the hub index dims siblings without dropping below AA', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    const el = document.querySelector('#index-heading');
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 60);
+  });
+  await page.waitForTimeout(500);
+
+  const ratio = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll<HTMLElement>('.hub-index__row a')];
+    const first = rows[0];
+    if (!first) return null;
+    // React derives enter/leave from `pointerover`, which has to bubble.
+    first.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+
+    const other = document.querySelectorAll<HTMLElement>('.hub-index__row[data-on="0"] .hub-index__name')[0];
+    if (!other) return null;
+    const alpha = Number(getComputedStyle(other).opacity);
+    const rgb = (value: string) => value.match(/\d+/g)!.slice(0, 3).map(Number);
+    const [fr, fg, fb] = rgb(getComputedStyle(other).color) as [number, number, number];
+    const [br, bg, bb] = rgb(getComputedStyle(document.body).backgroundColor) as [number, number, number];
+    const over = (f: number, b: number) => f * alpha + b * (1 - alpha);
+    const lum = (r: number, g: number, b: number) => {
+      const c = [r, g, b].map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      }) as [number, number, number];
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const a = lum(over(fr, br), over(fg, bg), over(fb, bb));
+    const b2 = lum(br, bg, bb);
+    return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05);
+  });
+
+  // The names are display sized, so WCAG's large-text 3:1 applies. This is
+  // the fourth place on this project where opacity has been used to express
+  // state; the first three all shipped below the threshold.
+  expect(ratio).not.toBeNull();
+  expect(ratio!).toBeGreaterThanOrEqual(3);
 });

@@ -757,47 +757,6 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The load / route transition. Pure CSS with `forwards`, so it clears itself
-   even if the JavaScript never arrives — a curtain that needs JS to leave is a
-   blank page for anyone whose bundle fails. Transform only. */
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-  background: var(--bg);
-  transform: translateY(-101%);
-}
-
-.curtain::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 1px;
-  background: var(--accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* `ease-out-expo`, not the quint in-out that reads better as a gesture: an
-     in-out curve holds the panel over the content for its first third, and
-     measured from first paint that is ~270ms of a page the reader cannot see.
-     Out-expo clears 70% of the screen in the first 200ms and spends the rest
-     on the polish, which keeps the transition and gives the content back
-     almost immediately. */
-  .curtain {
-    animation: curtain-rise 760ms var(--ease-out-expo) forwards;
-  }
-}
-
-@keyframes curtain-rise {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-101%);
-  }
-}
-
 /* The cursor. A ring that trails the pointer and opens over anything you can
    act on. Mounted only under `(hover: hover) and (pointer: fine)` and only
    when motion is allowed, so it never exists on a phone and never exists for a
@@ -1462,5 +1421,50 @@ body::after {
   }
   to {
     clip-path: inset(0 -2% 0 0);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The hub's index (app/(hub)/HubIndex.tsx). A list of twelve; pointing at one
+   brings up that page's own work beside the cursor and takes the others back.
+   ------------------------------------------------------------------------- */
+.hub-index__float {
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out-expo);
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.65);
+}
+
+.hub-index__float[data-shown='1'] {
+  opacity: 1;
+}
+
+/* Inline thumbnails are the *default*, and the hovering pointer is what takes
+   them away. A phone gets the pictures; a desktop gets them beside the cursor
+   where they do not push the list apart. */
+@media (hover: hover) and (pointer: fine) {
+  .hub-index__inline {
+    display: none;
+  }
+
+  .hub-index[data-lit='1'] .hub-index__row[data-on='0'] .hub-index__name {
+    opacity: 0.42;
+  }
+
+  .hub-index__row .hub-index__name {
+    transition:
+      opacity var(--dur-fast) linear,
+      transform var(--dur-base) var(--ease-out-expo);
+  }
+
+  .hub-index__row[data-on='1'] .hub-index__name {
+    transform: translateX(clamp(0.5rem, 1.4vw, 1.4rem));
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-index__row .hub-index__name,
+  .hub-index__float {
+    transition: none;
   }
 }

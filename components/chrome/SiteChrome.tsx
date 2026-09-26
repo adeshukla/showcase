@@ -1,12 +1,17 @@
 'use client';
 
 /**
- * SiteChrome — the curtain and the cursor, on every route.
- * Owner: one rAF entry for the cursor; the curtain is CSS and owns nothing.
- * Reduced motion: neither exists. The curtain's animation is inside a
- *   `no-preference` query and its resting state is already off-screen, so it is
- *   never seen; the cursor is not mounted at all.
- * Coarse pointer / no JS: no cursor. The curtain still plays, from CSS alone.
+ * SiteChrome — the cursor, on every route.
+ * Owner: one rAF entry for the cursor.
+ * Reduced motion: not mounted.
+ * Coarse pointer / no JS: not mounted.
+ *
+ * **There was a page-load curtain here and it has been removed.** Its panel
+ * was `var(--bg)` sliding up over a page that is also `var(--bg)`, so the only
+ * thing it ever actually rendered was the accent hairline on its own bottom
+ * edge, travelling up the screen on every load and every navigation. A
+ * transition whose sole visible output is its own artefact is not a
+ * transition. docs/DECISIONS.md, 2026-09-27.
  *
  * **Why this is chrome and not a page component.** Every page here had its own
  * technique and the site as a whole still read as a stack of documents, because
@@ -16,7 +21,6 @@
  * none. docs/DECISIONS.md, 2026-09-26.
  */
 
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { register } from '@/lib/perf/raf-governor';
 import { useMotionState } from '@/lib/motion/provider';
@@ -82,7 +86,6 @@ function Cursor() {
 }
 
 export default function SiteChrome() {
-  const pathname = usePathname();
   const { reducedMotion, tier, ready } = useMotionState();
   const [fine, setFine] = useState(false);
 
@@ -99,8 +102,6 @@ export default function SiteChrome() {
 
   return (
     <>
-      {/* Keyed on the route so it replays on navigation, not only on load. */}
-      <div key={pathname} className="curtain" aria-hidden="true" />
       {ready && fine && !reducedMotion && tier !== 'low' ? <Cursor /> : null}
     </>
   );

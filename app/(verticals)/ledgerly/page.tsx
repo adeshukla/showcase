@@ -8,6 +8,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 import { ledgerly } from '@/content/verticals/ledgerly';
 import { stripMarks } from '@/lib/utils/marks';
 import CashFlow from '@/app/(verticals)/ledgerly/CashFlow';
+import TiltCard from '@/components/primitives/TiltCard';
 
 export const metadata = buildMetadata({
   title: ledgerly.meta.title,
@@ -115,7 +116,7 @@ export default function LedgerlyPage() {
         >
           {/* Four outcome numbers. */}
           {stats.items.slice(0, 4).map((stat) => (
-            <div
+            <TiltCard
               key={stat.label}
               className="spark-tile flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--rule)] bg-[var(--bg-raised)] p-5"
             >
@@ -132,7 +133,7 @@ export default function LedgerlyPage() {
                 />
               ) : null}
               <p className="mt-3 text-[length:var(--text-xs)] text-[var(--muted)]">{stat.label}</p>
-            </div>
+            </TiltCard>
           ))}
 
           {/* Five capabilities; the first is the big one. */}

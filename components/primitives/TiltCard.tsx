@@ -20,8 +20,16 @@
  *      plane is what makes these feel cheap; keeping it in the plane makes the
  *      card read as a solid object rather than as layers on a parallax.
  *
- * `transform-style: preserve-3d` is on the card, so the highlight sits *on* the
- * surface and rotates with it rather than floating above.
+ * **Why there is no `will-change` and no `preserve-3d` here.** Both promote
+ * the card to its own compositor layer, and a promoted layer is rasterised
+ * *once* at its untransformed size and then resampled by the GPU for every
+ * frame of the rotation — which is precisely why text and one-pixel borders go
+ * soft on every tilt card on the internet. Without them the browser
+ * re-rasterises as the transform changes: crisp type, clean edges, and a
+ * little more paint work on a handful of cards under a pointer, which is
+ * affordable. The tilt is 4 degrees rather than 6 for the same reason — the
+ * softness a 3D rotation cannot avoid scales with the angle.
+ * docs/DECISIONS.md, 2026-09-27.
  */
 
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
@@ -34,7 +42,7 @@ export interface TiltCardProps {
   className?: string;
 }
 
-export default function TiltCard({ children, tilt = 6, className }: TiltCardProps) {
+export default function TiltCard({ children, tilt = 4, className }: TiltCardProps) {
   const root = useRef<HTMLDivElement>(null);
   const { reducedMotion, tier, ready } = useMotionState();
 
@@ -83,9 +91,7 @@ export default function TiltCard({ children, tilt = 6, className }: TiltCardProp
       style={
         enabled
           ? {
-              transformStyle: 'preserve-3d',
               transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
-              willChange: 'transform',
             }
           : undefined
       }

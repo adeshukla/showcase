@@ -1977,3 +1977,49 @@ threshold applies; the moment one was set smaller — Keystone's pull-quote — 
 because that is the one that has to hold.
 
 221 tests green.
+
+---
+
+## 2026-09-27 — The hub becomes an index, and the curtain goes
+
+**1. The line that swept up the screen on every load was the curtain.** Its
+panel was `var(--bg)` translating up over a page that is also `var(--bg)`, so
+the only thing it ever rendered was the accent hairline on its own bottom edge.
+A transition whose sole visible output is its own artefact is not a transition.
+Deleted, with its three tests.
+
+**2. The blurry card.** `will-change: transform` and `transform-style:
+preserve-3d` both promote an element to its own compositor layer, and a
+promoted layer is rasterised **once** at its untransformed size and then
+resampled by the GPU for every frame of the rotation. That is why text and
+one-pixel borders go soft on every tilt card on the internet, and it was why
+they went soft here. Both removed: the browser re-rasterises as the transform
+changes, which costs a little paint on a handful of cards under a pointer and
+is worth it. The tilt is 4° rather than 6° for the same reason — the softness a
+3D rotation cannot avoid scales with the angle. `TiltCard` now lives on
+`/ledgerly`'s bento, the one grid of cards still worth tilting.
+
+**3. The hub.** It had a grid of five and a grid of seven, both the same card:
+two thirds of the repetition on the one page whose entire job is to show range.
+Both are gone, replaced by a single index of twelve set large, where pointing
+at a line brings that page's own work up beside the cursor and takes the others
+back. It is a shape that appears nowhere else on the site.
+
+The previews are screenshots of each page's **signature**, not of its hero.
+Twelve pictures of twelve headings would tell a visitor nothing; a picture of
+the roast, the clock, the cash-flow curve and the poster wall is the argument
+the hub is trying to make. `scripts/hub-previews.mjs` regenerates them from the
+running site — so they can go stale, and the credits entry says to re-run it.
+
+A touch device has no cursor for a preview to follow, so it gets the same
+twelve pictures **inline**. That is the default state; hiding them is what the
+hover query does. `tests/hub-touch.spec.ts` exists as its own file because a
+device profile cannot be `test.use`d inside a `describe` — it forces a new
+worker — and building the context by hand inside a test launches a whole extra
+browser, which timed out under six parallel workers while passing alone.
+
+**A fourth guard on opacity-as-state.** The dimmed sibling names are now
+checked for AA contrast at their display size. Of the first four times I
+reached for opacity to express state on this project, three shipped below the
+threshold and axe caught them: `ScrubText` at 0.2, the cash-flow chips at 0.38,
+and the statement floor again at 0.56 once it was set below large-text size.
