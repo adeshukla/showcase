@@ -8,6 +8,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 import { ledgerly } from '@/content/verticals/ledgerly';
 import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
+import CashFlow from '@/app/(verticals)/ledgerly/CashFlow';
 
 export const metadata = buildMetadata({
   title: ledgerly.meta.title,
@@ -72,6 +73,26 @@ export default function LedgerlyPage() {
 
       {/* 2. The signature. */}
       <UiAssembly />
+
+      {ledgerly.cashflow ? (
+        <section
+          aria-labelledby="cashflow-heading"
+          className="mx-auto max-w-[76rem] px-[var(--spacing-gutter)] py-[clamp(3rem,8vh,5rem)]"
+        >
+          <Eyebrow>Forecast</Eyebrow>
+          <h2 id="cashflow-heading" className="mt-6 max-w-[22ch] text-[length:var(--text-2xl)]">
+            {ledgerly.cashflow.heading}
+          </h2>
+          <p className="prose-measure mt-5 text-[var(--muted)]">{ledgerly.cashflow.body}</p>
+
+          <CashFlow
+            opening={ledgerly.cashflow.opening}
+            perDay={ledgerly.cashflow.perDay}
+            days={ledgerly.cashflow.days}
+            invoices={ledgerly.cashflow.invoices}
+          />
+        </section>
+      ) : null}
 
       {/* 3. The bento. One grid; the tiles do the work that four sections used
           to do. Sizes are deliberately uneven — a grid of equal boxes is just a

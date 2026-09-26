@@ -223,6 +223,25 @@ export interface Vertical {
   readonly posters?: readonly GigPoster[];
   /** Present only on /meridian. */
   readonly legs?: readonly RouteLeg[];
+  /** Present only on /ledgerly. */
+  readonly cashflow?: {
+    readonly heading: string;
+    readonly body: string;
+    /** Balance on day zero, in pounds. */
+    readonly opening: number;
+    /** Fixed outgoings per day, in pounds. */
+    readonly perDay: number;
+    readonly days: number;
+    readonly invoices: readonly {
+      readonly id: string;
+      readonly client: string;
+      readonly amount: number;
+      readonly sent: number;
+      readonly due: number;
+      /** Null means it is still unpaid on the last day. */
+      readonly paid: number | null;
+    }[];
+  };
 }
 
 /**

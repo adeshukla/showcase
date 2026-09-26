@@ -1808,3 +1808,77 @@ sequence frames than any other route and there is simply more to decode.
 no GPU and compiles shaders on the CPU through SwiftShader; on real hardware
 this is a fraction of that, and it is measured here as a worst case rather than
 as what a visitor sees.
+
+---
+
+## 2026-09-26 — Two more instruments: the roast, and the quarter
+
+Following the /meridian entry above. Same question asked of each page: **what
+does this business sell that only motion can explain?** Same engine —
+`StickyStage`, one scalar from the scroll, several outputs written by one
+callback — and deliberately no shared *appearance*, because a shared appearance
+is how the site converged in the first place.
+
+### /tidepool — the scroll is the roast
+
+A roast log is five rows in a table, and the rows are not the point: the shape
+between them is. Coffee gets *colder* for ninety seconds before it starts
+getting hotter. It is green for a third of the time and only turns in the last
+two minutes. First crack is an event that happens to you, not a row in a list.
+A roaster knows this from standing in front of a drum for twelve minutes; this
+is those twelve minutes at the speed of a scroll.
+
+Driven by seconds-into-the-roast: the bean's colour interpolates through six
+sampled stops, it swells as first crack approaches, the temperature and clock
+count, the phase and its explanation change, and the curve fills in behind.
+
+### /ledgerly — the scroll is a quarter of trading
+
+Ledgerly's pitch is one sentence: *it tells you which week you run short,
+before you get there*. Every invoicing tool charts what already happened; a
+forecast is a different thing and the difference is temporal, so the argument
+is made by putting the reader inside ninety days and letting them watch the
+balance fall while one client sits on four thousand pounds.
+
+**The curve is derived from the invoice list**, not authored beside it — a
+chart that can disagree with the table under it is worse than no chart. Move a
+payment date in `content/` and the trough moves with it. The shortfall day, the
+lowest balance and the invoice everyone is waiting on are all computed, and a
+test asserts the data still produces a shortfall at all, so a copy edit that
+quietly removes the argument fails in CI rather than on the page.
+
+The warning line reads as a **forecast** before the day arrives and as a fact
+after it. Showing it only once the balance has already gone negative is
+precisely the thing this page exists to argue against, and both phrasings are
+in the HTML so a reader with no JavaScript gets the forecast — the useful half.
+
+### The same two mistakes, again
+
+1. **Dimming to show state failed contrast.** The "not yet sent" chips were
+   `opacity: 0.38` and measured 1.78:1. That is the third time on this project
+   that opacity has been reached for as a state and axe has caught it. Pending
+   now looks pending with a *dashed border* and a readable colour. Opacity is
+   not a state; it is a way of making text unreadable.
+2. **Two inline spans that wrap overlap each other.** An inline box broken
+   across two lines reports a bounding rect covering both, so the alert's
+   forecast and its blocker line genuinely overlapped at 390px. Each is a
+   block now. Same failure as the hyphenated word in `ScrubText`, and the
+   layout suite caught both.
+
+**Measured:** `/ledgerly` 0 frames over 50ms, LCP 1120ms, CLS 0. `/tidepool` 1
+frame over 50ms, LCP 1376ms, CLS 0.0001. 219 tests green, twice.
+
+### What is left, and the shape of it
+
+Five of thirteen pages now carry an argument rather than an effect: `/table`
+and `/offcut` through photography, `/meridian`, `/tidepool` and `/ledgerly`
+through an instrument. The remaining eight each need the same question answered
+before any code is written:
+
+- `/halcyon` — the pipeline actually running, not a diagram of one
+- `/cadence` — a week of the timetable filling up
+- `/keystone` — walking the house room by room, area accumulating
+- `/nocturne` — one night, doors to curfew
+- `/aether`, `/monolith`, `/verso` — the scrub, the clock and the specimen are
+  already the argument; their *supporting* sections are the static ones
+- `/` — the hub is a list of the twelve, and should probably behave like one

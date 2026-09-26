@@ -7,7 +7,6 @@ import Eyebrow from '@/components/ui/Eyebrow';
 import Plate from '@/components/ui/Plate';
 import ConceptCta from '@/components/ui/ConceptCta';
 import Reveal from '@/components/primitives/Reveal';
-import RoastCurve from '@/app/(experiences)/tidepool/RoastCurve';
 import JourneyTrack from '@/app/(experiences)/tidepool/scenes/JourneyTrack';
 import SceneMount from '@/components/scenes/SceneMount';
 import Parallax from '@/components/primitives/Parallax';
@@ -17,6 +16,7 @@ import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
 import FlavourWheel from '@/app/(experiences)/tidepool/FlavourWheel';
 import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
+import RoastScene from '@/app/(experiences)/tidepool/RoastScene';
 
 export const metadata = buildMetadata({
   title: tidepool.meta.title,
@@ -151,10 +151,7 @@ export default function TidepoolPage() {
         </h2>
         <p className="prose-measure mt-6 text-[var(--muted)]">{curve.body}</p>
 
-        <Reveal variant="draw" className="mt-12 overflow-x-auto">
-          <RoastCurve points={curve.points} />
-        </Reveal>
-
+        <RoastScene points={curve.points}>
         <table className="mt-10 w-full border-collapse text-left">
           <caption className="sr-only">Roast log for Huila washed, batch 219</caption>
           <thead>
@@ -182,6 +179,7 @@ export default function TidepoolPage() {
             ))}
           </tbody>
         </table>
+        </RoastScene>
       </Section>
 
       {/* 4. The range — filtering re-flows the grid with a native FLIP. */}

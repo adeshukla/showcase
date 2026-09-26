@@ -108,6 +108,28 @@ export const ledgerly = {
       { value: '0', unit: '', label: 'Per-user charges, ever' },
     ],
   },
+  /** Ninety days of one small studio's ledger, as a scene rather than a
+   *  screenshot (./CashFlow.tsx). The balance curve is *derived* from these
+   *  invoices and the daily outgoings, so the chart and the list cannot
+   *  disagree with each other. `paid: null` is still out at day ninety. */
+  cashflow: {
+    heading: 'The week you run short, ninety days early',
+    body: 'One real shape of a small studio’s year: nine invoices, a fixed monthly cost, and one client who pays nine days late. Scroll through the quarter and watch the balance. Every invoicing tool can tell you what has happened. The number that changes a decision is the one further down this page, and it is a forecast, not a report.',
+    opening: 6200,
+    perDay: 240,
+    days: 90,
+    invoices: [
+      { id: 'i1', client: 'Harker & Sons', amount: 2400, sent: 2, due: 32, paid: 12 },
+      { id: 'i2', client: 'Meridian Fields', amount: 1850, sent: 5, due: 35, paid: 19 },
+      { id: 'i3', client: 'Onward Studio', amount: 3200, sent: 14, due: 44, paid: 28 },
+      { id: 'i4', client: 'Pike Lane', amount: 980, sent: 21, due: 51, paid: 34 },
+      { id: 'i5', client: 'Tarn & Co', amount: 1340, sent: 27, due: 57, paid: 41 },
+      { id: 'i6', client: 'Brightwater', amount: 4100, sent: 33, due: 63, paid: 72 },
+      { id: 'i7', client: 'Calder Group', amount: 2600, sent: 58, due: 88, paid: null },
+      { id: 'i8', client: 'Ings Works', amount: 1120, sent: 70, due: 100, paid: null },
+      { id: 'i9', client: 'Sowerby Ltd', amount: 3450, sent: 79, due: 109, paid: null },
+    ],
+  },
   rows: {
     heading: 'Pricing',
     body: 'Three plans, priced on invoices sent rather than seats, because charging per user punishes the customer for giving their bookkeeper access. The whole table is text — no image, no "contact us" hiding the number.',

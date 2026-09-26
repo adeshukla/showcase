@@ -1204,3 +1204,72 @@ body::after {
   background: var(--bg);
   color: var(--fg);
 }
+
+/* ---------------------------------------------------------------------------
+   Ledgerly — the cash-flow scene (app/(verticals)/ledgerly/CashFlow.tsx).
+   One shortfall colour, defined once, used by the chart's shading, the marker,
+   the balance readout and the overdue chips, so "you are short" is a single
+   visual idea rather than four unrelated reds.
+   ------------------------------------------------------------------------- */
+.cash {
+  --cash-short: oklch(0.55 0.19 25);
+  --cash-paid: oklch(0.5 0.13 155);
+}
+
+.cash-balance[data-short='1'] {
+  color: var(--cash-short);
+}
+
+.cash-chip {
+  border-color: var(--rule);
+  color: var(--muted);
+  border-style: solid;
+  transition:
+    color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear;
+}
+
+.cash-chip[data-state='waiting'] {
+  /* A dashed edge, not an opacity. Fading a chip to 0.38 measured 1.78:1
+     against the page — the same mistake the scrub paragraph made, and axe
+     caught this one within the hour too. "Not yet sent" should look pending,
+     and pending is a dashed border; it must not look *unreadable*. */
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.cash-chip[data-state='sent'] {
+  color: var(--fg);
+  border-color: var(--rule);
+}
+
+.cash-chip[data-state='overdue'] {
+  color: var(--cash-short);
+  border-color: var(--cash-short);
+}
+
+.cash-chip[data-state='paid'] {
+  color: var(--cash-paid);
+  border-color: var(--cash-paid);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cash-chip {
+    transition: none;
+  }
+}
+
+/* The shortfall line reads as a forecast before the day arrives and as a fact
+   after it. Both phrasings ship in the HTML; only which one is shown changes,
+   so a reader with no JavaScript gets the forecast — the useful half. */
+.cash-alert__now {
+  display: none;
+}
+
+.cash-alert[data-now='1'] .cash-alert__ahead {
+  display: none;
+}
+
+.cash-alert[data-now='1'] .cash-alert__now {
+  display: block;
+}
