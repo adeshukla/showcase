@@ -14,7 +14,7 @@ import Reveal from '@/components/primitives/Reveal';
 import SceneMount from '@/components/scenes/SceneMount';
 import ExplodedView from '@/app/(experiences)/monolith/ExplodedView';
 import Statement from '@/components/ui/Statement';
-import Marked from '@/components/ui/Marked';
+import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
   title: monolith.meta.title,
@@ -52,7 +52,7 @@ export default function MonolithPage() {
         <Section className="pt-[clamp(7rem,18vh,12rem)] pb-[clamp(3rem,10vh,7rem)]">
           <div className="max-w-[46ch] lg:max-w-[34ch]">
             <Eyebrow>{monolith.hero.eyebrow}</Eyebrow>
-            <h1 className="mt-8 text-[length:var(--text-2xl)]"><Marked>{monolith.hero.headline}</Marked></h1>
+            <h1 className="mt-8 text-[length:var(--text-2xl)]">{stripMarks(monolith.hero.headline)}</h1>
             <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
               {monolith.hero.sub}
             </p>
@@ -84,7 +84,7 @@ export default function MonolithPage() {
         <p className="prose-measure mt-6 text-[var(--muted)]">{scene.body}</p>
       </Section>
 
-      <SceneMount name="monolith/turn" heavy>
+      <SceneMount name="monolith/turn" heavy reserve="250svh">
         <ol className="mx-auto grid max-w-[var(--container-content)] gap-[clamp(1.5rem,3vw,3rem)] px-[var(--spacing-gutter)] pb-[var(--spacing-section)] lg:grid-cols-3">
           {monolithPage.turn.captions.map((caption, index) => (
             <li key={caption.id} className="border-t border-[var(--rule)] pt-5">

@@ -1715,3 +1715,96 @@ Both the wait chart and the sparklines failed that way, and Lenis compounds it
 by animating `window.scrollTo`, so a single five-thousand-pixel jump is a
 request rather than a move. `walkTo()` in `tests/settle.ts` steps there in
 viewport-sized hops and clamps to the foot of a document that is still growing.
+
+---
+
+## 2026-09-26 — Stop stamping devices on thirteen pages; finish one
+
+**Context:** "I see this effect everywhere. From the very start I am asking to
+build unique pages with different sections." That is exactly what happened, and
+it is a failure mode worth naming, because I did it three times in a row.
+
+Each round I found a device — a curtain, a cursor, grain, the aurora, a scrub
+paragraph, a headline pill — and applied it to *all thirteen pages*. Each one
+made the site more coherent and less various, which is precisely backwards for
+a portfolio whose argument is range. A global device is cheap to ship and it
+converges the site; a page-specific idea is expensive and it is the product.
+
+**The pill is now on three pages**, not thirteen: `/table`, `/offcut` and
+`/nocturne`, the pages where a coloured phrase is doing something. Elsewhere
+the headline is plain and `stripMarks()` carries the content through.
+
+### The second half of the note is the real brief
+
+> animations and interactions are helping users experience the whole page
+> scroll and convey the idea and value we offer
+
+Every animation on this site had *decorated* content. A heading wipes, a card
+tilts, a paragraph resolves — none of it told a reader anything the text had
+not already said, which is why a page could carry six of them and still read as
+a document with effects on it.
+
+### /meridian: the scroll is the walk
+
+The page is a six-day walking route. A route is a **shape** — where it climbs,
+where it drops, which day is the hard one, how long you are above two and a
+half thousand metres — and a shape is the one thing six paragraphs cannot
+convey.
+
+So the middle of the page is one pinned scene in which scrolling advances you
+along the route at a constant speed **in kilometres**. Everything on screen is
+driven by that single number:
+
+- the altitude readout climbs and falls with the ground;
+- the day counter follows the distance, so the long flat second day genuinely
+  takes longer to get through than the short steep third;
+- the photograph changes when you arrive somewhere new;
+- the elevation profile fills in behind you.
+
+One number driving five things is what makes it read as one event rather than
+five animations firing. By the bottom a reader knows which day is the hard one
+without having read that it is — which is the test of whether motion is
+carrying the argument or sitting on top of it.
+
+`RouteMap` is deleted. The schedule it carried lives on as an ordinary list
+under the scene, which is where the content belongs: the scene is the
+experience, the list is the text.
+
+**It runs dark inside a paper-coloured page.** Scrimming a photograph with
+cream to make white text legible turns the photograph into milk — the first
+version washed all six mountains to a pale grey. The scene overrides the theme
+tokens locally instead. A light page that goes dark for one long section also
+has the tonal contrast the two pages people liked got from their photography.
+
+**Reduced motion, low tier and no JS** get the same six days as a stacked list —
+photograph, day, place, detail, figures — with the profile drawn complete. Not
+a degradation: the same content, read rather than walked.
+
+### Three performance findings on the way
+
+1. **A scene must not unmount when the reader passes it.** `near` is a 200%
+   margin, so a scene unmounted two viewports away and mounted again on the way
+   back — paying a WebGL compile a second time and moving the document height
+   every time. The mount latches now, and `visible` (not mounting) is what
+   pauses the work.
+
+2. **Mounting heavy scenes on page life rather than proximity is worse.** It
+   took `/aether` from eighteen dropped frames to one and put `/monolith`'s CLS
+   from 0 to **0.114**, over budget: the fallback and the scene are not the same
+   height, and swapping them while the reader is looking is a visible jump.
+   Mounting three viewports away keeps the swap off screen where it costs
+   nothing. Gated on near *and* still, with the margin widened to 300% to give
+   the pause somewhere to happen.
+
+3. **`max-w-[30ch]` was a layout shift.** A `ch` is the width of a zero *in the
+   current font*, so a 30ch column is a different width before and after the
+   webfont lands: the container resizes, the text re-wraps, and everything
+   below moves. `/monolith` measured CLS 0.114 and the blame landed on the
+   giant hero word, which had only been pushed. In `rem` it is 0.0009.
+
+**Still open:** `/aether` sits at 12–17 dropped frames out of 225 — it has more
+sequence frames than any other route and there is simply more to decode.
+`/monolith`'s WebGL compile is 3–4 seconds under headless Chromium, which has
+no GPU and compiles shaders on the CPU through SwiftShader; on real hardware
+this is a fraction of that, and it is measured here as a worst case rather than
+as what a visitor sees.

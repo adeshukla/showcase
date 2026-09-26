@@ -11,8 +11,8 @@ import FeatureIcon from '@/app/(experiences)/halcyon/FeatureIcon';
 import PipelineScene from '@/app/(experiences)/halcyon/scenes/PipelineScene';
 import BeforeAfter from '@/app/(experiences)/halcyon/scenes/BeforeAfter';
 import Statement from '@/components/ui/Statement';
-import Marked from '@/components/ui/Marked';
 import WaitChart from '@/app/(experiences)/halcyon/WaitChart';
+import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
   title: halcyon.meta.title,
@@ -74,7 +74,7 @@ export default function HalcyonPage() {
 
         <div className="relative lg:max-w-[62%]">
           <Eyebrow>{halcyon.hero.eyebrow}</Eyebrow>
-          <h1 className="mt-8 text-[length:var(--text-3xl)]"><Marked>{halcyon.hero.headline}</Marked></h1>
+          <h1 className="mt-8 text-[length:var(--text-3xl)]">{stripMarks(halcyon.hero.headline)}</h1>
           <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
             {halcyon.hero.sub}
           </p>

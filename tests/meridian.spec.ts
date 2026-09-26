@@ -1,61 +1,163 @@
 import { test, expect, type Page } from '@playwright/test';
 import { meridian } from '../content/verticals/meridian';
-import { settle } from './settle';
+import { walkTo } from './settle';
 
-const LINE = 'path[stroke-dasharray="1"]';
-
-function offset(page: Page) {
-  return page.locator(LINE).evaluate((el) => Number(el.getAttribute('stroke-dashoffset')));
+/**
+ * /meridian's scroll is the walk. These assert that it *is* a walk — that the
+ * numbers move continuously, that the day follows the distance rather than the
+ * section, and that everything on screen is driven by the same figure.
+ *
+ * A test that checked "the scene mounted" would pass just as happily against a
+ * scene that showed day one for ever.
+ */
+/**
+ * Read the walk's figures once they have stopped changing.
+ *
+ * Lenis keeps easing after the scroll instruction lands, so a fixed wait can
+ * catch the readout mid-flight: the first sample of a run came back as 11 km
+ * when the page was at the very top, and the test reported that the distance
+ * had gone backwards. Waiting for the number to settle is the honest fix.
+ */
+async function settledReadout(page: Page) {
+  let previous = await readout(page);
+  for (let i = 0; i < 12; i += 1) {
+    await page.waitForTimeout(140);
+    const next = await readout(page);
+    if (Math.abs(next.km - previous.km) < 0.05) return next;
+    previous = next;
+  }
+  return previous;
 }
 
-test('the route draws as the page scrolls, over many frames', async ({ page }) => {
-  await page.goto('/meridian');
-  await settle(page);
+async function readout(page: Page) {
+  return page.evaluate(() => {
+    const nums = [...document.querySelectorAll('.trail-dark [class*="tabular-nums"]')].map(
+      (el) => el.textContent?.trim() ?? '',
+    );
+    return { alt: Number(nums[0]), km: Number(nums[1]), day: Number(nums[2]) };
+  });
+}
 
-  const seen = new Set<string>();
-  for (const y of [1600, 2000, 2400, 2800, 3200]) {
-    await page.evaluate((to) => window.scrollTo(0, to), y);
-    await page.waitForTimeout(350);
-    seen.add((await offset(page)).toFixed(2));
-  }
 
-  // A dash offset that only ever reads 1 and 0 is a route that snaps.
-  expect(seen.size, `the line held still: ${[...seen].join(', ')}`).toBeGreaterThan(2);
-});
-
-test('pointing at a day runs the line out to that day', async ({ page }) => {
-  await page.goto('/meridian');
-  await settle(page);
-  await page.evaluate(() => document.querySelector('#route-heading')?.scrollIntoView());
+/**
+ * The scene's scroll range, measured after the page has settled.
+ *
+ * Measuring it straight after `fonts.ready` gives an offset from before the
+ * photographs have claimed their space, and sampling a fixed number of fixed
+ * steps from a stale offset stops short of the last day — which reads as a
+ * walk that skips day six rather than as a test that stopped early.
+ */
+async function range(page: Page): Promise<{ top: number; travel: number }> {
+  await walkTo(page, 10_000_000);
   await page.waitForTimeout(400);
+  await walkTo(page, 0);
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const el = document.querySelector('.trail-dark')?.parentElement;
+    if (!el) return { top: 0, travel: 0 };
+    return {
+      top: el.getBoundingClientRect().top + window.scrollY,
+      travel: Math.max(1, el.getBoundingClientRect().height - window.innerHeight),
+    };
+  });
+}
 
-  const second = meridian.legs[1]!;
-  const last = meridian.legs[meridian.legs.length - 1]!;
+test.describe('the walk', () => {
+  test('climbs and descends as the ground does, not in one direction', async ({ page }) => {
+    await page.goto('/meridian');
+    await page.evaluate(() => document.fonts.ready);
 
-  await page.getByRole('button', { name: new RegExp(second.place) }).hover();
-  await page.waitForTimeout(600);
-  const near = await offset(page);
+    const { top, travel } = await range(page);
 
-  await page.getByRole('button', { name: new RegExp(last.place) }).hover();
-  await page.waitForTimeout(600);
-  const far = await offset(page);
+    const altitudes: number[] = [];
+    for (let i = 0; i <= 12; i += 1) {
+      await walkTo(page, top + (travel * i) / 12);
+      altitudes.push((await settledReadout(page)).alt);
+    }
 
-  // Further along the route means less of the line is still hidden.
-  expect(far).toBeLessThan(near);
-  // And the last stop is the end of the route, so the line is fully out.
-  expect(far).toBeLessThan(0.05);
+    // It must go up *and* down. A profile that only rises is a progress bar.
+    const rises = altitudes.some((a, i) => i > 0 && a > altitudes[i - 1]!);
+    const falls = altitudes.some((a, i) => i > 0 && a < altitudes[i - 1]!);
+    expect(rises, `never climbed: ${altitudes.join(', ')}`).toBe(true);
+    expect(falls, `never descended: ${altitudes.join(', ')}`).toBe(true);
+
+    // And it reaches the route's real high point, near enough.
+    const high = Math.max(...meridian.legs.flatMap((l) => l.profile));
+    expect(Math.max(...altitudes)).toBeGreaterThan(high - 400);
+  });
+
+  test('the distance only ever goes forward, and reaches the whole route', async ({ page }) => {
+    await page.goto('/meridian');
+    await page.evaluate(() => document.fonts.ready);
+    const { top, travel } = await range(page);
+
+    const seen: number[] = [];
+    for (let i = 0; i <= 10; i += 1) {
+      await walkTo(page, top + (travel * i) / 10);
+      seen.push((await settledReadout(page)).km);
+    }
+
+    for (let i = 1; i < seen.length; i += 1) {
+      expect(seen[i]!, `distance went backwards: ${seen.join(', ')}`).toBeGreaterThanOrEqual(
+        seen[i - 1]! - 0.2,
+      );
+    }
+    const total = meridian.legs.reduce((sum, l) => sum + l.km, 0);
+    expect(Math.max(...seen)).toBeGreaterThan(total * 0.95);
+  });
+
+  test('the day follows the distance, and every day is passed through', async ({ page }) => {
+    await page.goto('/meridian');
+    await page.evaluate(() => document.fonts.ready);
+    const { top, travel } = await range(page);
+
+    const days = new Set<number>();
+    for (let i = 0; i <= 30; i += 1) {
+      await walkTo(page, top + (travel * i) / 30);
+      days.add((await settledReadout(page)).day);
+    }
+
+    // All six, or the walk is skipping days the reader paid for.
+    expect([...days].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  test('the photograph changes with the day', async ({ page }) => {
+    await page.goto('/meridian');
+    await page.evaluate(() => document.fonts.ready);
+    const { top, travel } = await range(page);
+
+    const visible = async () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.trail-dark > div[aria-hidden="true"]')]
+          .map((el, i) => (Number(getComputedStyle(el).opacity) > 0.5 ? i : -1))
+          .filter((i) => i >= 0)
+          .join(','),
+      );
+
+    await walkTo(page, top + travel * 0.05);
+    await page.waitForTimeout(500);
+    const first = await visible();
+    await walkTo(page, top + travel * 0.75);
+    await page.waitForTimeout(900);
+    const later = await visible();
+
+    expect(later).not.toBe(first);
+  });
 });
 
-test('the whole route is drawn, and stays drawn, under reduced motion', async ({ page }) => {
+test('under reduced motion it is six days of ordinary content', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/meridian');
-  await page.evaluate(() => window.scrollTo(0, 2200));
   await page.waitForTimeout(400);
 
-  expect(await offset(page)).toBe(0);
+  // The scene never pins, so there is no dark stage at all.
+  await expect(page.locator('.trail-dark')).toHaveCount(0);
+  for (const leg of meridian.legs) {
+    await expect(page.getByRole('heading', { name: leg.place, exact: true })).toBeVisible();
+  }
 });
 
-test('every stop, ascent and departure is in the server HTML', async ({ request }) => {
+test('every day, distance and ascent is in the server HTML', async ({ request }) => {
   const html = await (await request.get('/meridian')).text();
   const missing = [
     ...meridian.legs.map((l) => l.place),
@@ -63,5 +165,5 @@ test('every stop, ascent and departure is in the server HTML', async ({ request 
     ...meridian.rows.items.map((r) => r.name),
   ].filter((text) => !html.includes(text));
 
-  expect(missing, 'the map is a picture; the schedule beside it is the content').toEqual([]);
+  expect(missing, 'the walk is the experience; the schedule is the content').toEqual([]);
 });

@@ -1,14 +1,14 @@
 import Image from 'next/image';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
-import Marked from '@/components/ui/Marked';
 import ScrubText from '@/components/primitives/ScrubText';
 import Reveal from '@/components/primitives/Reveal';
 import Parallax from '@/components/primitives/Parallax';
-import RouteMap from '@/app/(verticals)/meridian/RouteMap';
+import TrailScene from '@/app/(verticals)/meridian/TrailScene';
 import ConceptCta from '@/components/ui/ConceptCta';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { meridian } from '@/content/verticals/meridian';
+import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
   title: meridian.meta.title,
@@ -37,7 +37,7 @@ export default function MeridianPage() {
       <section className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(7rem,18vh,11rem)]">
         <Eyebrow>{hero.eyebrow}</Eyebrow>
         <h1 className="mt-6 max-w-[17ch] text-[length:var(--text-3xl)] leading-[1.04] tracking-[-0.025em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-          <Marked>{hero.headline}</Marked>
+          {stripMarks(hero.headline)}
         </h1>
         <p className="mt-8 max-w-[56ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {hero.sub}
@@ -95,17 +95,42 @@ export default function MeridianPage() {
       <Section labelledBy="route-heading">
         <Eyebrow>{meridian.industry}</Eyebrow>
         <h2 id="route-heading" className="mt-6 max-w-[22ch] text-[length:var(--text-2xl)]">
-          Where it actually goes
+          Walk it before you book it
         </h2>
         <p className="mt-5 max-w-[60ch] text-[var(--muted)]">
-          The route inks itself in as you read down the days. Point at any day &mdash; or at any
-          numbered stop &mdash; and the line runs out to exactly that place, which answers &ldquo;how
-          far in is that?&rdquo; without a single figure having to be read. Every distance and every
-          metre of ascent is also written beside it, because a map is a picture and a picture is not
-          something you can search.
+          Scroll, and you walk it. The page advances at a constant speed in kilometres rather than
+          in sections, so the long flat second day really does take longer to get through than the
+          short steep third one; the altitude beside you climbs and falls as the ground does, the
+          photograph changes when you arrive somewhere new, and the profile fills in behind you.
+          By the bottom you will know which day is the hard one without having read that it is.
         </p>
 
-        <RouteMap legs={legs} />
+        <TrailScene legs={legs} />
+
+        {/* The same six days as a schedule. The scene is the experience; this
+            is the content — every day, distance, ascent and description as
+            ordinary text, in the server HTML, readable without scrolling
+            through anything and reachable by a screen reader whichever form
+            the scene above took. */}
+        <ol className="mt-[clamp(3rem,10vh,6rem)] grid gap-0">
+          {legs.map((leg, index) => (
+            <li
+              key={leg.id}
+              className="grid items-baseline gap-x-[clamp(1rem,3vw,2.5rem)] gap-y-2 border-t border-[var(--rule)] py-6 sm:grid-cols-[3rem_14rem_minmax(0,1fr)_6rem]"
+            >
+              <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--accent)] tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </p>
+              <p className="text-[length:var(--text-lg)]">{leg.place}</p>
+              <p className="max-w-[54ch] text-[length:var(--text-sm)] text-[var(--muted)]">
+                {leg.detail}
+              </p>
+              <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] text-[var(--muted)] tabular-nums sm:text-right">
+                {leg.km} km · {leg.ascent}
+              </p>
+            </li>
+          ))}
+        </ol>
       </Section>
 
       {/* 5. The refuges. Staggered rather than gridded: three nights, unequal,

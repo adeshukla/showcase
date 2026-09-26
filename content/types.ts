@@ -253,6 +253,17 @@ export interface RouteLeg {
   readonly place: string;
   readonly detail: string;
   readonly ascent: string;
+  /** The day's distance in kilometres. The scene walks the route at a constant
+   *  speed in *distance*, so a long flat day takes longer to scroll than a
+   *  short steep one — which is what it is like. */
+  readonly km: number;
+  /** Altitude in metres at the start, the day's turning point, and the night's
+   *  bed. Three points is enough for every shape a walking day has: a climb, a
+   *  climb and a descent, or a descent and a climb. */
+  readonly profile: readonly [number, number, number];
+  /** The photograph this leg cross-fades to. */
+  readonly plate: string;
+  readonly alt: string;
   readonly x: number;
   readonly y: number;
 }

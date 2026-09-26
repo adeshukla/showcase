@@ -1186,3 +1186,21 @@ body::after {
     transform: scaleX(var(--wait, 1));
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Meridian's trail scene runs dark inside a light page. The theme tokens are
+   overridden locally rather than the colours being hard-coded into the
+   component, so everything inside — the scrim, the type, the accent, the
+   profile — stays on one palette and a theme change still reaches it.
+   ------------------------------------------------------------------------- */
+.trail-dark {
+  --bg: oklch(0.17 0.014 250);
+  --bg-raised: oklch(0.22 0.016 250);
+  --fg: oklch(0.97 0.006 80);
+  --muted: oklch(0.76 0.012 80);
+  --rule: oklch(0.34 0.014 250);
+  --accent: oklch(0.72 0.14 42);
+  --accent-fg: oklch(0.17 0.014 250);
+  background: var(--bg);
+  color: var(--fg);
+}

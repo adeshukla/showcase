@@ -8,7 +8,8 @@
  *
  * The five scene states (docs/04-animation-system.md §7):
  *   1. server-rendered fallback — `children`, always in the HTML, always indexable
- *   2. near     — IntersectionObserver at 200%, dynamic import begins
+ *   2. quiet    — the page has settled and the reader is still; the dynamic
+ *                import begins and the scene mounts, hidden
  *   3. loading  — the scene preloads its assets out of sight; the fallback is
  *                 still what the reader sees
  *   4. ready    — the scene calls `onReady`; it takes the fallback's place in
@@ -39,13 +40,23 @@ export interface SceneMountProps {
   /** Canvas-sequence and WebGL scenes: adds the tier and width gate. */
   heavy?: boolean;
   rootMargin?: string;
+  /**
+   * Height to hold open while a permitted scene is loading, e.g. `250svh`.
+   *
+   * The fallback is a caption list and the scene is a pinned stage; they are
+   * nothing like the same height, so the swap moves everything below it.
+   * /monolith measured CLS 0.114 against a 0.1 budget for exactly this.
+   * Reserved only when a scene is actually coming — under reduced motion or on
+   * a low-tier device the list is the page and must not sit in a hole.
+   */
+  reserve?: string;
   className?: string;
 }
 
 
 /**
- * True once the scene is near *and* the reader has stopped moving — or, after
- * a ceiling, regardless.
+ * True once the page has been up for a beat and the reader is momentarily
+ * still — or, after a ceiling, regardless.
  *
  * A WebGL scene compiles its shaders and uploads its geometry synchronously on
  * the frame it first renders, and on /monolith that is a **four-second** task
@@ -58,7 +69,7 @@ export interface SceneMountProps {
  * scene, just at the moment they would have anyway.
  * docs/DECISIONS.md, 2026-09-26.
  */
-function useQuietOnce(active: boolean, ceiling = 900): boolean {
+function useQuietOnce(active: boolean, settleFor = 0, ceiling = 900): boolean {
   const [quiet, setQuiet] = useState(false);
 
   useEffect(() => {
@@ -74,7 +85,10 @@ function useQuietOnce(active: boolean, ceiling = 900): boolean {
 
     const check = () => {
       const now = performance.now();
-      if (now - last > 120 || now - started > ceiling) {
+      const old = now - started;
+      // Past the first breath of the page's life *and* the reader is still,
+      // or the ceiling has run out.
+      if ((old > settleFor && now - last > 150) || old > ceiling) {
         setQuiet(true);
         return;
       }
@@ -86,7 +100,7 @@ function useQuietOnce(active: boolean, ceiling = 900): boolean {
       removeEventListener('scroll', bump);
       cancelAnimationFrame(frame);
     };
-  }, [active, quiet, ceiling]);
+  }, [active, quiet, settleFor, ceiling]);
 
   return quiet;
 }
@@ -95,7 +109,8 @@ export default function SceneMount({
   name,
   children,
   heavy = false,
-  rootMargin = '200% 0px',
+  rootMargin = '300% 0px',
+  reserve,
   className,
 }: SceneMountProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -117,7 +132,17 @@ export default function SceneMount({
     (!heavy || allowsHeavyScene(tier, reducedMotion));
 
   const quiet = useQuietOnce(permitted && near && Scene !== undefined);
-  const shouldMount = permitted && near && quiet && Scene !== undefined;
+
+  // **Once mounted, stay mounted**, which `quiet` already gives for free: it
+  // latches true the first time the scene is near and the reader pauses, and
+  // never goes back. `near` is deliberately not in this condition any more.
+  //
+  // With it, a scene unmounted whenever the reader got two viewports away and
+  // mounted again on the way back — paying a WebGL scene's entire compile a
+  // second time, and moving the document height every time it happened, which
+  // is a pin that releases early and a scrub that jumps. An offscreen scene
+  // costs nothing: the rAF governor skips it and `active` is already false.
+  const shouldMount = permitted && (near || quiet) && quiet && Scene !== undefined;
   const showScene = shouldMount && sceneReady;
 
   // The scene preloaded inside a hidden container, so anything it pinned was
@@ -135,7 +160,10 @@ export default function SceneMount({
     <div
       ref={ref}
       className={className}
-      style={{ position: 'relative' }}
+      style={{
+        position: 'relative',
+        minHeight: reserve && permitted && !showScene ? reserve : undefined,
+      }}
       data-scene={name}
       data-scene-state={shouldMount ? (sceneReady ? 'ready' : 'loading') : 'fallback'}
     >

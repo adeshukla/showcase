@@ -83,6 +83,11 @@ for (const route of [...routes, '/_dev/primitives']) {
  */
 for (const route of [...liveExperiences.map((e) => `/${e.slug}`), ...verticals.map((v) => `/${v.slug}`)]) {
   test(`${route} keeps one document height all the way down`, async ({ page }) => {
+    // Eighty wheel steps with a settle in the middle, on pages that are now
+    // several times a viewport long — /meridian's walk alone is 660svh. This
+    // one is legitimately slow; the default 30s was timing it out and
+    // reporting that as a height failure.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route);
     // Walk the whole page once first. Every heavy scene on this site mounts

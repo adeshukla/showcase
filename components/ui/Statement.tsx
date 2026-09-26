@@ -8,6 +8,13 @@ import ScrubText from '@/components/primitives/ScrubText';
  * it is always the argument the business would make out loud rather than a
  * feature or a benefit.
  *
+ * The measure is in `rem`, not `ch`. A `ch` is the width of a zero *in the
+ * current font*, so a `30ch` column is a different width before and after the
+ * webfont lands — the container resizes, the text re-wraps, and everything
+ * below it moves. /monolith measured CLS 0.114 against a 0.1 budget for
+ * exactly that, and the shift was attributed to the giant hero word
+ * underneath, which had only been pushed.
+ *
  * It is a section of its own with a lot of air around it on purpose. The
  * reference sites' pages are not uniformly dense — they alternate between
  * dense passages and one sentence with nothing near it, and the empty space is
@@ -21,7 +28,7 @@ export default function Statement({ children, label }: { children: string; label
       aria-label={label}
       className="mx-auto w-full max-w-[62rem] px-[var(--spacing-gutter)] py-[clamp(4.5rem,15vh,9rem)]"
     >
-      <ScrubText className="mx-auto max-w-[30ch] text-center text-[length:var(--text-xl)] leading-[1.3] tracking-[-0.015em]">
+      <ScrubText className="mx-auto max-w-[min(38rem,100%)] text-center text-[length:var(--text-xl)] leading-[1.3] tracking-[-0.015em]">
         {children}
       </ScrubText>
     </section>
