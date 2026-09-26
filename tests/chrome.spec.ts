@@ -394,3 +394,67 @@ test('the aurora is behind the content, not over it', async ({ page }) => {
   await page.getByRole('link', { name: /motion lab/i }).first().click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('no two pages share a display type scale', async ({ page }) => {
+  const routes = ['/aether', '/monolith', '/verso', '/tidepool', '/halcyon',
+    '/table', '/keystone', '/cadence', '/ledgerly', '/offcut', '/nocturne', '/meridian'];
+
+  const scales: Record<string, string> = {};
+  for (const route of routes) {
+    await page.goto(route);
+    scales[route] = await page.evaluate(() => {
+      const el = document.querySelector('.experience-shell') ?? document.body;
+      const cs = getComputedStyle(el);
+      // The resolved pixel values, not the clamp expressions: two themes could
+      // write different clamps that land on the same number, and that would
+      // still be two pages that look the same.
+      return ['--text-2xl', '--text-3xl', '--text-4xl', '--display-weight']
+        .map((name) => cs.getPropertyValue(name).trim())
+        .join('|');
+    });
+  }
+
+  // Thirteen pages built on one scale read as one template however differently
+  // their sections are arranged. This is the gate on that.
+  const seen = new Map<string, string>();
+  const clashes: string[] = [];
+  for (const [route, scale] of Object.entries(scales)) {
+    const first = seen.get(scale);
+    if (first) clashes.push(`${route} has the same display scale as ${first}`);
+    else seen.set(scale, route);
+  }
+  expect(clashes).toEqual([]);
+});
+
+test('no page asks for a weight its display face cannot supply', async ({ page }) => {
+  // A weight the loaded face does not have is synthesised by the browser —
+  // a smeared outline — and on /verso it silently pulled a 57KB variable
+  // font onto the critical path, which is the thing that route is built to
+  // avoid. Every themed route is checked against what it actually loaded.
+  const routes = ['/aether', '/monolith', '/verso', '/tidepool', '/halcyon', '/'];
+  const bad: string[] = [];
+
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const result = await page.evaluate(() => {
+      const h1 = document.querySelector('h1');
+      if (!h1) return null;
+      const wanted = Number(getComputedStyle(h1).fontWeight);
+      const family = getComputedStyle(h1).fontFamily.split(',')[0]!.replaceAll('"', '').trim();
+      const faces = [...document.fonts]
+        .filter((f) => f.family === family)
+        .map((f) => f.weight);
+      return { wanted, family, faces };
+    });
+    if (!result || result.faces.length === 0) continue;
+
+    const supplied = result.faces.some((w) => {
+      const [lo, hi] = w.split(' ').map(Number);
+      return hi === undefined ? lo === result.wanted : result.wanted >= lo! && result.wanted <= hi;
+    });
+    if (!supplied) bad.push(`${route}: wants ${result.wanted} of ${result.family}, has ${result.faces.join(' / ')}`);
+  }
+
+  expect(bad).toEqual([]);
+});

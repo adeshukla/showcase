@@ -6,7 +6,6 @@ import UiAssembly from '@/components/verticals/UiAssembly';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { ledgerly } from '@/content/verticals/ledgerly';
-import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
 import CashFlow from '@/app/(verticals)/ledgerly/CashFlow';
 
@@ -68,8 +67,6 @@ export default function LedgerlyPage() {
         </p>
         <ConceptCta label={hero.cta} />
       </section>
-
-      <Statement label="Where the time actually goes">{ledgerly.statement ?? ''}</Statement>
 
       {/* 2. The signature. */}
       <UiAssembly />

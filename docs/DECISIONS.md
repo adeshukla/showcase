@@ -1882,3 +1882,98 @@ before any code is written:
 - `/aether`, `/monolith`, `/verso` — the scrub, the clock and the specimen are
   already the argument; their *supporting* sections are the static ones
 - `/` — the hub is a list of the twelve, and should probably behave like one
+
+---
+
+## 2026-09-27 — A type scale per page, and the last shared section removed
+
+**Context:** "Why does almost every page have very big text and a similar
+header? Not a single section should be used in another page."
+
+Both halves are accurate and they have one cause. Thirteen pages inherited a
+single fluid scale — the same 40-to-160px display range, the same weight, the
+same tracking — and the same section skeleton: eyebrow, heading at `--text-2xl`,
+a paragraph in the prose measure. Arrange those differently all you like and
+they still read as thirteen instances of a template, because **the scale is the
+voice** and every page was speaking in the same one.
+
+### The scale moves per theme
+
+A real foundry sets its own name at 190px. A real invoicing product does not
+set anything at 160px. So `--text-2xl`, `--text-3xl`, `--text-4xl`, plus a
+display weight and tracking, are now declared per theme:
+
+| | display max | weight | character |
+|---|---|---|---|
+| `/verso` | 186px | 400 | the largest — the product is the letterform |
+| `/nocturne` | 170px | 600 | a flyposted wall; the tightest tracking |
+| `/cadence` | 136px | 700 | the heaviest |
+| `/aether` | 128px | 400 | a drop poster |
+| `/table` | 118px | 400 | editorial and warm |
+| `/tidepool` | 100px | 400 | magazine |
+| `/meridian` | 90px | 400 | a reference document |
+| `/keystone` | 78px | 400 | a printed brochure; never shouts at a buyer |
+| `/offcut` | 78px | 400 | modest by conviction |
+| `/monolith` | 70px | 400 | the smallest: an object machined to a micron does not shout |
+| `/halcyon` | 62px | 500 | developer tools do not use 160px headlines |
+| `/ledgerly` | 56px | 500 | small, dense, businesslike |
+
+Every phone minimum stays under 48px, which `tests/layout.spec.ts` enforces.
+`tests/chrome.spec.ts` now also asserts **no two pages resolve to the same
+scale**, on the computed pixel values rather than the clamp expressions — two
+themes could write different clamps that land on the same number, and that
+would still be two pages that look alike.
+
+### Two things the weight change broke, and a gate for both
+
+1. **`/verso` pulled its variable font onto the critical path.** Asking for
+   weight 500 made every heading request a weight only the 400–900 variable
+   file can supply, so it downloaded immediately — precisely what the static
+   400 face exists to prevent (2026-09-22). Verso's voice is size, not weight.
+2. **Unthemed pages got a synthetic bold.** The fallback was 500 and most
+   routes load their display face at one weight, so the hub, `/about` and
+   `/colophon` asked for a weight they did not have and the browser smeared
+   the outline to make one. The fallback is 400; a theme raises it only when
+   its font actually ships the weight.
+
+There is now a test that resolves each themed route's `h1` weight against the
+faces that route actually loaded, so neither can come back quietly.
+
+### The shared statement block is gone
+
+`components/ui/Statement.tsx` is deleted. It was the clearest example of the
+thing being complained about: one centred paragraph, identical, on all
+thirteen. What replaced it:
+
+- **`/halcyon` — `Readout`.** The paragraph prints as terminal output, line by
+  line, left to right, with a block cursor that only blinks once the output has
+  finished. The only device of its kind here, on the only page about a
+  command-line tool.
+- **`/monolith` — `Tighten`.** One line that begins impossibly loose and closes
+  to exactly its resting fit as you scroll. On a page about a tolerance no hand
+  can feel, the type doing the same thing is the argument in the only register
+  that page has. Deliberately *one* element: `letter-spacing` is not
+  compositable, and one re-layout of one line per frame is affordable where
+  forty words would not be — which is exactly why `ScrubText` animates opacity.
+- **`/verso` — `SizeRamp`.** Seven sizes of one face, each showing the amount
+  of text that size is *for*: a paragraph at 12pt, one word at 120. The
+  tracking printed beside each line is the value it is actually set with, and
+  it goes negative by the bottom because large type needs it to. It also
+  restored the page length the deleted block had been providing.
+- **`/table`** a full-bleed band, type large and ranged left; **`/keystone`** a
+  brochure pull-quote with a hanging mark; **`/` the hub** keeps the centred
+  form it started as. Seven other pages lost it outright — the ones whose
+  argument is now carried by an instrument, and the two that were already
+  working.
+
+`ScrubText` survives as a *mechanism* in four of those, which is the
+distinction worth keeping: sharing an engine is fine, shipping the same section
+is not.
+
+**Also:** `ScrubText`'s unresolved floor went from 0.56 to 0.68. 0.56 held only
+while every statement was set at `--text-xl`, where WCAG's large-text 3:1
+threshold applies; the moment one was set smaller — Keystone's pull-quote — the
+4.5:1 rule applied and it failed again. The floor is set for the small case,
+because that is the one that has to hold.
+
+221 tests green.

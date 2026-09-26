@@ -6,7 +6,6 @@ import Reveal from '@/components/primitives/Reveal';
 import StackCards from '@/components/verticals/StackCards';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { offcut } from '@/content/verticals/offcut';
-import Statement from '@/components/ui/Statement';
 import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
@@ -76,8 +75,6 @@ export default function OffcutPage() {
           />
         </figure>
       </section>
-
-      <Statement label="Why the range is six">{offcut.statement ?? ''}</Statement>
 
       {/* 2. The deck. */}
       <section aria-labelledby="range-heading">

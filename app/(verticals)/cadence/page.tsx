@@ -6,7 +6,6 @@ import ConceptCta from '@/components/ui/ConceptCta';
 import VideoType from '@/components/verticals/VideoType';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { cadence } from '@/content/verticals/cadence';
-import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
@@ -61,8 +60,6 @@ export default function CadencePage() {
 
         <ConceptCta label={hero.cta} />
       </section>
-
-      <Statement label="Why there are no action shots">{cadence.statement ?? ''}</Statement>
 
       {/* 2. The ticker. */}
       <div className="border-y border-[var(--rule)] py-4">

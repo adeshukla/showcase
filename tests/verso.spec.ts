@@ -108,12 +108,14 @@ test.describe('motion allowed', () => {
     // On a typical desktop it starts inside it, and is fetched straight after
     // hydration — after LCP, never preloaded — which is the intended trade.
     //
-    // 400px used to be short enough. It is not any more: the fluid type scale
-    // was rebuilt with phone-sized minimums, the masthead above the specimen got
-    // shorter, and the specimen moved up inside the 200% margin — so this test
-    // started failing for a reason that was not a regression. The precondition
-    // is asserted below rather than assumed, because a version of this test that
-    // quietly stops exercising the lazy path is worse than one that fails.
+    // The margin this is measured against is `SceneMount`'s, and it has moved
+    // twice: 400px stopped being short enough when the type scale was rebuilt,
+    // and 200% stopped being the margin when it was widened to 300% to give a
+    // WebGL compile a bigger window in which to find a pause. Both times this
+    // test failed for a reason that was not a regression. The precondition is
+    // therefore asserted against the *current* margin rather than assumed,
+    // because a version of this test that quietly stops exercising the lazy
+    // path is worse than one that fails.
     await page.setViewportSize({ width: 1440, height: 300 });
 
     const variableLoaded = () =>
@@ -126,7 +128,8 @@ test.describe('motion allowed', () => {
     const outOfRange = await page.evaluate(() => {
       const el = document.querySelector('#specimen-heading');
       if (!el) return false;
-      return el.getBoundingClientRect().top > window.innerHeight * 2;
+      // 300%, matching SceneMount's rootMargin default.
+      return el.getBoundingClientRect().top > window.innerHeight * 3;
     });
     expect(outOfRange, 'the specimen must start outside the prefetch margin').toBe(true);
 

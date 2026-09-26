@@ -1273,3 +1273,194 @@ body::after {
 .cash-alert[data-now='1'] .cash-alert__now {
   display: block;
 }
+
+/* ---------------------------------------------------------------------------
+   A TYPE SCALE PER PAGE.
+
+   Every page inherited one fluid scale and therefore one voice: the same
+   40-to-160px display range, the same weight, the same tracking. Thirteen
+   pages built that way read as thirteen instances of a template however
+   differently their sections are arranged, and "very big text and a similar
+   header on almost every page" is the accurate description of it.
+
+   A real foundry sets its own name at 190px; a real invoicing product does not
+   set anything at 160px. The scale is the voice, so the scale moves per theme.
+   The phone minimums all stay under 48px — tests/layout.spec.ts enforces that,
+   and a portfolio is not worth a broken phone.
+   ------------------------------------------------------------------------- */
+
+/* Athletic. Big and tight — the poster for a drop.
+   400, not 600: this route loads Unbounded at a single weight, and asking for
+   a heavier one gets a *synthetic* bold, which is the browser smearing the
+   outline. Where a face has only one weight, size and tracking are the whole
+   vocabulary. */
+.theme-aether {
+  --text-2xl: clamp(1.875rem, 1.151rem + 2.97vw, 3.75rem);
+  --text-3xl: clamp(2.25rem, 0.8985rem + 5.54vw, 5.75rem);
+  --text-4xl: clamp(2.75rem, 0.7228rem + 8.32vw, 8rem);
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+}
+
+/* Restrained and precise. The smallest display type on the site: an object machined to a micron does not shout. */
+.theme-monolith {
+  --text-2xl: clamp(1.625rem, 1.287rem + 1.39vw, 2.5rem);
+  --text-3xl: clamp(1.875rem, 1.296rem + 2.38vw, 3.375rem);
+  --text-4xl: clamp(2.125rem, 1.256rem + 3.56vw, 4.375rem);
+  --display-weight: 400;
+  --display-tracking: 0.01em;
+}
+
+/* A type foundry. The largest, because the product is the letterform.
+   The weight is 400 and must stay there: this route loads Playfair Display as
+   a *static 400 file* precisely so the 57 KB variable version can wait until
+   the specimen is near. Asking for 500 here made every heading request a
+   weight only the variable face can supply, and it downloaded on the critical
+   path — the one thing docs/DECISIONS.md 2026-09-22 exists to prevent. Size
+   is this page's voice; weight is not available to it. */
+.theme-verso {
+  --text-2xl: clamp(2.125rem, 0.9183rem + 4.95vw, 5.25rem);
+  --text-3xl: clamp(2.75rem, 0.6262rem + 8.71vw, 8.25rem);
+  --text-4xl: clamp(2.875rem, -0.5037rem + 13.9vw, 11.62rem);
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+}
+
+/* Editorial. A roaster writes like a magazine. */
+.theme-tidepool {
+  --text-2xl: clamp(1.75rem, 1.074rem + 2.77vw, 3.5rem);
+  --text-3xl: clamp(2.125rem, 1.063rem + 4.36vw, 4.875rem);
+  --text-4xl: clamp(2.5rem, 1.052rem + 5.94vw, 6.25rem);
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+
+/* Technical and compact. Developer tools do not use 160px headlines. */
+.theme-halcyon {
+  --text-2xl: clamp(1.625rem, 1.335rem + 1.19vw, 2.375rem);
+  --text-3xl: clamp(1.75rem, 1.267rem + 1.98vw, 3rem);
+  --text-4xl: clamp(2rem, 1.276rem + 2.97vw, 3.875rem);
+  --display-weight: 500;
+  --display-tracking: -0.005em;
+}
+
+/* Editorial, warm, large. Left as close to the original as anything gets — this page was working. */
+.theme-table {
+  --text-2xl: clamp(1.875rem, 1.103rem + 3.17vw, 3.875rem);
+  --text-3xl: clamp(2.25rem, 0.995rem + 5.15vw, 5.5rem);
+  --text-4xl: clamp(2.625rem, 0.7908rem + 7.52vw, 7.375rem);
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+}
+
+/* A printed brochure. Quiet, and it never shouts at a buyer. */
+.theme-keystone {
+  --text-2xl: clamp(1.688rem, 1.325rem + 1.49vw, 2.625rem);
+  --text-3xl: clamp(2rem, 1.324rem + 2.77vw, 3.75rem);
+  --text-4xl: clamp(2.25rem, 1.236rem + 4.16vw, 4.875rem);
+  --display-weight: 400;
+  --display-tracking: -0.005em;
+}
+
+/* A gym. The heaviest and tightest on the site. */
+.theme-cadence {
+  --text-2xl: clamp(1.938rem, 1.093rem + 3.47vw, 4.125rem);
+  --text-3xl: clamp(2.375rem, 0.927rem + 5.94vw, 6.125rem);
+  --text-4xl: clamp(2.75rem, 0.5297rem + 9.11vw, 8.5rem);
+  --display-weight: 700;
+  --display-tracking: -0.035em;
+}
+
+/* A product page. Small, dense and businesslike; nothing here is a poster. */
+.theme-ledgerly {
+  --text-2xl: clamp(1.562rem, 1.345rem + 0.891vw, 2.125rem);
+  --text-3xl: clamp(1.75rem, 1.364rem + 1.58vw, 2.75rem);
+  --text-4xl: clamp(1.875rem, 1.248rem + 2.57vw, 3.5rem);
+  --display-weight: 500;
+  --display-tracking: -0.01em;
+}
+
+/* A small maker. Modest by conviction. */
+.theme-offcut {
+  --text-2xl: clamp(1.688rem, 1.277rem + 1.68vw, 2.75rem);
+  --text-3xl: clamp(1.938rem, 1.238rem + 2.87vw, 3.75rem);
+  --text-4xl: clamp(2.188rem, 1.15rem + 4.26vw, 4.875rem);
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+}
+
+/* A flyposted wall. Second largest, and the tightest. */
+.theme-nocturne {
+  --text-2xl: clamp(2.062rem, 1.025rem + 4.26vw, 4.75rem);
+  --text-3xl: clamp(2.625rem, 0.7426rem + 7.72vw, 7.5rem);
+  --text-4xl: clamp(2.875rem, -0.1176rem + 12.3vw, 10.62rem);
+  --display-weight: 600;
+  --display-tracking: -0.045em;
+}
+
+/* An itinerary. Reference-document sizes. */
+.theme-meridian {
+  --text-2xl: clamp(1.75rem, 1.267rem + 1.98vw, 3rem);
+  --text-3xl: clamp(2.125rem, 1.304rem + 3.37vw, 4.25rem);
+  --text-4xl: clamp(2.5rem, 1.293rem + 4.95vw, 5.625rem);
+  --display-weight: 400;
+  --display-tracking: -0.015em;
+}
+
+/* One rule applies the weight and tracking, so a theme declares its voice in
+   two custom properties rather than in a rule per element.
+
+   The fallback is 400 and not 500 on purpose. Most routes here load their
+   display face at a single weight; a default of 500 asked every unthemed page
+   — the hub, /about, /colophon — for a weight it does not have, and the
+   browser answers that by synthesising one. A theme raises this only when its
+   font actually ships the weight. */
+:is(h1, h2, h3) {
+  font-weight: var(--display-weight, 400);
+  letter-spacing: var(--display-tracking, -0.02em);
+}
+
+/* Halcyon's readout. Lines print left to right with a block cursor at the
+   edge; without JavaScript they are simply printed. */
+.readout__line {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .readout__cursor[data-idle='1'] {
+    animation: readout-blink 1.05s steps(1, end) infinite;
+  }
+}
+
+@keyframes readout-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Verso's specimen ramp. Each line wipes in from the left as it arrives, the
+   way a line of metal type is pulled. Native scroll-driven, so without
+   support or under reduced motion the line is simply set. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ramp-row {
+      animation: ramp-pull linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 24%;
+    }
+  }
+}
+
+@keyframes ramp-pull {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -2% 0 0);
+  }
+}

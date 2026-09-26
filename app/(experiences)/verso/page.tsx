@@ -9,7 +9,7 @@ import SplitLines from '@/components/primitives/SplitLines';
 import Reveal from '@/components/primitives/Reveal';
 import Marquee from '@/components/primitives/Marquee';
 import SpecimenScene from '@/app/(experiences)/verso/scenes/SpecimenScene';
-import Statement from '@/components/ui/Statement';
+import SizeRamp from '@/app/(experiences)/verso/SizeRamp';
 
 export const metadata = buildMetadata({
   title: verso.meta.title,
@@ -69,7 +69,15 @@ export default function VersoPage() {
         <p className="mt-6 text-[length:var(--text-sm)] text-[var(--muted)]">{verso.tagline}</p>
       </Section>
 
-      <Statement label="Why a specimen must be driveable">{verso.statement ?? ''}</Statement>
+      {verso.ramp ? (
+        <Section labelledBy="ramp-heading">
+          <h2 id="ramp-heading" className="text-[length:var(--text-2xl)]">
+            {verso.ramp.heading}
+          </h2>
+          <p className="prose-measure mt-5 text-[var(--muted)]">{verso.ramp.body}</p>
+          <SizeRamp rows={verso.ramp.rows} className="mt-12" />
+        </Section>
+      ) : null}
 
       {/* 2. The specimen — pinned for 180svh; the scroll drives the weight axis. */}
       <Section labelledBy="specimen-heading">

@@ -22,6 +22,16 @@ export const halcyon = {
     'Every observability product on the market shows you a graph of a thing that already went wrong. The useful picture is the one drawn before the incident: what runs, what it waits on, and which single edge in that diagram is the reason your deploys take nineteen minutes.',
   /** The nineteen minutes, broken down. /halcyon's third section draws these
    *  as bars: the argument the page makes in words, made in proportion. */
+  readout: {
+    command: 'halcyon explain --last',
+    lines: [
+      'Every observability product on the market shows you',
+      'a graph of a thing that already went wrong.',
+      'The useful picture is the one drawn before the incident:',
+      'what runs, what it waits on, and which single edge in',
+      'that diagram is why your deploys take nineteen minutes.',
+    ],
+  },
   waits: {
     heading: 'Nineteen minutes, and where they go',
     body: 'Four stages, and one of them is not work — it is a queue. No dashboard on the market shows a team the shape of their own wait, because the shape is embarrassing and the vendor is selling the runner.',

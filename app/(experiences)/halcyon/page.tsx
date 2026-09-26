@@ -10,7 +10,7 @@ import PipelineDiagram from '@/app/(experiences)/halcyon/PipelineDiagram';
 import FeatureIcon from '@/app/(experiences)/halcyon/FeatureIcon';
 import PipelineScene from '@/app/(experiences)/halcyon/scenes/PipelineScene';
 import BeforeAfter from '@/app/(experiences)/halcyon/scenes/BeforeAfter';
-import Statement from '@/components/ui/Statement';
+import Readout from '@/app/(experiences)/halcyon/Readout';
 import WaitChart from '@/app/(experiences)/halcyon/WaitChart';
 import { stripMarks } from '@/lib/utils/marks';
 
@@ -87,7 +87,11 @@ export default function HalcyonPage() {
         </div>
       </Section>
 
-      <Statement label="Why the diagram comes first">{halcyon.statement ?? ''}</Statement>
+      {halcyon.readout ? (
+        <section aria-label="Why the diagram comes first" className="py-[clamp(4rem,12vh,7rem)]">
+          <Readout command={halcyon.readout.command} lines={halcyon.readout.lines} />
+        </section>
+      ) : null}
 
       {/* 2. The pipeline — pinned for 280svh on desktop; the diagram draws itself
           in execution order. Everywhere else it is the finished diagram. */}

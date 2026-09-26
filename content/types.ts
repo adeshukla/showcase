@@ -66,6 +66,20 @@ export interface Experience {
   /** One paragraph the page slows down for, resolved word by word as the
    *  reader scrolls through it. See `Vertical.statement`. */
   readonly statement?: string;
+  /** Present only on /halcyon: its slow paragraph, as terminal output. */
+  readonly readout?: { readonly command: string; readonly lines: readonly string[] };
+  /** Present only on /verso: the specimen ramp. */
+  readonly ramp?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly rows: readonly {
+      readonly size: string;
+      readonly track: string;
+      readonly text: string;
+    }[];
+  };
+  /** Present only on /monolith: a line that closes to its fit, and a body. */
+  readonly tighten?: { readonly lead: string; readonly body: string };
   /** Present only on /halcyon: the pipeline's median run, broken into the
    *  stages that make it up, drawn as bars. */
   readonly waits?: {

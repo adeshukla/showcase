@@ -12,7 +12,7 @@ import ShaderFieldMount from '@/components/scenes/ShaderFieldMount';
 import Reveal from '@/components/primitives/Reveal';
 import Magnetic from '@/components/primitives/Magnetic';
 import TiltCard from '@/components/primitives/TiltCard';
-import Statement from '@/components/ui/Statement';
+import ScrubText from '@/components/primitives/ScrubText';
 import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
@@ -96,7 +96,14 @@ export default function HubPage() {
         </div>
       </section>
 
-      <Statement label="How this site is judged">{site.statement}</Statement>
+      <section
+        aria-label="How this site is judged"
+        className="mx-auto w-full max-w-[62rem] px-[var(--spacing-gutter)] py-[clamp(4.5rem,15vh,9rem)]"
+      >
+        <ScrubText className="mx-auto max-w-[min(38rem,100%)] text-center text-[length:var(--text-xl)] leading-[1.3]">
+          {site.statement}
+        </ScrubText>
+      </section>
 
       {/* 2. The five cards. Each carries its own brand theme, so the hub reads as
           a swatch set of the five worlds inside. Phase 8 adds the hover preview

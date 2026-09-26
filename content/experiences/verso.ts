@@ -20,6 +20,21 @@ export const verso = {
   },
   statement:
     'A typeface is not an image of letters. It is a set of decisions about rhythm that only shows itself at the size you will actually set it, in the language you will actually set it in, against the other faces you already own. Which is why a specimen has to be a thing you can drive.',
+  /** A specimen ramp: the same face at seven sizes, each showing the amount of
+   *  text that size is actually for. Real specimen sheets are built this way
+   *  because a face that works at 12pt often falls apart at 120. */
+  ramp: {
+    heading: 'One face, seven sizes',
+    body: 'A typeface is not one drawing. Set small it needs open counters and loose fitting; set large the same fitting reads as a gap you could park in. Each line below carries the tracking that size wants, which is why the numbers on the right are negative by the bottom.',
+    rows: [
+      { size: '12 pt', track: '+0.012em', text: 'Verso Type Foundry was set up in 2019 above a bookbinder in Leeds, and still shares the building with it. Six families, all of them started as commissions that the client eventually let us keep.' },
+      { size: '18 pt', track: '+0.004em', text: 'Every licence is perpetual. We have never taken one away and we are not going to start.' },
+      { size: '28 pt', track: '0', text: 'Trial fonts are the retail fonts, unhinted.' },
+      { size: '44 pt', track: '-0.012em', text: 'Set it before you buy it.' },
+      { size: '72 pt', track: '-0.022em', text: 'Seven weights.' },
+      { size: '120 pt', track: '-0.036em', text: 'Verso.' },
+    ],
+  },
   scenes: [
     {
       id: 'specimen',

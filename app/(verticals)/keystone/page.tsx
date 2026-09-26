@@ -8,7 +8,7 @@ import FloorPlan from '@/app/(verticals)/keystone/FloorPlan';
 import ConceptCta from '@/components/ui/ConceptCta';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { keystone } from '@/content/verticals/keystone';
-import Statement from '@/components/ui/Statement';
+import ScrubText from '@/components/primitives/ScrubText';
 import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
@@ -80,7 +80,28 @@ export default function KeystonePage() {
         </div>
       </section>
 
-      <Statement label="What a buyer remembers">{keystone.statement ?? ''}</Statement>
+      <section
+        aria-label="What a buyer remembers"
+        className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] py-[clamp(3.5rem,11vh,7rem)]"
+      >
+        <figure className="grid gap-x-6 gap-y-3 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
+          <span
+            aria-hidden="true"
+            className="font-[family-name:var(--font-display)] text-[length:var(--text-3xl)] leading-[0.7] text-[var(--accent)]"
+          >
+            &ldquo;
+          </span>
+          <blockquote>
+            <ScrubText
+              as="p"
+              spread={0.5}
+              className="max-w-[46ch] text-[length:var(--text-lg)] leading-[1.45]"
+            >
+              {keystone.statement ?? ''}
+            </ScrubText>
+          </blockquote>
+        </figure>
+      </section>
 
       {/* 2. The particulars strip — directly under the hero, as on the front of
           a printed sheet. Not a grid of cards four sections down. */}

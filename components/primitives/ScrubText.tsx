@@ -43,6 +43,12 @@ export interface ScrubTextProps {
    * carried one on `color-contrast` — correctly, because a reader whose scroll
    * happens to rest mid-paragraph is looking at text below AA. The lift is
    * what carries the effect instead.
+   *
+   * 0.56 was then enough only while every statement was set at `--text-xl`,
+   * where WCAG's large-text threshold of 3:1 applies. The moment one was set
+   * smaller — /keystone's pull-quote — the 4.5:1 rule applied instead and it
+   * failed again. The floor is set for the *small* case, because that is the
+   * one that has to hold.
    */
   from?: number;
   /**
@@ -56,7 +62,7 @@ export default function ScrubText({
   children,
   as: Tag = 'p',
   className,
-  from = 0.56,
+  from = 0.68,
   spread = 0.45,
 }: ScrubTextProps) {
   const root = useRef<HTMLElement>(null);

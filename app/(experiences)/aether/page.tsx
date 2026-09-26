@@ -13,7 +13,6 @@ import SceneMount from '@/components/scenes/SceneMount';
 import Reveal from '@/components/primitives/Reveal';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import ColourwayPicker from '@/app/(experiences)/aether/ColourwayPicker';
-import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
@@ -41,8 +40,6 @@ export default function AetherPage() {
           {aetherPage.specLine}
         </p>
       </Section>
-
-      <Statement label="Why the shoe turns">{aether.statement ?? ''}</Statement>
 
       {/*
         2. The scrub.

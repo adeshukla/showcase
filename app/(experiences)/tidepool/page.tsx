@@ -14,7 +14,6 @@ import Image from 'next/image';
 import AmbientVideo from '@/app/(experiences)/tidepool/scenes/AmbientVideo';
 import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
 import FlavourWheel from '@/app/(experiences)/tidepool/FlavourWheel';
-import Statement from '@/components/ui/Statement';
 import { stripMarks } from '@/lib/utils/marks';
 import RoastScene from '@/app/(experiences)/tidepool/RoastScene';
 
@@ -76,8 +75,6 @@ export default function TidepoolPage() {
           <p className="prose-measure mt-6 text-[length:var(--text-lg)]">{tidepool.hero.sub}</p>
         </div>
       </section>
-
-      <Statement label="Behind the tasting note">{tidepool.statement ?? ''}</Statement>
 
       {/* 2. The journey. Server-rendered as a vertical stack; JourneyTrack turns
           it into a pinned horizontal track only where that is allowed. */}

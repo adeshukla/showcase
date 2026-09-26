@@ -7,7 +7,7 @@ import ClipSequence from '@/components/verticals/ClipSequence';
 import HoverPlay from '@/components/primitives/HoverPlay';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { table } from '@/content/verticals/table';
-import Statement from '@/components/ui/Statement';
+import ScrubText from '@/components/primitives/ScrubText';
 import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
@@ -63,7 +63,20 @@ export default function TablePage() {
         </div>
       </section>
 
-      <Statement label="Why six courses">{table.statement ?? ''}</Statement>
+      <section
+        aria-label="Why six courses"
+        className="border-y border-[var(--rule)] bg-[var(--bg-raised)] py-[clamp(4rem,13vh,8rem)]"
+      >
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)]">
+          <ScrubText
+            as="p"
+            spread={0.55}
+            className="max-w-[24ch] text-[length:var(--text-2xl)] leading-[1.06]"
+          >
+            {table.statement ?? ''}
+          </ScrubText>
+        </div>
+      </section>
 
       {/* 2. The signature. */}
       <Section labelledBy="service-heading" className="pb-8">

@@ -13,7 +13,7 @@ import Parallax from '@/components/primitives/Parallax';
 import Reveal from '@/components/primitives/Reveal';
 import SceneMount from '@/components/scenes/SceneMount';
 import ExplodedView from '@/app/(experiences)/monolith/ExplodedView';
-import Statement from '@/components/ui/Statement';
+import Tighten from '@/app/(experiences)/monolith/Tighten';
 import { stripMarks } from '@/lib/utils/marks';
 
 export const metadata = buildMetadata({
@@ -64,7 +64,11 @@ export default function MonolithPage() {
           </div>
         </Section>
 
-      <Statement label="Why one piece">{monolith.statement ?? ''}</Statement>
+      {monolith.tighten ? (
+        <section aria-label="Why one piece" className="py-[clamp(4.5rem,14vh,8rem)]">
+          <Tighten lead={monolith.tighten.lead} body={monolith.tighten.body} />
+        </section>
+      ) : null}
       </OcclusionHero>
 
       {/*
