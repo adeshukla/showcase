@@ -107,6 +107,12 @@ test.describe('the walk', () => {
   });
 
   test('the day follows the distance, and every day is passed through', async ({ page }) => {
+    // Thirty positions, each waited on until its readout settles, on a page
+    // whose walk is 660svh. It takes about twenty seconds alone and longer
+    // when it is sharing six workers with the hub's thirty-six-second cycle
+    // test — the default thirty was timing it out and calling that a failure
+    // of the walk.
+    test.setTimeout(120_000);
     await page.goto('/meridian');
     await page.evaluate(() => document.fonts.ready);
     const { top, travel } = await range(page);

@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import Link from 'next/link';
 import { experiences } from '@/content';
 import { verticals } from '@/content/verticals';
@@ -9,10 +8,10 @@ import JsonLd from '@/components/chrome/JsonLd';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
 import ShaderFieldMount from '@/components/scenes/ShaderFieldMount';
-import Reveal from '@/components/primitives/Reveal';
 import Magnetic from '@/components/primitives/Magnetic';
-import ScrubText from '@/components/primitives/ScrubText';
 import HubIndex from '@/app/(hub)/HubIndex';
+import TechniqueCycle from '@/app/(hub)/TechniqueCycle';
+import LiveBudget from '@/app/(hub)/LiveBudget';
 
 export const metadata = buildMetadata({
   title: site.name,
@@ -90,13 +89,27 @@ export default function HubPage() {
           style={{ background: 'linear-gradient(0deg, var(--bg), transparent)' }}
         />
 
-        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(5rem,15vh,10rem)] pb-[clamp(4rem,10vh,7rem)]">
+        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(4.5rem,11vh,8rem)] pb-[clamp(3.5rem,9vh,6rem)]">
         <Eyebrow>{site.shortName}</Eyebrow>
         {/* text-2xl below sm: Unbounded is wide enough that "performance" at the
             3xl minimum overflows a 360px screen. tests/layout.spec.ts. */}
         <h1 className="mt-6 text-[length:var(--text-2xl)] sm:text-[length:var(--text-3xl)]">
           Twelve landing pages. Twelve techniques. One performance budget.
         </h1>
+
+        {/* The now-showing board. It names each page in turn and every change
+            uses a different transition — twelve pieces of motion before the
+            reader has scrolled once, which is the argument this page is
+            making, made rather than asserted. */}
+        <div className="mt-7 border-t border-[var(--rule)] pt-4">
+          <TechniqueCycle
+            entries={entries.map((entry) => ({
+              slug: entry.slug,
+              name: entry.name,
+              technique: entry.technique,
+            }))}
+          />
+        </div>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
           {site.description}
         </p>
@@ -114,14 +127,21 @@ export default function HubPage() {
         </div>
       </section>
 
-      <section
-        aria-label="How this site is judged"
-        className="mx-auto w-full max-w-[62rem] px-[var(--spacing-gutter)] py-[clamp(4.5rem,15vh,9rem)]"
-      >
-        <ScrubText className="mx-auto max-w-[min(38rem,100%)] text-center text-[length:var(--text-xl)] leading-[1.3]">
-          {site.statement}
-        </ScrubText>
-      </section>
+      {/* 2. The claim, checked. A centred sentence saying "everything here
+          holds a performance budget" is a sentence anyone can write; this
+          draws the reader's own last four seconds of frame times, with the
+          shader above still running, and prints the worst of them. */}
+      <Section labelledBy="budget-heading">
+        <Eyebrow>Measured, not claimed</Eyebrow>
+        <h2 id="budget-heading" className="mt-6 max-w-[20ch] text-[length:var(--text-2xl)]">
+          This is your device, right now
+        </h2>
+        <p className="prose-measure mt-6 text-[var(--muted)]">{site.statement}</p>
+
+        <div className="mt-12">
+          <LiveBudget ci={measured} />
+        </div>
+      </Section>
 
       {/* 2. The index. One list of twelve, not a grid of five and a grid of
           seven — two thirds of this page's repetition was those two grids
@@ -143,41 +163,14 @@ export default function HubPage() {
         </div>
       </Section>
 
-      {/* 4. Colophon strip. The numbers are real and they are the argument. */}
-      <Section labelledBy="measured-heading">
-        <Eyebrow>Measured, not claimed</Eyebrow>
-        <h2 id="measured-heading" className="mt-6 text-[length:var(--text-2xl)]">
-          The budget is enforced in CI
+      {/* 4. Out. The CI figures used to be repeated here; they are inside
+          the live chart above now, next to the reader's own numbers, which is
+          the only place a claim and its check belong. */}
+      <Section labelledBy="more-heading" className="pt-0">
+        <h2 id="more-heading" className="sr-only">
+          More about this site
         </h2>
-        <p className="prose-measure mt-6 text-[var(--muted)]">
-          Lighthouse runs on every pull request against a throttled mid-range Android profile. A
-          breached budget fails the build. These are the worst numbers across all twelve routes.
-        </p>
-
-        {/* The rules draw across as the row enters, left to right, one after
-            another. These four numbers are the page's argument, so they arrive
-            like a result being written down rather than fading in. */}
-        <Reveal
-          as="dl"
-          itemAs="div"
-          stagger={0.08}
-          itemClassName="rule-draw-top flex flex-col-reverse pt-5"
-          className="mt-12 grid grid-cols-2 gap-x-[clamp(1rem,3vw,3rem)] gap-y-[clamp(2rem,4vw,3rem)] lg:grid-cols-4"
-        >
-          {measured.map((metric) => (
-            <Fragment key={metric.label}>
-              <dt className="mt-2 text-[length:var(--text-xs)] text-[var(--muted)]">
-                {metric.label}
-                {/* A dl may wrap groups in a div, but only dt and dd may live
-                    inside it — a p here is invalid and axe flags it. */}
-                <span className="mt-1 block text-[length:var(--text-2xs)]">{metric.note}</span>
-              </dt>
-              <dd className="text-[length:var(--text-xl)] tabular-nums">{metric.value}</dd>
-            </Fragment>
-          ))}
-        </Reveal>
-
-        <p className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[length:var(--text-sm)]">
+        <p className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--rule)] pt-8 text-[length:var(--text-sm)]">
           <Link className="underline underline-offset-4" href="/about">
             How it is built
           </Link>

@@ -2023,3 +2023,55 @@ checked for AA contrast at their display size. Of the first four times I
 reached for opacity to express state on this project, three shipped below the
 threshold and axe caught them: `ScrubText` at 0.2, the cash-flow chips at 0.38,
 and the statement floor again at 0.56 once it was set below large-text size.
+
+---
+
+## 2026-09-27 — The hub's first two sections
+
+**1. The hero asserted the site's thesis; now it demonstrates it.**
+
+"Twelve landing pages. Twelve techniques." was a sentence. Under it there is
+now a now-showing board that names each page in turn — and **every change uses
+a different transition**, one per page: a rise, a wipe right, a split, a fall,
+a type-on, a scale, a skew, a wipe left, a flip, a flicker, a slide, and one
+that closes its tracking. A reader has seen twelve distinct pieces of motion
+before they have scrolled once, which is the only honest way for a page about
+range to open, and a test asserts all twelve fire and all twelve rows show.
+
+**The first version put the cycling word inside the `h1` and it was wrong
+twice over.** It broke the sentence's grammar the moment a technique was not a
+plural noun — "Twelve a walk." — and it set the headline's line width to the
+longest name in the list, so "Image-sequence canvas scrub" at display size
+pushed the rest of the headline off the screen. The heading is the LCP element
+and has no business changing; the board is its sibling.
+
+All twelve rows share one grid cell, so the block is as tall as the tallest and
+nothing below it moves. It is `aria-hidden` and governed like every other scene
+here — it does not run while it is off screen, which is also why its test has
+to scroll to it first.
+
+**2. The statement paragraph became the page measuring itself.**
+
+The section was one centred sentence saying that everything here holds a
+performance budget. Anyone can write that sentence. It now draws the reader's
+own last four seconds of **real frame times**, on their device, with the shader
+above still running, and prints the worst of them next to the figures CI
+enforces. A claim and its check in the same place.
+
+It is also the one number on this site that can embarrass me, which is rather
+the point of publishing it. Under reduced motion or on a low-tier device the
+canvas is not drawn and the CI figures stand alone — the same claim without the
+demonstration.
+
+Two details: the governor's first delta after a pause is the pause itself and
+charting it would be a lie, so anything over a second is dropped; and the bar
+width scales to what has actually been recorded, or the strip sits a third
+empty for four seconds while the buffer fills.
+
+**Cost:** the hub went from 0 to 4 frames over 50ms out of 225 at 4× CPU, which
+is the canvas, and LCP is unchanged at 1244ms with CLS 0. Worth it for the only
+section on the site that proves something instead of saying it.
+
+**Also:** the old "Measured, not claimed" strip is gone. Its four figures now
+sit inside the live chart, beside the reader's own, which is the only place a
+claim and its check belong; what is left is the two links it also carried.

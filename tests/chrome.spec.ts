@@ -435,3 +435,77 @@ test('the hub index dims siblings without dropping below AA', async ({ page }) =
   expect(ratio).not.toBeNull();
   expect(ratio!).toBeGreaterThanOrEqual(3);
 });
+
+test.describe('the hub hero', () => {
+  test('the board names every page, each with a different transition', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    // The board is governed like every other scene here: it does not run
+    // while it is off screen. On a 720px-tall viewport it starts just below
+    // the fold, so the test has to look at it before it can measure it.
+    await page.locator('.tc').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+
+    const seen = await page.evaluate(
+      () =>
+        new Promise<{ moves: string[]; rows: number }>((resolve) => {
+          const moves = new Set<string>();
+          const rows = new Set<string>();
+          const started = performance.now();
+          const tick = () => {
+            const on = document.querySelector('.tc-word[data-on="1"]');
+            if (on) {
+              rows.add(on.textContent?.trim().slice(0, 24) ?? '');
+              for (const cls of on.className.split(' ')) {
+                if (cls.startsWith('tc-') && cls !== 'tc-word') moves.add(cls);
+              }
+            }
+            if (performance.now() - started > 36000) resolve({ moves: [...moves], rows: rows.size });
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+
+    // Twelve pages, twelve transitions. One transition reused across twelve
+    // swaps would be the page asserting range while demonstrating sameness,
+    // which is the thing this whole site is trying not to do.
+    expect(seen.rows).toBe(12);
+    expect(new Set(seen.moves).size).toBe(12);
+  });
+
+  test('the headline itself never changes', async ({ page }) => {
+    await page.goto('/');
+    const before = await page.locator('h1').textContent();
+    await page.waitForTimeout(6000);
+    const after = await page.locator('h1').textContent();
+    // The board is a sibling of the heading on purpose: the h1 is the LCP
+    // element and a heading whose accessible name mutates every few seconds
+    // is a screen reader reading the page aloud for ever.
+    expect(after).toBe(before);
+  });
+
+  test('the live chart measures real frames and never exceeds its buffer', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      const el = document.querySelector('#budget-heading');
+      if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 40);
+    });
+    await page.waitForTimeout(2500);
+
+    const fps = await page.locator('.budget .tabular-nums').first().textContent();
+    // A plausible frame rate, not the placeholder it ships with and not a
+    // number that could only come from charting the governor's pause.
+    expect(Number(fps)).toBeGreaterThan(20);
+    expect(Number(fps)).toBeLessThan(200);
+  });
+
+  test('the live chart is not drawn under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('.budget canvas')).toHaveCount(0);
+    // The CI figures are the claim without the demonstration, and they stay.
+    await expect(page.getByText('Largest Contentful Paint')).toBeVisible();
+  });
+});
