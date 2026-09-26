@@ -83,27 +83,83 @@ export default function LiveBudget({
 
         const { width, height } = cv;
         ctx.clearRect(0, 0, width, height);
+        if (frames.length < 2) return;
 
-        // The budget line: everything under it held 60fps.
-        const y = height - (BUDGET / CEILING) * height;
+        // Where a frame time lands on the canvas. Newest at the right edge, so
+        // the trace runs the way a reader expects time to run.
+        const span = Math.max(SAMPLES * 0.25, frames.length);
+        const x = (i: number) => width - (frames.length - 1 - i) * (width / span);
+        const y = (ms: number) => height - Math.min(1, ms / CEILING) * (height - 4) - 2;
+
+        // The budget, faint and dashed. Everything under it held 60fps.
+        ctx.setLineDash([4, 6]);
         ctx.strokeStyle = rule;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
+        ctx.moveTo(0, y(BUDGET));
+        ctx.lineTo(width, y(BUDGET));
         ctx.stroke();
+        ctx.setLineDash([]);
 
-        // Scaled to what has actually been recorded, so the strip fills
-        // within a second instead of sitting a third empty while the buffer
-        // catches up. The floor keeps the first few frames from being drawn
-        // as four enormous slabs.
-        const step = width / Math.max(SAMPLES * 0.25, frames.length);
-        for (let i = 0; i < frames.length; i += 1) {
-          const ms = frames[i]!;
-          const h = Math.min(1, ms / CEILING) * height;
-          ctx.fillStyle = ms > BUDGET * 1.5 ? bad : good;
-          ctx.fillRect(i * step, height - h, Math.max(1, step - 1), h);
+        // A smoothed trace, not two hundred bars. Frame times are noisy by
+        // nature and a bar chart of the noise reads as a devtools panel; the
+        // three-sample mean reads as a measurement.
+        const at = (i: number) => {
+          const a = frames[Math.max(0, i - 1)]!;
+          const b = frames[i]!;
+          const c = frames[Math.min(frames.length - 1, i + 1)]!;
+          return (a + b + c) / 3;
+        };
+
+        const trace = new Path2D();
+        trace.moveTo(x(0), y(at(0)));
+        for (let i = 1; i < frames.length; i += 1) {
+          // A midpoint curve: no overshoot, and no corners at every sample.
+          const px = x(i - 1);
+          const cx = x(i);
+          trace.quadraticCurveTo(px, y(at(i - 1)), (px + cx) / 2, (y(at(i - 1)) + y(at(i))) / 2);
         }
+        trace.lineTo(x(frames.length - 1), y(at(frames.length - 1)));
+
+        const area = new Path2D(trace);
+        area.lineTo(x(frames.length - 1), height);
+        area.lineTo(x(0), height);
+        area.closePath();
+
+        const recentMean = frames.slice(-30).reduce((a, b) => a + b, 0) / Math.min(30, frames.length);
+        const over = recentMean > BUDGET * 1.25;
+        const line = over ? bad : good;
+
+        const fill = ctx.createLinearGradient(0, 0, 0, height);
+        fill.addColorStop(0, line);
+        fill.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = fill;
+        ctx.fill(area);
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke(trace);
+
+        // The head, with a halo. It is the only thing on the chart that is
+        // happening now rather than a moment ago.
+        const hx = x(frames.length - 1);
+        const hy = y(at(frames.length - 1));
+        const halo = ctx.createRadialGradient(hx, hy, 0, hx, hy, 14);
+        halo.addColorStop(0, line);
+        halo.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = line;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+        ctx.fill();
 
         sinceText += delta;
         if (sinceText > 400 && frames.length > 12) {
@@ -155,10 +211,11 @@ export default function LiveBudget({
           <canvas
             ref={canvas}
             aria-hidden="true"
-            className="mt-6 h-[clamp(4.5rem,11vh,7rem)] w-full"
+            className="mt-6 h-[clamp(6rem,16vh,10rem)] w-full"
           />
           <p className="mt-3 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.1em] text-[var(--muted)] uppercase">
-            Every bar is one frame · the rule is 16.7ms · the shader above is still running
+            Four seconds of your frames · the dashed rule is 16.7ms · the field behind is being
+            computed while you read this
           </p>
         </>
       ) : (

@@ -1469,109 +1469,17 @@ body::after {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   The hub's cycling word (app/(hub)/TechniqueCycle.tsx). Twelve words in one
-   grid cell, one visible, and twelve different ways of arriving.
-
-   `display: grid` with every child in `1 / 1` is what removes the layout
-   shift: the cell is as wide and tall as the longest word, and swapping which
-   child is visible cannot reflow the line.
-   ------------------------------------------------------------------------- */
-.tc {
-  /* A grid with every child in the same cell: the block is as tall as the
-     tallest row and nothing below it moves when the row changes. */
-  display: grid;
-  min-height: 1.6em;
-}
-
-.tc-word {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  transform-origin: left center;
-  /* Every move is a transform or a clip; neither reflows, and both composite. */
-  backface-visibility: hidden;
-}
-
-.tc-word[data-on='1'] {
-  visibility: visible;
-}
-
-@keyframes tc-rise {
-  from { clip-path: inset(0 0 100% 0); transform: translateY(0.24em); }
-  to   { clip-path: inset(0 0 -20% 0); transform: none; }
-}
-@keyframes tc-fall {
-  from { clip-path: inset(100% 0 0 0); transform: translateY(-0.24em); }
-  to   { clip-path: inset(-20% 0 0 0); transform: none; }
-}
-@keyframes tc-wipe-right {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 -2% 0 0); }
-}
-@keyframes tc-wipe-left {
-  from { clip-path: inset(0 0 0 100%); }
-  to   { clip-path: inset(0 0 0 -2%); }
-}
-@keyframes tc-split {
-  from { clip-path: inset(0 50% 0 50%); }
-  to   { clip-path: inset(0 -2% 0 -2%); }
-}
-@keyframes tc-type {
-  from { clip-path: inset(0 100% 0 0); }
-  40%  { clip-path: inset(0 62% 0 0); }
-  70%  { clip-path: inset(0 24% 0 0); }
-  to   { clip-path: inset(0 -2% 0 0); }
-}
-@keyframes tc-scale {
-  from { transform: scale(0.72); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
-@keyframes tc-skew {
-  from { transform: skewX(14deg) translateX(0.3em); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
-@keyframes tc-flip {
-  from { transform: perspective(600px) rotateX(-82deg); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
-@keyframes tc-flicker {
-  0%   { opacity: 0; }
-  18%  { opacity: 1; }
-  30%  { opacity: 0.1; }
-  46%  { opacity: 1; }
-  58%  { opacity: 0.35; }
-  to   { opacity: 1; }
-}
-@keyframes tc-slide {
-  from { transform: translateX(-0.5em); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
-@keyframes tc-close {
-  from { letter-spacing: 0.26em; opacity: 0; }
-  to   { letter-spacing: inherit; opacity: 1; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tc-rise        { animation: tc-rise        620ms var(--ease-out-expo) both; }
-  .tc-fall        { animation: tc-fall        620ms var(--ease-out-expo) both; }
-  .tc-wipe-right  { animation: tc-wipe-right  560ms var(--ease-in-out-quint) both; }
-  .tc-wipe-left   { animation: tc-wipe-left   560ms var(--ease-in-out-quint) both; }
-  .tc-split       { animation: tc-split       640ms var(--ease-out-expo) both; }
-  .tc-type        { animation: tc-type        700ms steps(1, end) both; }
-  .tc-scale       { animation: tc-scale       520ms var(--ease-out-back) both; }
-  .tc-skew        { animation: tc-skew        520ms var(--ease-out-expo) both; }
-  .tc-flip        { animation: tc-flip        640ms var(--ease-out-expo) both; }
-  .tc-flicker     { animation: tc-flicker     700ms steps(1, end) both; }
-  .tc-slide       { animation: tc-slide       520ms var(--ease-out-expo) both; }
-  /* The only move that is not a transform. It is one short word on one
-     element, once every thirty seconds, and closing tracking is the one
-     typographic gesture none of the others can imitate. */
-  .tc-close       { animation: tc-close       760ms var(--ease-out-expo) both; }
-}
-
 /* The live frame chart on the hub. Two colours, defined here so the canvas
    reads them from the cascade rather than hard-coding hexes in a component. */
 .budget {
   --budget-good: oklch(0.72 0.14 160);
   --budget-bad: oklch(0.65 0.19 30);
+}
+
+/* The hub's showreel frame. A real edge and a real shadow, so the film reads
+   as a plate on the page rather than as a hole cut in it. */
+.reel-frame {
+  box-shadow:
+    0 40px 90px -50px rgb(0 0 0 / 0.85),
+    0 2px 0 0 color-mix(in oklch, var(--fg) 6%, transparent) inset;
 }

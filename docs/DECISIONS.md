@@ -2075,3 +2075,53 @@ section on the site that proves something instead of saying it.
 **Also:** the old "Measured, not claimed" strip is gone. Its four figures now
 sit inside the live chart, beside the reader's own, which is the only place a
 claim and its check belong; what is left is the two links it also carried.
+
+---
+
+## 2026-09-27 — The hub's first two sections, again: footage and a trace
+
+Two rounds of clever-but-plain. A cycling monospace line and a bar chart are
+both *ideas*; neither is a thing anyone would call attractive. The note was
+"use some nice footage", and the footage was sitting right there.
+
+**1. The hero is the work, running.** `scripts/hub-reel.mjs` drives each of the
+twelve pages, records its signature section scrolling at a steady rate, and
+concatenates twelve two-and-a-half-second takes into one file. Thirty seconds
+of the actual scenes — the shoe turning, the roast darkening, the cash-flow
+line falling — with a caption naming whichever one is on screen. No stock, no
+third-party footage: the site filmed itself. 1.6MB webm, 2.3MB mp4.
+
+- **One file, not twelve.** Twelve clips swapped into a `<video>` is twelve
+  chances to stall on a cut. Which page is showing is `currentTime` divided by
+  the segment length, read from the video's own `duration` rather than
+  hard-coded, so re-encoding at a different length cannot desynchronise the
+  caption from the picture.
+- **`preload="none"`, and it does not start until the hero is on screen.** A
+  reader who lands and leaves pays nothing. LCP is the poster frame.
+- **Under reduced motion no video is requested at all** — the poster, and a
+  test that asserts the request never happens, because shipping two megabytes
+  of film to someone who asked for stillness is worse than the animation.
+- **It is beside the type, not behind it.** The full-bleed version needed a
+  scrim strong enough to keep the headline legible, which made the film a grey
+  smudge: a hero built on footage nobody can see is the shader problem again
+  with a bigger download.
+- The takes are cropped 60px off the top, because every one of them had this
+  site's own back-to-hub chip in the corner and a showreel should not be
+  twelve shots of its own navigation.
+- `/monolith`'s first take was three seconds of caption text: its WebGL scene
+  had not finished compiling when the take began. The retake waits for every
+  `[data-scene]` to report `ready` rather than for a timer.
+
+**2. The frame chart is a trace, not two hundred bars.** Same measurement,
+drawn as a smoothed line with a gradient under it and a lit head at the newest
+sample. Frame times are noisy by nature and a bar chart of the noise reads as a
+devtools panel; a three-sample mean reads as an instrument. The shader field
+moved here from the hero, which is the right pairing — a generative field
+behind a live measurement, both being computed while you look at them.
+
+**Cost:** the hub is back to **0 frames over 50ms** out of 225 at 4× CPU (the
+shader is no longer in the hero, and a `<video>` is cheaper than a fragment
+shader), LCP 1316ms, CLS 0. 226 tests green.
+
+**Removed:** the cycling word-board. Twelve ways of swapping a line of
+monospace is a worse argument than twelve seconds of the scenes themselves.

@@ -437,43 +437,11 @@ test('the hub index dims siblings without dropping below AA', async ({ page }) =
 });
 
 test.describe('the hub hero', () => {
-  test('the board names every page, each with a different transition', async ({ page }) => {
-    test.setTimeout(90_000);
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    // The board is governed like every other scene here: it does not run
-    // while it is off screen. On a 720px-tall viewport it starts just below
-    // the fold, so the test has to look at it before it can measure it.
-    await page.locator('.tc').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-
-    const seen = await page.evaluate(
-      () =>
-        new Promise<{ moves: string[]; rows: number }>((resolve) => {
-          const moves = new Set<string>();
-          const rows = new Set<string>();
-          const started = performance.now();
-          const tick = () => {
-            const on = document.querySelector('.tc-word[data-on="1"]');
-            if (on) {
-              rows.add(on.textContent?.trim().slice(0, 24) ?? '');
-              for (const cls of on.className.split(' ')) {
-                if (cls.startsWith('tc-') && cls !== 'tc-word') moves.add(cls);
-              }
-            }
-            if (performance.now() - started > 36000) resolve({ moves: [...moves], rows: rows.size });
-            else requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }),
-    );
-
-    // Twelve pages, twelve transitions. One transition reused across twelve
-    // swaps would be the page asserting range while demonstrating sameness,
-    // which is the thing this whole site is trying not to do.
-    expect(seen.rows).toBe(12);
-    expect(new Set(seen.moves).size).toBe(12);
-  });
+  /*
+   * The cycling word-board's test was here. The hero is the showreel now —
+   * twelve seconds of the actual scenes beat twelve ways of swapping a line
+   * of monospace — and the reel's own tests are at the bottom of this file.
+   */
 
   test('the headline itself never changes', async ({ page }) => {
     await page.goto('/');
@@ -507,5 +475,47 @@ test.describe('the hub hero', () => {
     await expect(page.locator('.budget canvas')).toHaveCount(0);
     // The CI figures are the claim without the demonstration, and they stay.
     await expect(page.getByText('Largest Contentful Paint')).toBeVisible();
+  });
+});
+
+test.describe('the hub hero reel', () => {
+  test('plays, and the caption names the page on screen', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+
+    const video = page.locator('.reel video');
+    await expect(video).toHaveCount(1);
+
+    // It is fetched only once the hero is on screen, so a reader who lands
+    // and leaves pays nothing for a film they never saw.
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState), { timeout: 30000 })
+      .toBeGreaterThan(0);
+
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i += 1) {
+      await page.waitForTimeout(2700);
+      const caption = await page.locator('.reel-caption').textContent();
+      if (caption) seen.add(caption.trim());
+    }
+
+    // The caption is derived from the video's own clock, so a reel that
+    // re-encodes to a different length cannot silently desynchronise it.
+    expect(seen.size, `the caption never changed: ${[...seen][0]}`).toBeGreaterThan(3);
+  });
+
+  test('no video is fetched under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const asked: string[] = [];
+    page.on('request', (request) => {
+      if (/hub-reel\.(webm|mp4)/.test(request.url())) asked.push(request.url());
+    });
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+
+    await expect(page.locator('.reel video')).toHaveCount(0);
+    await expect(page.locator('.reel img')).toHaveCount(1);
+    expect(asked, 'a reader who asked for stillness downloaded two megabytes of film').toEqual([]);
   });
 });
