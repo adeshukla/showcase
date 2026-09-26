@@ -10,4 +10,7 @@ export const site = {
   },
   locale: 'en_GB',
   conceptNotice: 'Concept work — fictional brand, built to demonstrate technique.',
+  /** The hub's one slow paragraph (components/ui/Statement.tsx). */
+  statement:
+    'A page that scores well and a page that moves well are usually two different pages. Everything here had to be both: every technique on this site was kept only if it survived a throttled mid-range Android, which is why some of them were cut, and why the numbers are published rather than claimed.',
 } as const;

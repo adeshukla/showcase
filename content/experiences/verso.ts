@@ -18,6 +18,8 @@ export const verso = {
     headline: 'Verso',
     sub: 'Six families, drawn slowly, for people who set text for a living. No subscriptions, no seat counting, no licence you need a lawyer to read.',
   },
+  statement:
+    'A typeface is not an image of letters. It is a set of decisions about rhythm that only shows itself at the size you will actually set it, in the language you will actually set it in, against the other faces you already own. Which is why a specimen has to be a thing you can drive.',
   scenes: [
     {
       id: 'specimen',

@@ -71,7 +71,10 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float total = 0.0;
   float amplitude = 0.5;
-  for (int i = 0; i < 5; i++) {
+  // Four octaves, not five. The fifth is below the size of a pixel once the
+  // field is drawn to a capped backing store and upscaled, so it was being
+  // computed and then thrown away.
+  for (int i = 0; i < 4; i++) {
     total += noise(p) * amplitude;
     p *= 2.02;
     amplitude *= 0.5;
@@ -207,12 +210,22 @@ export default function ShaderField({ className }: { className?: string }) {
     let scroll = 0;
 
     const resize = () => {
-      // DPR capped at 1.5 here rather than 2: this is a full-viewport fragment
-      // shader, so every extra pixel is shaded every frame, and the field has no
-      // detail fine enough to reward the extra resolution.
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const width = Math.round(el.clientWidth * dpr);
-      const height = Math.round(el.clientHeight * dpr);
+      // **A pixel budget, not a device-pixel ratio.**
+      //
+      // DPR 1.5 of a full-viewport hero is 3.6 megapixels on a 1440×1119 box,
+      // and this shader evaluates fbm twenty times per pixel — ninety million
+      // noise samples a frame. Measured on the live hub at 4× CPU: 62 frames
+      // out of 180 took longer than 50ms, and removing the canvas took that to
+      // zero. A ratio scales the cost with the window, which is exactly
+      // backwards: a bigger window is not a reason to do more work on a field
+      // with no fine detail in it. Cap the total instead and let CSS stretch
+      // the result — at this softness the upscale is invisible.
+      // docs/DECISIONS.md, 2026-09-26.
+      const budget = 460_000;
+      const css = Math.max(1, el.clientWidth * el.clientHeight);
+      const scale = Math.min(Math.min(window.devicePixelRatio || 1, 1.5), Math.sqrt(budget / css));
+      const width = Math.max(2, Math.round(el.clientWidth * scale));
+      const height = Math.max(2, Math.round(el.clientHeight * scale));
       if (el.width === width && el.height === height) return;
       el.width = width;
       el.height = height;
@@ -255,11 +268,19 @@ export default function ShaderField({ className }: { className?: string }) {
       };
     }
 
+    // Thirty frames a second. The field drifts slowly enough that sixty is
+    // spent on nothing — the difference is not visible, and halving the draws
+    // halves the cost of the most expensive thing on the hub.
+    const MIN_FRAME_MS = 1000 / 30;
     let elapsed = 0;
+    let since = MIN_FRAME_MS;
     const unregister = register(
       'hub:shader-field',
       (_time, delta) => {
         elapsed += delta / 1000;
+        since += delta;
+        if (since < MIN_FRAME_MS) return;
+        since = 0;
         drawAt(elapsed);
       },
       { element: el, rootMargin: '0px' },

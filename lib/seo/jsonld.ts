@@ -1,5 +1,6 @@
 import { site } from '@/content/site';
 import type { Experience } from '@/content/types';
+import { stripMarks } from '@/lib/utils/marks';
 
 type Json = Record<string, unknown>;
 
@@ -19,7 +20,7 @@ export function creativeWorkJsonLd(experience: Experience): Json {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: `${experience.brand} — ${site.name}`,
-    headline: experience.hero.headline,
+    headline: stripMarks(experience.hero.headline),
     description: experience.meta.description,
     url: new URL(`/${experience.slug}`, site.url).toString(),
     genre: experience.technique,

@@ -6,6 +6,8 @@ import UiAssembly from '@/components/verticals/UiAssembly';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { ledgerly } from '@/content/verticals/ledgerly';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: ledgerly.meta.title,
@@ -58,13 +60,15 @@ export default function LedgerlyPage() {
       <section className="mx-auto max-w-[76rem] px-[var(--spacing-gutter)] pt-[clamp(5rem,15vh,9rem)] pb-[clamp(2rem,5vh,3rem)]">
         <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
         <h1 className="mt-6 max-w-[17ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere]">
-          {hero.headline}
+          <Marked>{hero.headline}</Marked>
         </h1>
         <p className="mt-6 max-w-[52ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {hero.sub}
         </p>
         <ConceptCta label={hero.cta} />
       </section>
+
+      <Statement label="Where the time actually goes">{ledgerly.statement ?? ''}</Statement>
 
       {/* 2. The signature. */}
       <UiAssembly />

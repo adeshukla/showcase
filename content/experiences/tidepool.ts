@@ -15,9 +15,11 @@ export const tidepool = {
   },
   hero: {
     eyebrow: 'Tidepool Roasters / Falmouth',
-    headline: 'Coffee from the edge of the map.',
+    headline: 'Coffee from [[the edge]] of the map.',
     sub: 'We buy from five farms, roast on a 12 kg drum on Tuesdays, and put the roast date on the bag instead of a best-before. Everything else is detail.',
   },
+  statement:
+    'A roaster sells a bag with four words on it: blueberry, cocoa, stone fruit, long. Behind those four words is a score sheet, a burn profile and a farm that is four hundred metres higher than it was ten years ago. The words are the poem. This page is the measurement.',
   scenes: [
     {
       id: 'journey',

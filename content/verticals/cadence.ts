@@ -15,7 +15,7 @@ export const cadence = {
   },
   hero: {
     eyebrow: 'Cadence Club / Arch 9',
-    headline: 'Six lifts. Eight people. One coach who knows your name.',
+    headline: 'Six lifts. Eight people. [[One coach]] who knows your name.',
     sub: 'A barbell gym under a railway arch. No machines, no mirrors on three walls, and no contract longer than a month.',
     cta: 'Book a first session',
     plate: {
@@ -26,6 +26,8 @@ export const cadence = {
       note: 'Pexels, graded by scripts/source-verticals.mjs. The route LCP image.',
     },
   },
+  statement:
+    'Nobody has ever joined a gym because of a photograph of somebody stronger than them. They join because they worked out, from a timetable and a price, that they could turn up on a Tuesday at half six and not feel like an idiot. That is the whole page.',
   gallery: {
     heading: 'The floor, before anyone gets here',
     body: 'Five photographs of an empty gym, alternating left and right down the page. Empty on purpose: someone deciding whether to walk in wants to know what the room is like, and a photograph of a class in full flow answers a different question.',

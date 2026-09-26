@@ -6,6 +6,8 @@ import Reveal from '@/components/primitives/Reveal';
 import StackCards from '@/components/verticals/StackCards';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { offcut } from '@/content/verticals/offcut';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: offcut.meta.title,
@@ -36,7 +38,7 @@ export default function OffcutPage() {
         <div>
           <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
           <h1 className="mt-6 max-w-[15ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere]">
-            {hero.headline}
+            <Marked>{hero.headline}</Marked>
           </h1>
           <p className="mt-6 max-w-[44ch] text-[length:var(--text-lg)] text-[var(--muted)]">
             {hero.sub}
@@ -74,6 +76,8 @@ export default function OffcutPage() {
           />
         </figure>
       </section>
+
+      <Statement label="Why the range is six">{offcut.statement ?? ''}</Statement>
 
       {/* 2. The deck. */}
       <section aria-labelledby="range-heading">

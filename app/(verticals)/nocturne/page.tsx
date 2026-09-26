@@ -1,5 +1,7 @@
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
+import Marked from '@/components/ui/Marked';
+import ScrubText from '@/components/primitives/ScrubText';
 import Reveal from '@/components/primitives/Reveal';
 import Marquee from '@/components/primitives/Marquee';
 import PosterWall from '@/components/verticals/PosterWall';
@@ -38,7 +40,7 @@ const RUNNING_ORDER: readonly (readonly [string, string, string])[] = [
  * to look like. docs/DECISIONS.md, 2026-09-26.
  */
 export default function NocturnePage() {
-  const { hero, posters, stats, rows, close } = nocturne;
+  const { hero, posters, statement, stats, rows, close } = nocturne;
 
   return (
     <>
@@ -47,8 +49,8 @@ export default function NocturnePage() {
       <section className="relative isolate overflow-hidden">
         <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(7rem,18vh,11rem)] pb-[clamp(2.5rem,7vh,4.5rem)]">
           <Eyebrow>{hero.eyebrow}</Eyebrow>
-          <h1 className="mt-6 max-w-[16ch] text-[length:var(--text-3xl)] leading-[0.92] tracking-[-0.03em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-            {hero.headline}
+          <h1 className="mt-6 max-w-[16ch] text-[length:var(--text-3xl)] leading-[1.02] tracking-[-0.03em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
+            <Marked>{hero.headline}</Marked>
           </h1>
           <p className="mt-8 max-w-[54ch] text-[length:var(--text-lg)] text-[var(--muted)]">
             {hero.sub}
@@ -76,6 +78,18 @@ export default function NocturnePage() {
             ))}
           </span>
         </Marquee>
+      </section>
+
+      {/* 2. The statement. One paragraph, set large, resolving word by word as
+          the reader scrolls through it — the page slowing down to say the one
+          thing a listings site never says out loud. */}
+      <section
+        aria-label="Why the room matters"
+        className="mx-auto w-full max-w-[64rem] px-[var(--spacing-gutter)] py-[clamp(5rem,16vh,10rem)]"
+      >
+        <ScrubText className="text-[length:var(--text-xl)] leading-[1.28] tracking-[-0.015em] text-balance">
+          {statement}
+        </ScrubText>
       </section>
 
       {/* 2. The signature. */}

@@ -15,7 +15,7 @@ export const offcut = {
   },
   hero: {
     eyebrow: 'Offcut / Made in Sheffield',
-    headline: 'Six chairs. We are not going to make a seventh.',
+    headline: 'Six chairs. We are not going to make [[a seventh]].',
     sub: 'Built from the short lengths a staircase joinery throws away, in batches of forty, twice a year. When a batch is gone it is gone until the offcuts pile up again.',
     cta: 'See the range',
     plate: {
@@ -26,6 +26,8 @@ export const offcut = {
       note: 'Pexels, graded by scripts/source-verticals.mjs. The route LCP image.',
     },
   },
+  statement:
+    'A range of six is a harder thing to build than a range of sixty, because there is nowhere to hide a piece that is only there to fill a gap in the catalogue. Every one of these had to earn a place by being the best answer to a question, not by widening the grid.',
   gallery: {
     heading: 'The range, one piece at a time',
     body: 'Six pieces, dealt like a deck: each one sticks while the next slides over it, so the whole range ends up stacked with the last piece face-up. A small maker’s advantage is that the range fits in one gesture — a grid built for ten thousand lines throws that away.',

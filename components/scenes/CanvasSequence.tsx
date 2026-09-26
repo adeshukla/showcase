@@ -85,10 +85,25 @@ function chooseSet(tier: Tier): FrameSet {
   return tier === 'high' ? 'desktop' : 'mobile';
 }
 
-const yieldToMain = () =>
+/**
+ * Wait for the browser to have nothing better to do.
+ *
+ * The second preload pass used `scheduler.yield()`, which hands control back
+ * at the *next* opportunity — and while a reader is scrolling there is an
+ * opportunity every frame, so the decode loop ran flat out through the one
+ * moment it must not. Measured at 4× CPU on /aether: 68 frames out of 180 took
+ * longer than 50ms while scrolling. `requestIdleCallback` has exactly the
+ * semantics wanted — during an active scroll there is no idle time, so the
+ * pass pauses itself and resumes when the reader stops.
+ *
+ * The timeout keeps it honest: a page that is never idle still finishes
+ * loading its frames, just slowly. docs/DECISIONS.md, 2026-09-26.
+ */
+const whenIdle = () =>
   new Promise<void>((resolve) => {
-    const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
-    if (s?.yield) void s.yield().then(resolve);
+    const ric = (globalThis as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
+      .requestIdleCallback;
+    if (ric) ric(() => resolve(), { timeout: 500 });
     else setTimeout(resolve, 0);
   });
 
@@ -171,8 +186,12 @@ export default function CanvasSequence({
       if (!response.ok) throw new Error(`frame ${i + 1}: ${response.status}`);
       const blob = await response.blob();
       const bitmap = await createImageBitmap(blob, {
-        resizeWidth: Math.min(drawWidth, 1600),
-        resizeQuality: 'high',
+        // 1600 and 'high' were both more than the canvas can show. The stage is
+        // never wider than about 1200 CSS pixels, and 'high' is the expensive
+        // resampling path — on a downscale of roughly two to one 'medium' is
+        // indistinguishable and materially cheaper.
+        resizeWidth: Math.min(drawWidth, 1280),
+        resizeQuality: 'medium',
       });
       if (cancelled) {
         bitmap.close();
@@ -196,7 +215,7 @@ export default function CanvasSequence({
         for (const i of secondPass) {
           if (cancelled) return;
           await load(i);
-          await yieldToMain();
+          await whenIdle();
         }
       } catch {
         if (!cancelled) onFail();

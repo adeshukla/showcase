@@ -15,7 +15,7 @@ export const table = {
   },
   hero: {
     eyebrow: 'Copper & Rye / Thursday to Sunday',
-    headline: 'Six courses. One room. No choices.',
+    headline: 'Six courses. One room. [[No choices]].',
     sub: 'Twenty-two covers a night, one menu, written on Tuesday when the boxes arrive. We will tell you what it is when you sit down.',
     cta: 'Book a table',
     plate: {
@@ -26,6 +26,8 @@ export const table = {
       note: 'Pexels, graded by scripts/source-verticals.mjs. The route LCP image.',
     },
   },
+  statement:
+    'A restaurant with a menu of forty things is telling you it has no opinion. Six courses is a position: this is what is good this week, this is what we do with it, and if you do not want the third course you should probably eat somewhere else.',
   gallery: {
     heading: 'What arrives',
     body: 'The kitchen is the film above. These are the plates — laid out as an editorial spread rather than a carousel, because six dishes is a menu and not a catalogue.',

@@ -7,6 +7,8 @@ import ClipSequence from '@/components/verticals/ClipSequence';
 import HoverPlay from '@/components/primitives/HoverPlay';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { table } from '@/content/verticals/table';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: table.meta.title,
@@ -52,7 +54,7 @@ export default function TablePage() {
         <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-10 pb-[clamp(3rem,8vh,5rem)]">
           <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
           <h1 className="mt-6 max-w-[14ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-            {hero.headline}
+            <Marked>{hero.headline}</Marked>
           </h1>
           <p className="mt-7 max-w-[46ch] text-[length:var(--text-lg)] text-[var(--muted)]">
             {hero.sub}
@@ -60,6 +62,8 @@ export default function TablePage() {
           <ConceptCta label={hero.cta} />
         </div>
       </section>
+
+      <Statement label="Why six courses">{table.statement ?? ''}</Statement>
 
       {/* 2. The signature. */}
       <Section labelledBy="service-heading" className="pb-8">

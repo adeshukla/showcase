@@ -8,6 +8,8 @@ import FloorPlan from '@/app/(verticals)/keystone/FloorPlan';
 import ConceptCta from '@/components/ui/ConceptCta';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { keystone } from '@/content/verticals/keystone';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: keystone.meta.title,
@@ -69,7 +71,7 @@ export default function KeystonePage() {
         <div className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[6.5rem] pb-[clamp(3rem,9vh,6rem)]">
           <Eyebrow className="text-[var(--fg)]">{hero.eyebrow}</Eyebrow>
           <h1 className="mt-5 max-w-[15ch] text-[length:var(--text-3xl)] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-            {hero.headline}
+            <Marked>{hero.headline}</Marked>
           </h1>
           <p className="mt-6 max-w-[52ch] text-[length:var(--text-lg)] text-[var(--muted)]">
             {hero.sub}
@@ -77,6 +79,8 @@ export default function KeystonePage() {
           <ConceptCta label={hero.cta} />
         </div>
       </section>
+
+      <Statement label="What a buyer remembers">{keystone.statement ?? ''}</Statement>
 
       {/* 2. The particulars strip — directly under the hero, as on the front of
           a printed sheet. Not a grid of cards four sections down. */}

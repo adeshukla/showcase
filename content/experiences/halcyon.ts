@@ -15,9 +15,11 @@ export const halcyon = {
   },
   hero: {
     eyebrow: 'Halcyon / CI observability',
-    headline: 'Your pipeline, explained.',
+    headline: 'Your pipeline, [[explained]].',
     sub: 'Halcyon watches your existing CI and tells you, in one sentence, why the build broke. No agent to install, no YAML to rewrite, no new place to look.',
   },
+  statement:
+    'Every observability product on the market shows you a graph of a thing that already went wrong. The useful picture is the one drawn before the incident: what runs, what it waits on, and which single edge in that diagram is the reason your deploys take nineteen minutes.',
   scenes: [
     {
       id: 'pipeline',

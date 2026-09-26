@@ -15,7 +15,7 @@ export const keystone = {
   },
   hero: {
     eyebrow: 'Keystone Row / No. 14',
-    headline: 'Four rooms, one staircase, forty years of light.',
+    headline: 'Four rooms, one staircase, [[forty years of light]].',
     sub: 'A 1930s end-terrace taken back to brick and rebuilt over two years. Two hundred and ten square metres, a south-west garden, and no through road.',
     cta: 'Arrange a viewing',
     plate: {
@@ -26,6 +26,8 @@ export const keystone = {
       note: 'Pexels, graded by scripts/source-verticals.mjs. The route LCP image.',
     },
   },
+  statement:
+    'A buyer looks at eleven houses and remembers two. What they remember is never the photograph — it is the shape of the rooms and where the light comes from, and both of those live in the floorplan that most agencies publish as a low-resolution JPEG at the bottom of the page.',
   gallery: {
     heading: 'Room by room, at your pace',
     body: 'Every room, measured and photographed to one treatment, laid out as a numbered index rather than a carousel. A buyer comparing three houses is reading down a list, and a slideshow makes them click to do it.',

@@ -23,7 +23,7 @@ export const meridian = {
   },
   hero: {
     eyebrow: 'Meridian Routes / One route, twelve departures',
-    headline: 'Six days on the high line, sleeping in huts.',
+    headline: 'Six days on the [[high line]], sleeping in huts.',
     sub: 'Eighty-four kilometres and 5,400 metres of ascent between two valleys, carrying a day pack. No camping, no support vehicle, and a group of eight because nine does not fit in the small refuge on night four.',
     cta: 'See the route',
     plate: {
@@ -34,6 +34,8 @@ export const meridian = {
       note: 'Pexels, graded by scripts/source-verticals.mjs. The route LCP image.',
     },
   },
+  statement:
+    'A walking holiday is a line on a map. Everything else — the hut, the dinner, the bag moved forward to the next valley — is logistics, and logistics is not why anyone books. So the line is the first thing on this page, drawn rather than described, and the last thing we would ever put behind a form.',
   legs: [
     {
       id: 'l1',

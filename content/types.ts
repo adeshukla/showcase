@@ -63,6 +63,9 @@ export interface Experience {
   readonly status: ExperienceStatus;
   readonly meta: { readonly title: string; readonly description: string };
   readonly hero: { readonly eyebrow: string; readonly headline: string; readonly sub: string };
+  /** One paragraph the page slows down for, resolved word by word as the
+   *  reader scrolls through it. See `Vertical.statement`. */
+  readonly statement?: string;
   /** Absent until the route's imagery is sourced (P1-09); the hub falls back
    *  to a themed card. */
   readonly poster?: Poster;
@@ -198,6 +201,10 @@ export interface Vertical {
   readonly signature: VerticalSignature;
   /** Present only on the verticals whose signature plays video. */
   readonly clips?: readonly VideoClip[];
+  /** One paragraph the page slows down for, set large and resolved word by
+   *  word as the reader scrolls through it (components/primitives/ScrubText).
+   *  It is the argument the business would make out loud, not a feature. */
+  readonly statement?: string;
   /** Present only on /nocturne. */
   readonly posters?: readonly GigPoster[];
   /** Present only on /meridian. */

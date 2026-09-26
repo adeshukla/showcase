@@ -10,6 +10,8 @@ import PipelineDiagram from '@/app/(experiences)/halcyon/PipelineDiagram';
 import FeatureIcon from '@/app/(experiences)/halcyon/FeatureIcon';
 import PipelineScene from '@/app/(experiences)/halcyon/scenes/PipelineScene';
 import BeforeAfter from '@/app/(experiences)/halcyon/scenes/BeforeAfter';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: halcyon.meta.title,
@@ -71,7 +73,7 @@ export default function HalcyonPage() {
 
         <div className="relative lg:max-w-[62%]">
           <Eyebrow>{halcyon.hero.eyebrow}</Eyebrow>
-          <h1 className="mt-8 text-[length:var(--text-3xl)]">{halcyon.hero.headline}</h1>
+          <h1 className="mt-8 text-[length:var(--text-3xl)]"><Marked>{halcyon.hero.headline}</Marked></h1>
           <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
             {halcyon.hero.sub}
           </p>
@@ -83,6 +85,8 @@ export default function HalcyonPage() {
           </p>
         </div>
       </Section>
+
+      <Statement label="Why the diagram comes first">{halcyon.statement ?? ''}</Statement>
 
       {/* 2. The pipeline — pinned for 280svh on desktop; the diagram draws itself
           in execution order. Everywhere else it is the finished diagram. */}

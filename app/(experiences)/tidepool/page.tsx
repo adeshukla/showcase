@@ -15,6 +15,8 @@ import Image from 'next/image';
 import AmbientVideo from '@/app/(experiences)/tidepool/scenes/AmbientVideo';
 import RangeFilter from '@/app/(experiences)/tidepool/scenes/RangeFilter';
 import FlavourWheel from '@/app/(experiences)/tidepool/FlavourWheel';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: tidepool.meta.title,
@@ -70,10 +72,12 @@ export default function TidepoolPage() {
           {/* Over photography the muted tone drops below 4.5:1, so the eyebrow
               takes the foreground colour here. */}
           <Eyebrow className="text-[var(--fg)]">{tidepool.hero.eyebrow}</Eyebrow>
-          <h1 className="mt-6 text-[length:var(--text-3xl)]">{tidepool.hero.headline}</h1>
+          <h1 className="mt-6 text-[length:var(--text-3xl)]"><Marked>{tidepool.hero.headline}</Marked></h1>
           <p className="prose-measure mt-6 text-[length:var(--text-lg)]">{tidepool.hero.sub}</p>
         </div>
       </section>
+
+      <Statement label="Behind the tasting note">{tidepool.statement ?? ''}</Statement>
 
       {/* 2. The journey. Server-rendered as a vertical stack; JourneyTrack turns
           it into a pinned horizontal track only where that is allowed. */}

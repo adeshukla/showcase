@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
+import Marked from '@/components/ui/Marked';
+import ScrubText from '@/components/primitives/ScrubText';
 import Reveal from '@/components/primitives/Reveal';
 import Parallax from '@/components/primitives/Parallax';
 import RouteMap from '@/app/(verticals)/meridian/RouteMap';
@@ -27,15 +29,15 @@ export const metadata = buildMetadata({
  * 2026-09-26.
  */
 export default function MeridianPage() {
-  const { hero, legs, gallery, stats, rows, close } = meridian;
+  const { hero, legs, statement, gallery, stats, rows, close } = meridian;
 
   return (
     <>
       {/* 1. Hero — type on paper. No image behind it. */}
       <section className="mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(7rem,18vh,11rem)]">
         <Eyebrow>{hero.eyebrow}</Eyebrow>
-        <h1 className="mt-6 max-w-[17ch] text-[length:var(--text-3xl)] leading-[0.95] tracking-[-0.025em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-          {hero.headline}
+        <h1 className="mt-6 max-w-[17ch] text-[length:var(--text-3xl)] leading-[1.04] tracking-[-0.025em] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
+          <Marked>{hero.headline}</Marked>
         </h1>
         <p className="mt-8 max-w-[56ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {hero.sub}
@@ -78,6 +80,16 @@ export default function MeridianPage() {
           />
         </Parallax>
       </div>
+
+      {/* The statement, between the photographic band and the map. */}
+      <section
+        aria-label="Why the map comes first"
+        className="mx-auto w-full max-w-[64rem] px-[var(--spacing-gutter)] py-[clamp(5rem,16vh,10rem)]"
+      >
+        <ScrubText className="text-[length:var(--text-xl)] leading-[1.3] tracking-[-0.015em] text-balance">
+          {statement}
+        </ScrubText>
+      </section>
 
       {/* 4. The signature. */}
       <Section labelledBy="route-heading">

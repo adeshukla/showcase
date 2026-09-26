@@ -19,9 +19,11 @@ export const aether = {
   },
   hero: {
     eyebrow: 'Aether / Drop 01',
-    headline: 'Nothing between you and the ground.',
+    headline: 'Nothing between you and [[the ground]].',
     sub: 'A canvas high-top with an unlined collar, a vulcanised sole, and no logo anywhere on it. Two hundred and sixty grams. Turn it over.',
   },
+  statement:
+    'A shoe is photographed from eight angles and sold from one. The thing a runner actually wants to know — what happens to the sole when it lands, where the plate flexes, how much of the upper is holding anything — is a rotation, not a photograph. So this page turns the shoe instead of showing it.',
   scenes: [
     {
       id: 'sequence',

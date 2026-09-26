@@ -20,9 +20,11 @@ export const monolith = {
   },
   hero: {
     eyebrow: 'Monolith / Edition of 100',
-    headline: 'One block. One hand. One hundred years.',
+    headline: 'One block. One hand. [[One hundred years]].',
     sub: 'A desk clock cut from a single billet of grade-5 titanium. Applied batons, no numerals, a recessed dial under a polished bezel, and a movement rated to outlive the person who buys it.',
   },
+  statement:
+    'An object machined from one piece of titanium has no seam to fail at, nothing to loosen, and no part that can be replaced — which is either the whole argument for it or the whole argument against, depending on whether you expect to own it for a hundred years.',
   scenes: [
     {
       id: 'turn',

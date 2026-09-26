@@ -13,6 +13,8 @@ import SceneMount from '@/components/scenes/SceneMount';
 import Reveal from '@/components/primitives/Reveal';
 import CountUp from '@/app/(experiences)/aether/scenes/CountUp';
 import ColourwayPicker from '@/app/(experiences)/aether/ColourwayPicker';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: aether.meta.title,
@@ -31,7 +33,7 @@ export default function AetherPage() {
           canvas and never a dynamically imported component. */}
       <Section className="pt-[clamp(7rem,18vh,12rem)]">
         <Eyebrow>{aether.hero.eyebrow}</Eyebrow>
-        <h1 className="mt-8 text-[length:var(--text-3xl)]">{aether.hero.headline}</h1>
+        <h1 className="mt-8 text-[length:var(--text-3xl)]"><Marked>{aether.hero.headline}</Marked></h1>
         <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">
           {aether.hero.sub}
         </p>
@@ -39,6 +41,8 @@ export default function AetherPage() {
           {aetherPage.specLine}
         </p>
       </Section>
+
+      <Statement label="Why the shoe turns">{aether.statement ?? ''}</Statement>
 
       {/*
         2. The scrub.

@@ -1520,3 +1520,105 @@ vector-effect — left every chart ending in a detached stub. The vector-effect 
 gone, the length is summed in the component with one percent of slack, and
 `tests/chrome.spec.ts` now asserts the dash is at least as long as the path.
 Caught by looking at a screenshot; no test in the suite would have.
+
+---
+
+## 2026-09-26 — Measuring the lag, and building what the references actually do
+
+**Context:** "broken pages, lagging website, no new animations in existing
+pages, and you have not properly checked the examples." Three of those four
+were correct, and the fourth was my own tooling. I had never opened the
+reference sites; I had been working from a description of what sites like them
+do. This entry is what looking at them changed.
+
+### 1. The lag was real and nobody was measuring it
+
+Every performance number recorded on this project so far has been LCP and CLS.
+Both say how fast the page *arrives*. Neither says anything about whether
+scrolling it is smooth, which is the entire content of the complaint.
+`scripts/jank.mjs` now records frame timing through a real scroll at 4x CPU.
+The first run, against production:
+
+| route | frames over 50ms (of 225) | worst frame | longest task |
+|---|---|---|---|
+| `/` | **62** | **1325ms** | **1140ms** |
+| `/tidepool` | 21 | 150ms | 116ms |
+| `/aether` | 21 | 144ms | 80ms |
+| `/nocturne`, `/meridian`, `/table` | 0 | ~22ms | 0 |
+
+Removing the hub's canvas took 62 to 0, so the cause was not in doubt.
+
+**The hub's shader was sized by a ratio instead of a budget.** DPR 1.5 of a
+full-viewport hero is 3.6 megapixels, and the shader evaluates fbm twenty times
+per pixel — ninety million noise samples a frame, scaling *up* with the size of
+the reader's window. It now has a fixed pixel budget of 460k, a 30fps cap and
+four octaves instead of five, and CSS stretches the result; at this softness
+the upscale is invisible.
+
+**The frame decoder was yielding at the wrong moments.** `CanvasSequence`'s
+second preload pass used `scheduler.yield()`, which returns control at the next
+opportunity — and during a scroll there is an opportunity every frame, so the
+decode ran flat out through the one moment it must not. `requestIdleCallback`
+has exactly the right semantics: no idle time during an active scroll, so the
+pass pauses itself. With a `medium` resize quality and a 1280px cap instead of
+`high` at 1600px.
+
+After: `/` 0 frames over 50ms, `/tidepool` 0, `/keystone` 0, `/table` 0,
+`/nocturne` 0, `/meridian` 0. `/aether` still has ~17, which predates all of
+this and is GSAP pinning rather than the canvas — removing its canvases changes
+nothing. `/monolith` has a single 2.4s task when the WebGL scene compiles.
+Both are open.
+
+### 2. What the reference sites actually do
+
+- **moneyincheck.org** — the page is one long editorial paragraph in a serif,
+  centred, and the words *resolve as you scroll through them*. Not an entrance:
+  the reader's scroll is what develops the sentence. Plus small illustrated
+  glyphs set inline between words, and collage objects scattered in the margins.
+- **mindrobotics.com** — headlines where individual phrases sit in coloured
+  pills, alternating through the brand palette; a large flat illustration
+  crossing the wordmark; a pinned isometric scene that changes state.
+- **tryclico.com** — density. Every viewport carries a substantial floating
+  object with a soft shadow. There is no screen that is a heading, a paragraph
+  and some air.
+
+**What this site had instead:** a heading, a paragraph and some air, on every
+section of every page, in one weight and one colour. That is the whole of "they
+all feel the same", and no amount of per-page technique fixes it, because the
+problem is the rhythm rather than the repertoire.
+
+### 3. Three devices, on all thirteen pages
+
+- **`ScrubText`** — the moneyincheck device. One rAF through the governor,
+  writing one opacity and one transform per word, and only when the value has
+  actually moved. Continuous rather than an entrance, which is the point: the
+  motion lasts as long as the reader is reading.
+- **`Statement`** — one paragraph per page, set large and centred in a narrow
+  measure with a lot of air, built on ScrubText. The references alternate dense
+  passages with a single sentence and nothing near it; the emptiness is what
+  makes the sentence land.
+- **`Marked`** — headline phrases in coloured pills. No JavaScript at all. The
+  phrases are marked in the content string with double brackets, so a copy
+  change and an emphasis change are the same edit.
+
+**Four things this got wrong, all caught by measuring or looking:**
+
+1. **An unresolved opacity of 0.2 failed WCAG.** Axe failed every page carrying
+   a statement on `color-contrast`, and it was right — a reader whose scroll
+   happens to rest mid-paragraph is looking at text below AA. The floor is 0.56
+   and a per-word lift carries the effect instead. Accessibility is not a thing
+   this project trades against a look.
+2. **The markers leaked.** Within an hour they were rendering as literal
+   brackets on the hub's cards and going into the JSON-LD headline.
+   `stripMarks()` and a test. The *first* version of that test grepped the raw
+   HTML and failed all thirteen routes, because React's Flight payload is full
+   of double brackets.
+3. **A word span must not wrap.** "low-resolution" broke at its hyphen, and an
+   inline box that breaks across two lines reports a bounding rect covering
+   both — so it genuinely overlapped its neighbours and the layout suite was
+   right to fail. `white-space: nowrap` per word; lines break between words.
+4. **`page.screenshot({ fullPage: true })` cannot audit this site.** It resizes
+   the viewport to the height of the document, which makes every
+   `animation-timeline: view()` inactive and renders it at its *start*
+   keyframe. A whole audit was spent on a hub that appeared to have three blank
+   sections and did not. `scripts/sweep.mjs` scrolls and shoots instead.

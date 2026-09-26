@@ -1008,3 +1008,55 @@ body::after {
   );
   background-size: 22px 22px;
 }
+
+/* ---------------------------------------------------------------------------
+   ScrubText (components/primitives/ScrubText.tsx). The words ship visible; JS
+   dims the ones the reader has not reached yet and resolves them as the block
+   travels. Nothing here hides anything on its own, which is the point — with
+   no JavaScript the paragraph is simply a paragraph.
+   ------------------------------------------------------------------------- */
+.scrub-text__word {
+  /* `inline-block`, because a transform does not apply to a non-replaced
+     inline box and the lift is half the effect. The whitespace between words
+     is rendered as its own text node, so lines still break between words
+     exactly as they would in an ordinary paragraph. */
+  display: inline-block;
+  /* A hyphenated word is allowed to break in normal text, and when this span
+     breaks its bounding box covers both lines — which overlaps every word
+     around it, and the layout suite was right to fail on it. A word is one
+     unit here; the gaps between words are where the line breaks. */
+  white-space: nowrap;
+  will-change: opacity, transform;
+}
+
+/* ---------------------------------------------------------------------------
+   Marked (components/ui/Marked.tsx) — phrases in coloured pills, the way the
+   strongest of the reference sites sets its headlines. No motion, no JS.
+
+   `box-decoration-break: clone` is what makes it survive a line break: without
+   it a pill that wraps loses its rounded end and its padding on the join, and
+   a headline that wraps is the normal case, not the edge case.
+   ------------------------------------------------------------------------- */
+.mark-pill {
+  border-radius: 999px;
+  padding: 0.04em 0.34em 0.1em;
+  margin: 0 0.02em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--accent-fg);
+  background-color: var(--accent);
+}
+
+.mark-pill.is-ink {
+  color: var(--bg);
+  background-color: var(--fg);
+}
+
+/* A pill is taller than the text it wraps, so a headline set at display
+   leading collides with itself the moment one line carries one. `:has()` keeps
+   the correction with the cause, rather than asking every page to remember a
+   different `leading-` utility depending on whether its headline happens to be
+   marked. */
+:is(h1, h2, h3):has(.mark-pill) {
+  line-height: 1.18;
+}

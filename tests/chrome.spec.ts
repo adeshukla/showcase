@@ -151,9 +151,16 @@ test.describe('section headings', () => {
     await page.goto('/nocturne');
     await page.evaluate(() => document.fonts.ready);
 
+    // Sampled relative to where the heading actually is. Fixed offsets broke
+    // the moment a section was inserted above it, which said nothing about the
+    // wipe and everything about the test.
+    const top = await page
+      .locator('#wall-heading')
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+
     const seen = new Set<string>();
-    for (let y = 200; y <= 900; y += 100) {
-      await page.evaluate((to) => window.scrollTo(0, to), y);
+    for (let d = -900; d <= 200; d += 100) {
+      await page.evaluate((to) => window.scrollTo(0, Math.max(0, to)), top + d);
       await page.waitForTimeout(220);
       seen.add(
         await page.locator('#wall-heading').evaluate((el) => getComputedStyle(el).clipPath),
@@ -249,4 +256,96 @@ test('every sparkline is one unbroken line, not a dashed one', async ({ page }) 
     expect(line.dash).toBeGreaterThanOrEqual(line.length);
     expect(line.offset).toBeLessThan(0.5);
   }
+});
+
+test('no headline marker ever reaches the rendered page', async ({ request }) => {
+  const routes = ['/', '/aether', '/monolith', '/verso', '/tidepool', '/halcyon',
+    '/table', '/keystone', '/cadence', '/ledgerly', '/offcut', '/nocturne', '/meridian'];
+
+  const leaking: string[] = [];
+  for (const route of routes) {
+    const html = await (await request.get(route)).text();
+    // Parsing out the *visible* text, not searching the raw response. The
+    // first version of this grepped the HTML and failed on all thirteen
+    // routes, because React's own Flight payload is full of `[[`. A test that
+    // cannot tell the difference between rendered copy and a serialisation
+    // format is not testing the thing it claims to.
+    const body = html
+      .replace(/<script[\s\S]*?<\/script>/g, '')
+      .replace(/<[^>]+>/g, ' ');
+    if (/\[\[|\]\]/.test(body)) leaking.push(route);
+  }
+
+  expect(leaking, 'a headline marker was served as literal text').toEqual([]);
+});
+
+test.describe('the statement paragraph', () => {
+  test('resolves word by word, not all at once', async ({ page }) => {
+    await page.goto('/keystone');
+    await page.evaluate(() => document.fonts.ready);
+    // Measured *after* the layout has settled. Reading the offset straight off
+    // `fonts.ready` gave a stale figure, the scroll then landed past the
+    // paragraph, and the test reported that the effect did not exist.
+    await page.waitForTimeout(600);
+
+    const top = await page
+      .locator('.scrub-text')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+
+    // Part way in: some words resolved, some not. That spread is the effect —
+    // a paragraph where every word shares one opacity is just a fade.
+    await page.evaluate((to) => window.scrollTo(0, to), top - 250);
+    await page.waitForTimeout(500);
+
+    const mid = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.scrub-text__word')].map((el) =>
+        Number(getComputedStyle(el).opacity).toFixed(2),
+      ),
+    );
+    expect(new Set(mid).size, `every word shared one opacity: ${mid[0]}`).toBeGreaterThan(3);
+
+    // Scrolled past: every word is fully readable and stays that way.
+    await page.evaluate((to) => window.scrollTo(0, to + 400), top);
+    await page.waitForTimeout(600);
+    const done = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.scrub-text__word')].map((el) =>
+        Number(getComputedStyle(el).opacity),
+      ),
+    );
+    expect(Math.min(...done)).toBeGreaterThan(0.98);
+  });
+
+  test('never dims a word below the contrast floor', async ({ page }) => {
+    await page.goto('/keystone');
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+
+    const lowest = await page.evaluate(() =>
+      Math.min(
+        ...[...document.querySelectorAll<HTMLElement>('.scrub-text__word')].map((el) =>
+          Number(getComputedStyle(el).opacity),
+        ),
+      ),
+    );
+
+    // 0.2 was the first value tried and axe failed every page carrying one, on
+    // colour contrast. A reader whose scroll rests mid-paragraph must still be
+    // looking at readable text.
+    expect(lowest).toBeGreaterThanOrEqual(0.5);
+  });
+
+  test('is plain, final text under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/keystone');
+    await page.waitForTimeout(400);
+    const all = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.scrub-text__word')].map((el) =>
+        Number(getComputedStyle(el).opacity),
+      ),
+    );
+    expect(all.length).toBeGreaterThan(10);
+    expect(Math.min(...all)).toBe(1);
+  });
 });

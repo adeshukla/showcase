@@ -23,10 +23,12 @@ export const nocturne = {
   },
   hero: {
     eyebrow: 'Nocturne / Arch 12, under the viaduct',
-    headline: 'Four hundred people, eleven feet from the band.',
+    headline: 'Four hundred people, [[eleven feet]] from the band.',
     sub: 'Four nights a week, doors at seven, curfew at eleven because of the flats above. No barrier, no pit, no photographers in the first three songs — the room is too small to be precious about any of it.',
     cta: 'See what is on',
   },
+  statement:
+    'Every band you have ever loved played a room this size first. Four hundred people is small enough that the drummer can hear the back row, and just big enough to pay everyone in it. Rooms like this one are closing at the rate of two a month. This one is not, yet.',
   posters: [
     { id: 'p1', act: 'Salt Marsh', support: 'with Nine Bells', date: 'Thu 06 Nov', room: 'Main room', status: 'On sale' },
     { id: 'p2', act: 'The Understudy', date: 'Fri 07 Nov', room: 'Main room', status: 'Sold out' },

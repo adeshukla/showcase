@@ -6,6 +6,8 @@ import ConceptCta from '@/components/ui/ConceptCta';
 import VideoType from '@/components/verticals/VideoType';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { cadence } from '@/content/verticals/cadence';
+import Statement from '@/components/ui/Statement';
+import Marked from '@/components/ui/Marked';
 
 export const metadata = buildMetadata({
   title: cadence.meta.title,
@@ -35,7 +37,7 @@ export default function CadencePage() {
       <section className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] pt-[clamp(5rem,15vh,9rem)] pb-[clamp(2rem,5vh,3.5rem)]">
         <Eyebrow className="text-[var(--accent)]">{hero.eyebrow}</Eyebrow>
         <h1 className="mt-6 max-w-[13ch] text-[length:var(--text-3xl)] leading-[0.98] [overflow-wrap:anywhere] lg:text-[length:var(--text-4xl)]">
-          {hero.headline}
+          <Marked>{hero.headline}</Marked>
         </h1>
         <p className="mt-7 max-w-[46ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {hero.sub}
@@ -59,6 +61,8 @@ export default function CadencePage() {
 
         <ConceptCta label={hero.cta} />
       </section>
+
+      <Statement label="Why there are no action shots">{cadence.statement ?? ''}</Statement>
 
       {/* 2. The ticker. */}
       <div className="border-y border-[var(--rule)] py-4">
