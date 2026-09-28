@@ -34,6 +34,8 @@ const SIGNATURE = {
   offcut: '.stack__item',
   nocturne: '[data-rate]',
   meridian: '.trail-dark',
+  wheelhouse: '.scrub',
+  quoin: '.press',
 };
 
 await mkdir(OUT, { recursive: true });

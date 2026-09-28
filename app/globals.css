@@ -215,6 +215,43 @@
   --scrim: oklch(0.1 0.018 310 / 0.78);
 }
 
+/* Quoin — cotton paper and one ink. The lightest ground on the site and the
+   only vermilion: a letterpress shop's whole palette is the stock plus
+   whatever is on the slab that week. */
+.theme-quoin,
+:root:has(.experience-shell.theme-quoin) {
+  color-scheme: light;
+  --bg: oklch(0.965 0.006 85);
+  --bg-raised: oklch(0.995 0.003 85);
+  --fg: oklch(0.2 0.008 60);
+  --muted: oklch(0.47 0.012 60);
+  --accent: oklch(0.54 0.19 32);
+  --accent-fg: oklch(0.985 0.004 85);
+  --rule: oklch(0.85 0.008 85);
+  --scrim: oklch(0.965 0.006 85 / 0.82);
+}
+
+/* Wheelhouse — a studio with the lights low and one celadon pot in it. The
+   only dark warm-neutral here, and the only celadon: the glaze that every
+   potter has a bucket of, and a hue nothing else on this site uses. */
+.theme-wheelhouse,
+:root:has(.experience-shell.theme-wheelhouse) {
+  color-scheme: dark;
+  --bg: oklch(0.17 0.008 95);
+  --bg-raised: oklch(0.22 0.009 95);
+  --fg: oklch(0.95 0.006 95);
+  --muted: oklch(0.67 0.01 95);
+  --accent: oklch(0.76 0.09 178);
+  --accent-fg: oklch(0.17 0.008 95);
+  --rule: oklch(0.31 0.01 95);
+  --scrim: oklch(0.13 0.008 95 / 0.76);
+  /* Celadon is the accent, not the atmosphere: at full strength the wash put
+     a green cast over the photography and the glaze chips, which is the one
+     thing a page about colour cannot do. */
+  --aura: oklch(0.46 0.045 178 / 0.16);
+  --aura-2: oklch(0.42 0.035 80 / 0.2);
+}
+
 /* Meridian — a printed map: warm paper, ink, and one clay colour for the route
    itself, so the line reads as the only drawn thing on the sheet. */
 .theme-meridian,
@@ -1482,4 +1519,125 @@ body::after {
   box-shadow:
     0 40px 90px -50px rgb(0 0 0 / 0.85),
     0 2px 0 0 color-mix(in oklch, var(--fg) 6%, transparent) inset;
+}
+
+/* A potter's page: quiet, close to book sizes. Nothing here is a poster. */
+.theme-wheelhouse {
+  --text-2xl: clamp(1.6875rem, 1.3rem + 1.58vw, 2.6875rem);
+  --text-3xl: clamp(2rem, 1.42rem + 2.38vw, 3.5rem);
+  --text-4xl: clamp(2.375rem, 1.59rem + 3.22vw, 4.4375rem);
+  --display-weight: 400;
+  --display-tracking: -0.015em;
+}
+
+/* ---------------------------------------------------------------------------
+   Wheelhouse — the glaze shelf. A tile lifts and its neighbours step back.
+   The lift is the only part inside a motion query; the lighting is a response
+   to the reader and stays.
+   ------------------------------------------------------------------------- */
+.glaze__chip {
+  box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glaze-wall:hover .glaze[data-on='0'] .glaze__chip,
+  .glaze-wall:focus-within .glaze[data-on='0'] .glaze__chip {
+    opacity: 0.55;
+  }
+
+  .glaze[data-on='1'] .glaze__chip {
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .glaze__chip {
+      transition:
+        transform var(--dur-base) var(--ease-out-expo),
+        opacity var(--dur-fast) linear,
+        border-color var(--dur-fast) linear;
+    }
+
+    .glaze[data-on='1'] .glaze__chip {
+      transform: translateY(-4px) scale(1.03);
+    }
+  }
+}
+
+/* A print shop sets its own name in wood type: the second largest display
+   size here, and the heaviest tracking-in, because that is what a poster
+   pulled off a press looks like. */
+.theme-quoin {
+  --text-2xl: clamp(1.9375rem, 0.98rem + 3.92vw, 5rem);
+  --text-3xl: clamp(2.5rem, 0.79rem + 7.03vw, 7rem);
+  --text-4xl: clamp(2.75rem, 0.13rem + 10.7vw, 9.625rem);
+  --display-weight: 600;
+  --display-tracking: -0.04em;
+}
+
+/* ---------------------------------------------------------------------------
+   Quoin — the four-pass build. Each ink arrives slightly out of register and
+   settles, because that is what four trips through a machine look like.
+
+   One keyframe serves all four layers: `--pass` is the layer's index and the
+   range is offset by it, so adding a fifth ink needs no new CSS.
+   ------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pass {
+      animation: pass-print linear both;
+      animation-timeline: view();
+      animation-range: entry calc(6% + var(--pass, 0) * 13%) cover calc(18% + var(--pass, 0) * 13%);
+    }
+  }
+}
+
+@keyframes pass-print {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--pass, 0) * 1px - 3px), 4px);
+  }
+  70% {
+    opacity: 1;
+    /* Off the pin by a hair, then pulled true. */
+    transform: translate(1.5px, -1px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Quoin — the paper stack. Sheets overlap the way they do in a pile, and the
+   one under the pointer comes out far enough to see its edge.
+   ------------------------------------------------------------------------- */
+.sheet {
+  /* The overlap. Without it this is a list of coloured bars. */
+  margin-top: -0.75rem;
+}
+
+.paper-stack > li:first-child .sheet {
+  margin-top: 0;
+}
+
+.sheet__edge {
+  box-shadow: 0 -2px 8px -4px rgb(0 0 0 / 0.35);
+}
+
+.sheet[data-on='1'] .sheet__edge {
+  box-shadow:
+    0 -4px 20px -6px rgb(0 0 0 / 0.45),
+    0 0 0 1px var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet__edge {
+    transition:
+      transform var(--dur-base) var(--ease-out-expo),
+      box-shadow var(--dur-base) var(--ease-out-expo);
+  }
+
+  .sheet[data-on='1'] .sheet__edge {
+    transform: translateX(clamp(0.75rem, 3vw, 2.5rem));
+  }
 }

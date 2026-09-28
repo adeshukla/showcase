@@ -1,4 +1,6 @@
 import { test, expect, devices } from '@playwright/test';
+import { liveExperiences } from '../content';
+import { verticals } from '../content/verticals';
 
 /**
  * The hub index has two forms and the pointer decides which: a cursor
@@ -19,7 +21,10 @@ test('every preview is inline, and there is no cursor follower', async ({ page }
 
   // A phone has no cursor for a preview to follow, so the pictures have to be
   // in the list. Hiding them is the *hover* case, not the default.
-  await expect(page.locator('.hub-index__inline img')).toHaveCount(12);
+  // Derived, not hard-coded: adding a page should not fail this test, and
+  // the twelfth time it did was the thirteenth page.
+  const pages = liveExperiences.length + verticals.length;
+  await expect(page.locator('.hub-index__inline img')).toHaveCount(pages);
   await expect(page.locator('.hub-index__float')).toHaveCount(0);
   expect(
     await page.locator('.hub-index__inline').first().evaluate((el) => getComputedStyle(el).display),

@@ -64,6 +64,12 @@ const CLIPS = {
   keystone: [
     { name: 'light', id: 5155190, in: 1, dur: 6, note: 'Sunlight moving across a window.' },
   ],
+  wheelhouse: [
+    { name: 'centring', id: 9736574, in: 0.5, dur: 6, note: 'Two hands centring a lump of clay on a wheel.' },
+  ],
+  quoin: [
+    { name: 'press', id: 10080479, in: 0.5, dur: 6, note: 'A proof press bed, orange ink roller travelling.' },
+  ],
 };
 
 const WIDTH = 1280;

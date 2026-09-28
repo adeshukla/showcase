@@ -6,6 +6,8 @@ import { ledgerly } from '@/content/verticals/ledgerly';
 import { offcut } from '@/content/verticals/offcut';
 import { nocturne } from '@/content/verticals/nocturne';
 import { meridian } from '@/content/verticals/meridian';
+import { wheelhouse } from '@/content/verticals/wheelhouse';
+import { quoin } from '@/content/verticals/quoin';
 
 /**
  * The industry templates. A different product from `content/index.ts`.
@@ -18,7 +20,7 @@ import { meridian } from '@/content/verticals/meridian';
  *
  * Order is the hub's display order.
  */
-export const verticals: readonly Vertical[] = [table, keystone, cadence, ledgerly, offcut, nocturne, meridian];
+export const verticals: readonly Vertical[] = [table, keystone, cadence, ledgerly, offcut, nocturne, meridian, wheelhouse, quoin];
 
 export function getVertical(slug: string): Vertical | undefined {
   return verticals.find((v) => v.slug === slug);

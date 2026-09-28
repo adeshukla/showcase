@@ -2125,3 +2125,62 @@ shader), LCP 1316ms, CLS 0. 226 tests green.
 
 **Removed:** the cycling word-board. Twelve ways of swapping a line of
 monospace is a worse argument than twelve seconds of the scenes themselves.
+
+## 2026-09-29 — Two more verticals, and two different ways to put a video on a scroll
+
+**Context.** The ask was more verticals, with scroll-driven *video* and no
+section reused from an existing page. Nine templates already shared one
+renderer by design — a vertical exists to be adopted, so a common shape is the
+point. That argument does not extend to the *technique*: two new pages that
+both scrubbed a clip would be one page twice.
+
+**Decision.** `/wheelhouse` (studio pottery) and `/quoin` (letterpress) take
+opposite ends of the same idea.
+
+- **Wheelhouse seeks.** Scroll position maps to an absolute `currentTime`:
+  halfway down the section is the frame from halfway through the take. A
+  potter centring clay is a process with a beginning and an end, and the
+  reader is scrubbing a recording of it.
+- **Quoin plays.** Scroll *velocity* maps to `playbackRate`. The film runs
+  forward the whole time and the reader controls the speed; stop scrolling and
+  the machine stops mid-cycle. A press has no "halfway" — it has a speed, and
+  standing at one and working the treadle is the thing the page is selling.
+
+A scrub cannot stop mid-cycle, because a scrub has no notion of speed. That is
+the distinction, and it is why both exist.
+
+**What the encodes cost.** Seeking needs every frame to be a keyframe
+(`-g 1 -keyint_min 1 -sc_threshold 0`, `scripts/scrub-video.mjs`), which is
+roughly 3× the bitrate of a normal encode — 1.2MB for eleven seconds at 12fps.
+Quoin needs no such thing: `playbackRate` is a hint to the decoder and a normal
+GOP is fine, so `/quoin` ships a 533KB mp4 and a 693KB webm at full frame rate.
+The technique chose the encode, not the other way round.
+
+**Three bugs worth keeping.**
+
+1. *The governor skips; it does not stop.* `register(…, { element })` skips an
+   offscreen callback — correct for a canvas, which stops drawing. A `<video>`
+   left playing keeps decoding off the bottom of the screen with nothing left
+   to pause it, because the frame that would have paused it never runs. Scroll
+   past `/quoin`'s press quickly and it ran forever. Fixed with an
+   IntersectionObserver in the component that pauses on exit. Any future
+   `<video>`, `<audio>` or Web Animation driven through the governor needs the
+   same: the gate is a skip, not a teardown.
+2. *A scrub's own correctness makes it unmeasurable.* `tests/wheelhouse.spec.ts`
+   first read 4.37s of seek drift, which was the component re-seeking to the
+   scroll's latest position on `seeked` — doing its job. The encode has to be
+   measured on a detached `<video>` the page is not driving.
+3. *Contrast is a ratio between two colours; you cannot decide it by looking at
+   one.* The label on each paper stock was picked first by **weight**
+   (`gsm === 540`) — not a colour — giving 4.41:1 on the terracotta board. The
+   obvious repair, a luminance threshold, is also wrong: that stock sits at
+   0.22, below any sensible line, so it gets white at 3.48:1 — worse than the
+   bug. Mid-tone grounds are exactly where a threshold has to guess and exactly
+   where guessing fails. `inkFor()` now computes both ratios and takes the
+   larger, and `tests/quoin.spec.ts` measures the computed style of every
+   sheet rather than trusting the rule. Fifth opacity-or-guess contrast
+   incident; the pattern is always the same, which is assuming a colour
+   relationship instead of computing it.
+
+**Measured** (4× CPU throttle, 1440×900): `/quoin` LCP 1212ms, CLS 0, 0 frames
+over 50ms, 0 long tasks. `/wheelhouse` LCP 1340ms, CLS 0, 0 frames over 50ms.

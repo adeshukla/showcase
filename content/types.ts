@@ -15,7 +15,9 @@ export type ThemeName =
   | 'ledgerly'
   | 'offcut'
   | 'nocturne'
-  | 'meridian';
+  | 'meridian'
+  | 'wheelhouse'
+  | 'quoin';
 
 /** `planned` renders as a non-navigable "in progress" card on the hub and is
  *  excluded from the sitemap. docs/DECISIONS.md — Monolith ships as v1.1. */
@@ -237,6 +239,79 @@ export interface Vertical {
   readonly posters?: readonly GigPoster[];
   /** Present only on /meridian. */
   readonly legs?: readonly RouteLeg[];
+  /** Present only on /quoin: a clip that runs at the reader's scroll speed. */
+  readonly press?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly src: string;
+    readonly webm: string;
+    readonly poster: string;
+    readonly alt: string;
+    readonly rate: number;
+  };
+  /** Present only on /quoin: one ink per pass, in the order they are printed. */
+  readonly passes?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly ink: string;
+      readonly pantone: string;
+      readonly day: string;
+      readonly note: string;
+      readonly hex: string;
+      readonly shape: string;
+    }[];
+  };
+  /** Present only on /quoin. */
+  readonly papers?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly gsm: number;
+      readonly colour: string;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /wheelhouse: a take the reader scrubs rather than watches. */
+  readonly throwing?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly src: string;
+    readonly poster: string;
+    readonly alt: string;
+    readonly stages: readonly { readonly at: number; readonly label: string; readonly detail: string }[];
+  };
+  /** Present only on /wheelhouse: how far a piece moves between wheel and shelf. */
+  readonly shrinkage?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly stages: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly when: string;
+      readonly when2?: string;
+      /** Millimetres, at that stage. */
+      readonly width: number;
+      readonly height: number;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /wheelhouse. */
+  readonly glazes?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly hex: string;
+      readonly speckle: string;
+      readonly cone: string;
+      readonly note: string;
+    }[];
+  };
   /** Present only on /ledgerly. */
   readonly cashflow?: {
     readonly heading: string;
@@ -325,4 +400,6 @@ export type VerticalSignature =
   | 'stack-cards'
   | 'ui-assembly'
   | 'poster-wall'
-  | 'route-draw';
+  | 'route-draw'
+  | 'scrub-video'
+  | 'scroll-speed-video';

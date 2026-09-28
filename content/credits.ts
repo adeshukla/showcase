@@ -207,6 +207,30 @@ export const credits = [
       'Direct downloads, not the API. Photo ids 11474966, 33254885, 14188823, 33254880, 7303800, 28302359. Graded to one treatment by scripts/source-verticals.mjs. Studio stills, no people, no marks.',
   },
   {
+    id: 'pexels-quoin-footage',
+    files: ['video/quoin/*'],
+    kind: 'video',
+    title: 'Quoin — the ink train',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct download, not the API. Video id 10080479, cut to the first four seconds only — the machine and its rollers. The later part of the source pans onto printed sheets of labels, which carry third-party marks the Pexels licence does not cover, so it is not used. No faces in the cut.',
+  },
+  {
+    id: 'pexels-wheelhouse-footage',
+    files: ['video/wheelhouse/*'],
+    kind: 'video',
+    title: 'Wheelhouse — the wheel',
+    author: 'Various contributors, Pexels',
+    source: 'https://www.pexels.com/',
+    licence: 'Pexels License',
+    attributionRequired: false,
+    notes:
+      'Direct downloads, not the API. Video ids 9736574 (hands centring clay, the hero loop) and 5564618 (a pot pulled up on a wheel, the scrubbed take). Hands only: no identifiable faces in either, and no maker’s marks on the wheels. `throw.mp4` is encoded all-intra by scripts/scrub-video.mjs so it can be seeked frame-accurately from a scroll handler; it is deliberately larger per second than a normal encode and that is the point of it.',
+  },
+  {
     id: 'generated-hub-reel',
     files: ['video/hub-reel.webm', 'video/hub-reel.mp4', 'video/hub-reel-poster.webp'],
     kind: 'video',

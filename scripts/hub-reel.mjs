@@ -16,10 +16,10 @@
  * credits entry says so too.
  */
 import { chromium } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, rm, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import ffmpeg from 'ffmpeg-static';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
@@ -49,6 +49,8 @@ const SHOTS = [
   ['offcut', '.stack__item', 1800],
   ['nocturne', '[data-rate]', 1400],
   ['meridian', '.trail-dark', 3400],
+  ['wheelhouse', '.scrub', 2200],
+  ['quoin', '.press', 1200],
 ];
 
 await rm(RAW, { recursive: true, force: true });
@@ -139,9 +141,18 @@ for (const clip of clips) {
 }
 
 const list = join(RAW, 'list.txt');
-await writeFile(list, trimmed.map((f) => `file '${f.replaceAll('\\', '/')}'`).join('\n'));
+// Basenames. ffmpeg's concat demuxer resolves relative paths against the
+// list file's own directory, so a project-relative path points nowhere and
+// the encode fails - silently, if you are only watching the recording
+// lines, which is how a fourteen-take recording shipped a twelve-take reel.
+await writeFile(list, trimmed.map((f) => "file '" + basename(f) + "'").join(String.fromCharCode(10)));
 
-const encode = (args) => execFileSync(ffmpeg, ['-y', '-f', 'concat', '-safe', '0', '-i', list, ...args], { stdio: 'inherit' });
+const encode = (args) => {
+  const result = spawnSync(ffmpeg, ['-y', '-f', 'concat', '-safe', '0', '-i', list, ...args], {
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  if (result.status !== 0) throw new Error(`reel encode failed: ${args.join(' ')}`);
+};
 
 encode([
   '-c:v', 'libvpx-vp9', '-crf', '40', '-b:v', '0', '-row-mt', '1',
