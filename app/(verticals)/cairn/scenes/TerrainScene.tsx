@@ -10,8 +10,8 @@
  * Mounted only through SceneMount (name "cairn/terrain", heavy).
  *
  * **The third WebGL technique here, and the third kind of thing to draw.**
- * /monolith rasterises lit meshes, /murmur rasterises points, /sillage
- * rasterises nothing at all and marches rays. This rasterises one mesh and
+ * /monolith rasterises lit meshes, /murmur rasterises points, /coldset
+ * rasterises two solids and cuts one against the other. This rasterises one mesh and
  * then throws away almost every pixel of it: the surface is drawn as a grid
  * and a set of contour bands, because that is what a surveyor's drawing is.
  * A shaded three-dimensional render of a site looks better in a brochure and

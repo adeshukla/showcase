@@ -4,7 +4,7 @@ import type { Vertical } from '@/content/types';
  * Cairn — a land survey and drone mapping practice.
  *
  * The third WebGL page, and the third kind of WebGL. /murmur draws points,
- * /sillage draws an implicit surface with no geometry at all, and this draws
+ * /coldset draws two solids meeting on a computed curve, and this draws
  * **lines**: a wireframe ground plane displaced by noise, with contour bands
  * sweeping through it. A surveyor's deliverable is a contour drawing, so the
  * page's scene is the deliverable rather than a picture of the site.

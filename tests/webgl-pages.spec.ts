@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { murmur } from '../content/verticals/murmur';
-import { sillage } from '../content/verticals/sillage';
 import { cairn } from '../content/verticals/cairn';
+import { coldset } from '../content/verticals/coldset';
 import { settle, walkTo } from './settle';
 
 /**
@@ -155,67 +155,41 @@ test.describe('/murmur — the swarm', () => {
   });
 });
 
-test.describe('/sillage — the accord', () => {
-  test('the field is drawn, and the blend closes across the scroll', async ({ page }) => {
+test.describe('/coldset — the mitre', () => {
+  test('the joint is drawn, and it heats and cools with the scroll', async ({ page }) => {
     test.setTimeout(120_000);
-    const top = await reachScene(page, '/sillage', 'sillage/accord');
+    const top = await reachScene(page, '/coldset', 'coldset/mitre');
+    expect(await coloursDrawn(page, 'coldset/mitre'), 'the joint drew nothing').toBeGreaterThan(24);
 
-    expect(await coloursDrawn(page, 'sillage/accord'), 'the accord drew nothing').toBeGreaterThan(
-      24,
-    );
-
-    const k = () =>
+    const degrees = () =>
       page.evaluate(() => {
         const el = [...document.querySelectorAll('p')].find((p) =>
-          p.textContent?.startsWith('blend k'),
+          p.textContent?.includes('at the joint'),
         );
         return Number(el?.querySelector('span')?.textContent ?? -1);
       });
 
-    await walkTo(page, top + 300);
-    await page.waitForTimeout(400);
-    const early = await k();
-    await walkTo(page, top + 2400);
-    await page.waitForTimeout(400);
-    const late = await k();
-
-    // 0.30 → 1.55 is the shader's own range. The readout is the page's claim
-    // about what the picture is doing and has to track it.
-    expect(early).toBeGreaterThanOrEqual(0.3);
-    expect(late, `the blend never widened: ${early} then ${late}`).toBeGreaterThan(early + 0.2);
-    expect(late).toBeLessThanOrEqual(1.55);
-  });
-
-  test('the pyramid is drawn at the real proportions', async ({ page }) => {
-    await page.goto('/sillage');
-    await settle(page);
-    // Measured, not read off the style string: the browser renormalises the
-    // float and a string comparison is a test of Chrome's rounding.
-    const drawn = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('[data-share]')].map((el) => ({
-        share: Number(el.dataset.share),
-        width: el.getBoundingClientRect().width,
-      })),
-    );
-    expect(drawn).toHaveLength(sillage.pyramid!.tiers.length);
-
-    const widest = drawn.reduce((a, b) => (b.share > a.share ? b : a));
-    for (const band of drawn) {
-      // The section's entire argument is that these are the true shares. A
-      // decorative taper would be a different page.
-      expect(
-        band.width / widest.width,
-        `the ${band.share}% band is drawn at the wrong width`,
-      ).toBeCloseTo(band.share / widest.share, 2);
+    // Sampled right across the pin rather than at three guessed offsets:
+    // where the pin actually starts depends on everything above it, and a
+    // test that assumes it is testing the page's layout instead of its
+    // scene.
+    const curve: number[] = [];
+    for (let i = 0; i <= 12; i += 1) {
+      await walkTo(page, top + (i * 3400) / 12);
+      curve.push(await degrees());
     }
-  });
 
-  test('every material and price is in the HTML', async ({ request }) => {
-    const html = (await (await request.get('/sillage')).text()).replaceAll('&amp;', '&');
-    const missing = sillage.materials!.items.filter(
-      (m) => !html.includes(m.name) || !html.includes(m.price),
-    );
-    expect(missing.map((m) => m.id)).toEqual([]);
+    const peak = Math.max(...curve);
+    const peakAt = curve.indexOf(peak);
+    // It has to go up and then come back down. A readout that only ever
+    // climbs is a timer, not a joint.
+    expect(peak, `never heated: ${curve.join(', ')}`).toBeGreaterThan(200);
+    expect(curve[0]!, `started hot: ${curve.join(', ')}`).toBeLessThan(120);
+    expect(
+      curve[curve.length - 1]!,
+      `never cooled: ${curve.join(', ')}`,
+    ).toBeLessThan(peak);
+    expect(peakAt, `peaked at the very end: ${curve.join(', ')}`).toBeLessThan(11);
   });
 });
 
@@ -274,8 +248,8 @@ test.describe('/cairn — the terrain', () => {
 test.describe('reduced motion', () => {
   for (const [route, name, count] of [
     ['/murmur', 'murmur/swarm', murmur.swarm!.captions.length],
-    ['/sillage', 'sillage/accord', sillage.field!.notes.length],
     ['/cairn', 'cairn/terrain', cairn.terrain!.captions.length],
+    ['/coldset', 'coldset/mitre', coldset.mitre!.captions.length],
   ] as const) {
     test(`${route} mounts no canvas and keeps its captions`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });

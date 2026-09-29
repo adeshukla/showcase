@@ -39,7 +39,7 @@ export const sceneRegistry: Record<string, ComponentType<SceneProps>> = {
   'murmur/swarm': dynamic(() => import('@/app/(verticals)/murmur/scenes/SwarmScene'), {
     ssr: false,
   }),
-  'sillage/accord': dynamic(() => import('@/app/(verticals)/sillage/scenes/AccordScene'), {
+  'coldset/mitre': dynamic(() => import('@/app/(verticals)/coldset/scenes/MitreScene'), {
     ssr: false,
   }),
   'cairn/terrain': dynamic(() => import('@/app/(verticals)/cairn/scenes/TerrainScene'), {

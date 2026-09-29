@@ -54,7 +54,7 @@ const SHOTS = [
   // The three WebGL pages need a long travel: each one's argument is a
   // transition through the whole pin, not a single frame of it.
   ['murmur', '[data-scene]', 2600],
-  ['sillage', '[data-scene]', 2400],
+  ['coldset', '[data-scene]', 2600],
   ['cairn', '[data-scene]', 2400],
 ];
 

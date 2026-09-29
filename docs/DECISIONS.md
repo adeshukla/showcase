@@ -2275,3 +2275,89 @@ finish animating `window.scrollTo`, and both read the *end* of an animation
 as its start under load. Replaced with a wait on the actual scroll position.
 This is the same lesson as 2026-09-26 and the reason `tests/settle.ts`
 exists: wait for the condition, never for a number of milliseconds.
+
+## 2026-09-30 — /sillage deleted; /coldset, and one drawing with four control panels
+
+**Context.** /sillage was rejected, and the note that came with it identified
+three things that were true of all three new pages, not just that one:
+
+1. **The heroes were the same hero.** Eyebrow chip → huge headline → sub →
+   pill CTA, three times. Individually defensible, together a template.
+2. **Nothing breathed.** `--spacing-section` is already generous, but all
+   three pages hand-rolled tight padding (`pb-10`, `pt-[clamp(3rem,…)]`)
+   around their hero and scene blocks and never used it, so one section ended
+   and the next began.
+3. **One interactive element per page, and the rest is a poster.** Every
+   "interaction" was the scroll. Nothing could be touched.
+
+The third is the real one. A scroll-driven scene is a film you can rewind; it
+is not the reader doing anything.
+
+**Decision.** /sillage is deleted rather than patched — a distance field of
+three merging spheres is a nice object and a thin page — and replaced with
+**/coldset**, a steel bicycle frame builder, chosen because a bespoke frame
+is the clearest trade on the site where *the product does not exist until it
+is configured*. There is no photograph to take. There are seven numbers.
+
+**The structural idea: one drawing, four control panels.** `frame.ts` turns a
+geometry into points — bottom bracket at the origin, x forward, y up, which
+is how every geometry table on earth is quoted — and `FrameDrawing.tsx`
+renders it as a pure function with no state. Four sections then drive the
+same component:
+
+| Section | Control | What it changes |
+|---|---|---|
+| Fit | two sliders (height, inside leg) | the frame's **size** |
+| Geometry | three sliders + four presets | the frame's **shape**, and a trail readout and handling plot |
+| Tube set | four buttons | the **wall**, in section, drawn to scale |
+| Paint | six swatches + a toggle | the **finish** |
+
+The reader meets the same object four times and is taught to read it a
+different way each time. That is cheaper than four bespoke sections *and*
+better, because it is what a builder's own drawing does.
+
+**Every control is a native input.** `input[type=range]` and `button`, themed
+with `accent-color` — one line. That buys keyboard stepping, focus rings,
+touch, 200% zoom, screen-reader value announcement and correct behaviour
+before hydration, none of which a div with a pointer listener has.
+`tests/coldset.spec.ts` asserts the keyboard path and renders the whole page
+with JavaScript disabled.
+
+**The WebGL scene is the mitre, and it is a formula rather than a model.** A
+tube of radius r meeting a cylinder of radius R at angle θ ends on a saddle
+curve with a closed form, so the geometry uploaded to the GPU is a **flat
+plane** whose uv is (φ, distance along the tube) and the vertex shader puts
+every vertex where the equation says. The brazed fillet is one more term in
+the same expression — a multiplier on r decaying with distance from the cut —
+so it sits exactly on the joint at any angle instead of being a second object
+placed on top of one. Fourth WebGL technique on the site and the first where
+the geometry is the subject rather than the medium.
+
+**Bugs worth keeping.**
+
+1. *The fit formula produced bicycles nobody could ride.* Reach came out at
+   498–543 mm across the slider's range where a road frame is 360–410. The
+   coefficient was unanchored: `330 + torso × 2.05`. It is now anchored on a
+   real frame — 385 mm at a 94 cm torso — and moves 1.6 mm per centimetre.
+   The drawing had been showing this the whole time and I had been reading
+   the readouts. `tests/coldset.spec.ts` now walks the whole slider range and
+   asserts every frame it can produce is one a builder would make.
+2. *Open tubes need `DoubleSide`.* Both tubes are open at the ends, because
+   tubes are. With back faces culled you saw the background through them and
+   each read as a bent sheet. Drawn double-sided, the inside wall needs
+   `gl_FrontFacing` to turn its normal round or it lights as if it were the
+   outside.
+3. *`getByLabel` matched the control and the picture it drives.* The frame's
+   accessible name says "a 73 degree head angle, 388 millimetre reach…" —
+   correctly — so six tests resolved two elements. Addressed by role.
+4. *A regex that deleted more than it was asked to.* Removing the /sillage
+   blocks from `content/types.ts` with a non-greedy match up to the
+   /wheelhouse anchor also ate /cairn's three blocks, which sat between them.
+   Caught by `tsc`, but a reminder that a lookahead anchor is not a fence.
+
+**Breathing space** is fixed at the token: `.theme-coldset` sets
+`--spacing-section: clamp(7rem, 17vh, 13rem)`, and the page uses `<Section>`
+everywhere instead of hand-rolling padding.
+
+**Measured** (4× CPU throttle, 1440×900): /coldset LCP 1388 ms, CLS 0, zero
+frames over 50 ms, zero long tasks. 311 tests pass.

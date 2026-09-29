@@ -19,7 +19,7 @@ export type ThemeName =
   | 'wheelhouse'
   | 'quoin'
   | 'murmur'
-  | 'sillage'
+  | 'coldset'
   | 'cairn';
 
 /** `planned` renders as a non-navigable "in progress" card on the hub and is
@@ -189,6 +189,17 @@ export interface VerticalRow {
   readonly capacity?: { readonly taken: number; readonly total: number };
 }
 
+/** The bounds of a native range input the reader drives. Authored in
+ *  content because the *limits* are a claim about the trade — a frame
+ *  builder who will not build under 68 degrees should say so in the slider,
+ *  not in a footnote. */
+export interface SliderRange {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly initial: number;
+}
+
 export interface Vertical {
   readonly slug: string;
   /** The fictional business this template is dressed as. */
@@ -324,47 +335,60 @@ export interface Vertical {
       readonly note: string;
     }[];
   };
-  /** Present only on /sillage: three notes merging in a distance field. */
-  readonly field?: {
+  /** Present only on /coldset: the fit calculator's two sliders. */
+  readonly fit?: {
     readonly heading: string;
     readonly body: string;
-    readonly notes: readonly Caption[];
-    readonly alt: string;
+    readonly height: SliderRange;
+    readonly inseam: SliderRange;
+    readonly note: string;
   };
-  /** Present only on /sillage: the formula by weight, drawn to scale. */
-  readonly pyramid?: {
+  /** Present only on /coldset: the geometry bench. */
+  readonly geometry?: {
     readonly heading: string;
     readonly body: string;
-    readonly tiers: readonly {
-      readonly id: string;
-      readonly tier: string;
-      readonly share: number;
-      readonly holds: string;
-      readonly materials: readonly string[];
-      readonly note: string;
-    }[];
-  };
-  /** Present only on /sillage. `hours` are the real sample times, unevenly
-   *  spaced on purpose, and every series carries one value per hour. */
-  readonly decay?: {
-    readonly heading: string;
-    readonly body: string;
-    readonly hours: readonly number[];
-    readonly series: readonly {
+    readonly presets: readonly {
       readonly id: string;
       readonly label: string;
-      readonly values: readonly number[];
+      readonly head: number;
+      readonly reach: number;
+      readonly chainstay: number;
+      readonly offset: number;
     }[];
+    readonly head: SliderRange;
+    readonly reach: SliderRange;
+    readonly chainstay: SliderRange;
   };
-  /** Present only on /sillage. */
-  readonly materials?: {
+  /** Present only on /coldset: the joint, cut and brazed in WebGL. */
+  readonly mitre?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly captions: readonly Caption[];
+    readonly alt: string;
+  };
+  /** Present only on /coldset. `wall` is the butted profile in millimetres:
+   *  end, centre, end. */
+  readonly tubes?: {
     readonly heading: string;
     readonly body: string;
     readonly items: readonly {
       readonly id: string;
       readonly name: string;
-      readonly origin: string;
-      readonly price: string;
+      readonly wall: readonly number[];
+      readonly grams: number;
+      readonly extra: number;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /coldset. */
+  readonly paint?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly finishes: readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly main: string;
+      readonly accent: string;
     }[];
   };
   /** Present only on /cairn: the ground, drawn as a contour drawing. */
@@ -528,5 +552,5 @@ export type VerticalSignature =
   | 'scrub-video'
   | 'scroll-speed-video'
   | 'swarm-morph'
-  | 'distance-field'
+  | 'mitre-braze'
   | 'contour-terrain';

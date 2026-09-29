@@ -34,7 +34,7 @@ const measured = [
 const REEL_ORDER = [
   'aether', 'verso', 'tidepool', 'halcyon', 'monolith', 'table', 'keystone',
   'cadence', 'ledgerly', 'offcut', 'nocturne', 'meridian', 'wheelhouse', 'quoin',
-  'murmur', 'sillage', 'cairn',
+  'murmur', 'coldset', 'cairn',
 ] as const;
 
 export default function HubPage() {

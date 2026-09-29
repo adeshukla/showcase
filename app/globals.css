@@ -276,29 +276,6 @@
   --aura-2: oklch(0.55 0.1 60 / 0.08);
 }
 
-/* Sillage — a sheet of pale card under a north window. The page has no
-   photography and no colour of its own beyond one soft plum, because the
-   product has no surface and a page that shouted would be inventing one.
-
-   `--bg` is a hex for the same reason Murmur's is: the raymarched field in
-   scenes/AccordScene.tsx paints this exact value wherever a ray misses, so
-   the canvas has no edge against the section it sits in. One literal, two
-   files, and a comment in each. */
-.theme-sillage,
-:root:has(.experience-shell.theme-sillage) {
-  color-scheme: light;
-  --bg: #f4f1ea;
-  --bg-raised: #fbf9f4;
-  --fg: oklch(0.24 0.012 60);
-  --muted: oklch(0.5 0.014 60);
-  /* Iris, which is the most expensive thing in the house and the only
-     saturated colour allowed anywhere on the page. */
-  --accent: oklch(0.47 0.13 310);
-  --accent-fg: #f4f1ea;
-  --rule: oklch(0.85 0.008 60);
-  --scrim: oklch(0.95 0.008 60 / 0.82);
-}
-
 /* Cairn — a drawing on a dark screen. Not Murmur's night, which is an empty
    sky: this is an instrument, blue-grey rather than black, and its accent is
    the one green on the site because a contour picked out in plotter green is
@@ -319,6 +296,32 @@
   --scrim: oklch(0.14 0.014 220 / 0.8);
   --aura: oklch(0.5 0.07 148 / 0.1);
   --aura-2: oklch(0.45 0.05 220 / 0.14);
+}
+
+/* Coldset — a workshop wall. The only mid-tone ground on the site: not the
+   near-black of Murmur's sky, not Cairn's instrument dark, not Quoin's
+   paper. A frame shop is a grey room with one hot thing in it, and the
+   accent is the colour of steel at brazing temperature.
+
+   `--bg` is a hex to match the WebGL clear colour in
+   scenes/MitreScene.tsx, for the same reason Murmur's and Cairn's are. */
+.theme-coldset,
+:root:has(.experience-shell.theme-coldset) {
+  color-scheme: dark;
+  --bg: #232a31;
+  --bg-raised: #2b333b;
+  --fg: oklch(0.96 0.005 240);
+  --muted: oklch(0.76 0.012 240);
+  --accent: oklch(0.76 0.16 52);
+  --accent-fg: #232a31;
+  --rule: oklch(0.44 0.015 240);
+  --scrim: oklch(0.28 0.014 240 / 0.82);
+  /* The page is one long argument conducted through controls, and controls
+     need room around them — the three pages before this one were criticised,
+     correctly, for starting the next section the moment the last one ended. */
+  --spacing-section: clamp(7rem, 17vh, 13rem);
+  --aura: oklch(0.55 0.09 52 / 0.1);
+  --aura-2: oklch(0.45 0.04 240 / 0.16);
 }
 
 /* Meridian — a printed map: warm paper, ink, and one clay colour for the route
@@ -1591,17 +1594,6 @@ body::after {
 }
 
 /* A potter's page: quiet, close to book sizes. Nothing here is a poster. */
-/* Sillage is the quietest page here: the smallest display sizes, positive
-   tracking, and a light weight. Murmur shouts because it is a sky; a perfume
-   house whispers, and the type is the only place that can be said. */
-.theme-sillage {
-  --text-2xl: clamp(1.5rem, 1.24rem + 1.1vw, 2.125rem);
-  --text-3xl: clamp(1.875rem, 1.48rem + 1.66vw, 2.875rem);
-  --text-4xl: clamp(2.25rem, 1.72rem + 2.2vw, 3.625rem);
-  --display-weight: 300;
-  --display-tracking: 0.005em;
-}
-
 /* Cairn is set the way a drawing is annotated: moderate display sizes,
    normal tracking, and a heavier weight than anything else here — a drawing
    office has no interest in elegance and every interest in legibility at a
@@ -1612,6 +1604,98 @@ body::after {
   --text-4xl: clamp(2.5rem, 1.84rem + 2.8vw, 4.25rem);
   --display-weight: 600;
   --display-tracking: -0.02em;
+}
+
+/* Coldset is set the way a workshop drawing is captioned: heavy, tight, and not
+   very large, because the page's voice is the numbers and the type has to
+   get out of their way. */
+.theme-coldset {
+  --text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.7vw, 4rem);
+  --text-4xl: clamp(2.75rem, 1.85rem + 3.7vw, 5rem);
+  --display-weight: 650;
+  --display-tracking: -0.028em;
+}
+
+/* ---------------------------------------------------------------------------
+   Coldset — the control benches.
+   Native inputs, themed. `accent-color` is one line and gets the thumb, the
+   filled track and the focus behaviour right in every engine; a custom thumb
+   would be three hundred lines and worse.
+   ------------------------------------------------------------------------- */
+.theme-coldset input[type='range'] {
+  accent-color: var(--accent);
+  block-size: 1.5rem;
+  cursor: pointer;
+}
+
+.coldset-chip,
+.coldset-swatch {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.55rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg);
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.coldset-swatch {
+  padding: 0.5rem 0.6rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-family: inherit;
+}
+
+.coldset-chip[aria-pressed='true'],
+.coldset-swatch[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coldset-chip:hover,
+  .coldset-swatch:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* The handling dot. Transform only, and it does not glide for a reader who
+   asked for stillness — it is a readout, and a readout must be correct the
+   instant the slider stops rather than half a second later. */
+.coldset-dot {
+  transition: left 220ms cubic-bezier(0.4, 0, 0.2, 1), top 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The hero frame draws itself in. stroke-dashoffset is a paint-level
+   property with no layout cost, and it is the same mechanism DrawSVG uses
+   on /halcyon and /meridian. */
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-draw='1'] .coldset-tubes line {
+    stroke-dasharray: 1600;
+    stroke-dashoffset: 1600;
+    animation: coldset-draw 1400ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(2) { animation-delay: 90ms; }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(3) { animation-delay: 180ms; }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(4) { animation-delay: 260ms; }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(5) { animation-delay: 340ms; }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(6) { animation-delay: 420ms; }
+  svg[data-draw='1'] .coldset-tubes line:nth-child(7) { animation-delay: 500ms; }
+}
+
+@keyframes coldset-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coldset-dot {
+    transition: none;
+  }
 }
 
 /* Murmur sets the widest display sizes on the site and the tightest tracking.

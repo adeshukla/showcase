@@ -37,7 +37,7 @@ const SIGNATURE = {
   wheelhouse: '.scrub',
   quoin: '.press',
   murmur: '[data-scene]',
-  sillage: '[data-scene]',
+  coldset: '[data-scene]',
   cairn: '[data-scene]',
 };
 
