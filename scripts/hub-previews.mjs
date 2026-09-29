@@ -36,6 +36,9 @@ const SIGNATURE = {
   meridian: '.trail-dark',
   wheelhouse: '.scrub',
   quoin: '.press',
+  murmur: '[data-scene]',
+  sillage: '[data-scene]',
+  cairn: '[data-scene]',
 };
 
 await mkdir(OUT, { recursive: true });

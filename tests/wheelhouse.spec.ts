@@ -9,11 +9,29 @@ import { walkTo } from './settle';
  * exists: the file seeks (which needs the all-intra encode) and the seek
  * tracks the scroll (which needs the coalescing).
  */
+/** Wait for the scrub to finish chasing the scroll: two identical reads. */
+async function seekSettled(page: Page) {
+  await page
+    .waitForFunction(
+      () => {
+        const v = document.querySelector<HTMLVideoElement>('.scrub video');
+        if (!v) return false;
+        const w = window as unknown as { __last?: number; __same?: number };
+        const now = Number(v.currentTime.toFixed(3));
+        w.__same = w.__last === now ? (w.__same ?? 0) + 1 : 0;
+        w.__last = now;
+        return (w.__same ?? 0) >= 2 && !v.seeking;
+      },
+      undefined,
+      { timeout: 8000, polling: 120 },
+    )
+    .catch(() => {});
+}
+
 async function stage(page: Page) {
   await walkTo(page, 10_000_000);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(300);
   await walkTo(page, 0);
-  await page.waitForTimeout(400);
   return page.evaluate(() => {
     const el = document.querySelector('.scrub');
     if (!el) return { top: 0, travel: 0 };
@@ -31,8 +49,9 @@ test.describe('the scrubbed take', () => {
 
     const times: number[] = [];
     for (let i = 0; i <= 8; i += 1) {
-      await walkTo(page, top + (travel * i) / 8);
-      await page.waitForTimeout(450);
+      const target = top + (travel * i) / 8;
+      await walkTo(page, target);
+      await seekSettled(page);
       times.push(
         await page.evaluate(() => {
           const video = document.querySelector<HTMLVideoElement>('.scrub video');
@@ -128,11 +147,13 @@ test('the pot shrinks, and the figures agree with the drawing', async ({ page })
     const el = document.querySelector('#shrink-heading');
     return el ? el.getBoundingClientRect().top + window.scrollY : 0;
   });
+  // No timeout after either walk: `walkTo` now waits until the page has
+  // actually arrived. The flat 400ms that used to be here meant the first
+  // read was the *end* of the shrink under load, and the test reported that
+  // the pot had not moved.
   await walkTo(page, top);
-  await page.waitForTimeout(400);
   const early = await read();
   await walkTo(page, top + 1400);
-  await page.waitForTimeout(400);
   const late = await read();
 
   const first = wheelhouse.shrinkage!.stages[0]!;

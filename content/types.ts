@@ -17,7 +17,10 @@ export type ThemeName =
   | 'nocturne'
   | 'meridian'
   | 'wheelhouse'
-  | 'quoin';
+  | 'quoin'
+  | 'murmur'
+  | 'sillage'
+  | 'cairn';
 
 /** `planned` renders as a non-navigable "in progress" card on the hub and is
  *  excluded from the sitemap. docs/DECISIONS.md — Monolith ships as v1.1. */
@@ -275,6 +278,127 @@ export interface Vertical {
       readonly note: string;
     }[];
   };
+  /** Present only on /murmur: the fleet, flown from the scroll in a shader. */
+  readonly swarm?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly captions: readonly Caption[];
+    readonly alt: string;
+  };
+  /** Present only on /murmur: the airspace the show occupies, in metres.
+   *  `ceiling` is zero for the rings that only exist on the ground. */
+  readonly envelope?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly rings: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly radius: number;
+      readonly ceiling: number;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /murmur: the cue stack, laid out at its real timecodes. */
+  readonly cues?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly tc: string;
+      readonly cue: string;
+      readonly detail: string;
+    }[];
+  };
+  /** Present only on /murmur. `floor` marks the one limit that is a minimum
+   *  rather than a maximum — visibility, where *under* the line stops it. */
+  readonly minima?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly limit: number;
+      readonly unit: string;
+      readonly reading: number;
+      readonly floor?: boolean;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /sillage: three notes merging in a distance field. */
+  readonly field?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly notes: readonly Caption[];
+    readonly alt: string;
+  };
+  /** Present only on /sillage: the formula by weight, drawn to scale. */
+  readonly pyramid?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly tiers: readonly {
+      readonly id: string;
+      readonly tier: string;
+      readonly share: number;
+      readonly holds: string;
+      readonly materials: readonly string[];
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /sillage. `hours` are the real sample times, unevenly
+   *  spaced on purpose, and every series carries one value per hour. */
+  readonly decay?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly hours: readonly number[];
+    readonly series: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly values: readonly number[];
+    }[];
+  };
+  /** Present only on /sillage. */
+  readonly materials?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly origin: string;
+      readonly price: string;
+    }[];
+  };
+  /** Present only on /cairn: the ground, drawn as a contour drawing. */
+  readonly terrain?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly captions: readonly Caption[];
+    readonly alt: string;
+  };
+  /** Present only on /cairn. Terms are one standard deviation in millimetres
+   *  and combine in quadrature, never by addition. */
+  readonly budget?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly terms: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly mm: number;
+      readonly note: string;
+    }[];
+  };
+  /** Present only on /cairn: the deliverable, bottom-up. `items[0]` is the
+   *  measurement; everything after it is derived from it. */
+  readonly layers?: {
+    readonly heading: string;
+    readonly body: string;
+    readonly items: readonly {
+      readonly id: string;
+      readonly name: string;
+      readonly format: string;
+      readonly size: string;
+      readonly note: string;
+    }[];
+  };
   /** Present only on /wheelhouse: a take the reader scrubs rather than watches. */
   readonly throwing?: {
     readonly heading: string;
@@ -402,4 +526,7 @@ export type VerticalSignature =
   | 'poster-wall'
   | 'route-draw'
   | 'scrub-video'
-  | 'scroll-speed-video';
+  | 'scroll-speed-video'
+  | 'swarm-morph'
+  | 'distance-field'
+  | 'contour-terrain';

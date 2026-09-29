@@ -110,4 +110,29 @@ export async function walkTo(page: Page, y: number): Promise<void> {
     }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }, y);
+
+  // **Asking is not arriving.** Lenis animates `window.scrollTo`, so the loop
+  // above finishes when the last request has been *made*, not when the page
+  // has got there. On a quiet machine the difference is a frame; under a full
+  // suite with three WebGL pages in it, it is long enough that a test samples
+  // the position it started from — or, worse, the end of an animation it
+  // meant to sample the start of.
+  //
+  // Four separate tests were written with a `waitForTimeout` after their
+  // `walkTo` for exactly this reason, and three of them still went red when
+  // the suite got heavier. It belongs here, once, where every caller gets it.
+  //
+  // Swallowed rather than thrown: if a target is genuinely unreachable the
+  // assertion that follows should say so, in the language of the thing being
+  // tested. docs/DECISIONS.md, 2026-09-26 and 2026-09-30.
+  await page
+    .waitForFunction(
+      (wanted) => {
+        const floor = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        return Math.abs(window.scrollY - Math.min(wanted, floor)) < 4;
+      },
+      y,
+      { timeout: 15_000 },
+    )
+    .catch(() => {});
 }

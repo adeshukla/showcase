@@ -36,6 +36,15 @@ export const sceneRegistry: Record<string, ComponentType<SceneProps>> = {
   'monolith/turn': dynamic(() => import('@/app/(experiences)/monolith/scenes/ClockTurnScene'), {
     ssr: false,
   }),
+  'murmur/swarm': dynamic(() => import('@/app/(verticals)/murmur/scenes/SwarmScene'), {
+    ssr: false,
+  }),
+  'sillage/accord': dynamic(() => import('@/app/(verticals)/sillage/scenes/AccordScene'), {
+    ssr: false,
+  }),
+  'cairn/terrain': dynamic(() => import('@/app/(verticals)/cairn/scenes/TerrainScene'), {
+    ssr: false,
+  }),
 };
 
 export function getScene(name: string): ComponentType<SceneProps> | undefined {

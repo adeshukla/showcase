@@ -19,7 +19,7 @@ export const metadata = buildMetadata({
   path: '/',
 });
 
-/** Re-measured against the deployment; worst of the fourteen routes. Updated per
+/** Re-measured against the deployment; worst of the seventeen routes. Updated per
  *  release (docs/DECISIONS.md). */
 const measured = [
   { label: 'Largest Contentful Paint', value: '2.47 s', note: 'budget 2.5 s' },
@@ -34,6 +34,7 @@ const measured = [
 const REEL_ORDER = [
   'aether', 'verso', 'tidepool', 'halcyon', 'monolith', 'table', 'keystone',
   'cadence', 'ledgerly', 'offcut', 'nocturne', 'meridian', 'wheelhouse', 'quoin',
+  'murmur', 'sillage', 'cairn',
 ] as const;
 
 export default function HubPage() {
@@ -60,7 +61,7 @@ export default function HubPage() {
     <>
       <JsonLd data={websiteJsonLd()} />
 
-      {/* 1. The work, running. Thirty-six seconds of the fourteen pages' own
+      {/* 1. The work, running. Forty-odd seconds of the seventeen pages' own
           signature scenes, recorded from the site itself, with the caption
           naming whichever one is on screen. scripts/hub-reel.mjs. */}
       <HubReel
@@ -81,7 +82,7 @@ export default function HubPage() {
           // off the fold. The hero sets its own ceiling.
           style={{ fontSize: 'clamp(1.9rem, 1.1rem + 3.3vw, 3.4rem)' }}
         >
-          Fourteen landing pages. Fourteen techniques. One performance budget.
+          Seventeen landing pages. Seventeen techniques. One performance budget.
         </h1>
         <p className="mt-8 max-w-[44ch] text-[length:var(--text-lg)] text-[var(--muted)]">
           {site.description}
@@ -105,10 +106,10 @@ export default function HubPage() {
       <Section labelledBy="index-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <h2 id="index-heading" className="text-[length:var(--text-2xl)]">
-            Fourteen pages, fourteen techniques
+            Seventeen pages, seventeen techniques
           </h2>
           <p className="max-w-[46ch] text-[length:var(--text-sm)] text-[var(--muted)]">
-            Five fictional brands, each demonstrating one discipline, and nine industry templates
+            Five fictional brands, each demonstrating one discipline, and twelve industry templates
             built to be adopted. Every brand is invented; the engineering is the deliverable.
           </p>
         </div>

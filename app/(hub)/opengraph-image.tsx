@@ -1,7 +1,7 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from '@/lib/seo/og';
 import { site } from '@/content/site';
 
-export const alt = `${site.name} — fourteen landing pages, fourteen animation techniques`;
+export const alt = `${site.name} — seventeen landing pages, seventeen animation techniques`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

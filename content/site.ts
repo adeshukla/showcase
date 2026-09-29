@@ -3,7 +3,7 @@ export const site = {
   shortName: 'Motion Lab',
   url: 'https://lab.devstash.me',
   description:
-    'Fourteen landing pages, each built around a different animation technique — five fictional brands and nine industry templates — and every one of them holding a Core Web Vitals budget while it does it.',
+    'Seventeen landing pages, each built around a different animation technique — five fictional brands and twelve industry templates — and every one of them holding a Core Web Vitals budget while it does it.',
   author: {
     name: 'Adesh Shukla',
     url: 'https://devstash.me',

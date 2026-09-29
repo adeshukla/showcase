@@ -2184,3 +2184,94 @@ The technique chose the encode, not the other way round.
 
 **Measured** (4× CPU throttle, 1440×900): `/quoin` LCP 1212ms, CLS 0, 0 frames
 over 50ms, 0 long tasks. `/wheelhouse` LCP 1340ms, CLS 0, 0 frames over 50ms.
+
+## 2026-09-30 — Three WebGL pages, and three different things to put on a GPU
+
+**Context.** The ask was three more verticals built on three.js, with
+"trending" motion graphics and no section repeated from an existing page.
+/monolith already demonstrates React Three Fiber, so three more pages of
+WebGL had an obvious failure mode: four pages that are all *a lit object
+turning*, which is one page shown four times.
+
+**Decision.** The three are separated by **what they ask the GPU to
+rasterise**, which is the deepest axis available and the one a reader can see
+without being told.
+
+| Page | Primitive | Loop | Cost centre |
+|---|---|---|---|
+| /monolith (existing) | Lit meshes, PBR, environment | `demand` | Shader compile |
+| **/murmur** | 40,000 additive **points** | `always` while visible | Fill rate |
+| **/sillage** | **Nothing** — a raymarched distance field | `always` while visible | Fill rate × steps |
+| **/cairn** | One displaced plane, drawn as **lines** | `demand` | Vertex count |
+
+Each trade was chosen for its technique rather than the other way round. A
+drone show *is* a point cloud, so /murmur renders its product rather than a
+picture of it. A fragrance is three materials that merge into something with
+no seam, which is a smooth union of three spheres — at k = 0.3 you can see
+three objects touching and at k = 1.55 there is one surface, and the scroll
+moves k. A survey's deliverable is a contour drawing, so /cairn draws
+contours and not a shaded render, which is also the honest argument: contour
+spacing tells you slope and a shaded render hides it.
+
+**Morphing happens in the shader, never on the CPU.** /murmur bakes its three
+formations as three attributes and mixes between them in the vertex shader.
+Morphing forty thousand points on the CPU means rewriting a 480 KB buffer and
+re-uploading it every frame; in the shader it is one float. The positions are
+computed once, at mount, and never touched again. The per-aircraft `aSeed`
+stagger is what makes the fleet read as a fleet — without it forty thousand
+points move as one rigid body and it looks like a rotating mesh.
+
+**Five bugs worth keeping.**
+
+1. *`String.replace` replaces one occurrence.* /cairn substitutes its contour
+   interval into the fragment shader from the scene's own constants. The
+   first occurrence of the token was in a **comment**, so the comment got the
+   value and the code kept the token: `ERROR: 'CONTOUR_UNITS' : undeclared
+   identifier`. The page was black for three builds.
+2. *A backtick in a GLSL comment ends the template literal.* Writing
+   ``every integer of `g` `` inside a `/* glsl */` template closed the string
+   and the build failed with "Expected a semicolon" pointing at a comment.
+3. *A failed shader is indistinguishable from a working one, from the DOM.*
+   The host still reads `data-scene-state="ready"`, the canvas is still
+   1440×900, `onCreated` still fires. Only the pixels differ. `tests/webgl-pages.spec.ts`
+   therefore counts **distinct colours in a real screenshot** — and it has to
+   be a screenshot, because a WebGL canvas without `preserveDrawingBuffer`
+   reads back pure black through `drawImage`, which cost an hour of chasing a
+   bug that was not there.
+4. *Raymarch the pixels that could hit something.* /sillage marched every
+   pixel on the screen and measured 77 long tasks and a 217 ms worst frame at
+   4× CPU. One ray/bounding-sphere test before the loop — one dot product —
+   took that to **zero**, because roughly three quarters of the frame is
+   empty paper.
+5. *Antialiasing twice is antialiasing once, at four times the price.* Every
+   line in /cairn is already antialiased analytically by the `fwidth` divide,
+   and MSAA on top of that bought nothing visible and cost eleven long
+   frames. Also: `fwidth` must be floored before dividing, or flat ground
+   gives 0 → NaN → black.
+
+**Sections.** Twelve new ones, none with a counterpart elsewhere: a scale
+site plan with a north mark and a bar scale; a cue stack **spaced by its own
+timecode**, with a draughtsman's broken-axis zig-zag where an eighteen-minute
+wait would otherwise be four times the height of everything else; vertical
+instrument gauges where one of the four is a floor and is hatched the other
+way; prices as points on one axis instead of a table; a fragrance pyramid
+drawn at its **true** proportions rather than the three equal bands every
+perfume house prints; a multi-series decay chart whose x axis is real time,
+so the unevenly-spaced samples land where they fall; a book index with leader
+dots; an error budget set as a **displayed equation** — the only one on the
+site — whose total is computed from the terms rather than typed beside them;
+and an isometric layer stack.
+
+**Measured** (4× CPU throttle, 1440×900): LCP 1260 ms / 1384 ms / 1440 ms and
+CLS 0 on /murmur, /sillage and /cairn. Scroll is clean on all three apart
+from the single shader-compile frame each scene pays on first approach
+(~170–280 ms), which `useQuietOnce` already places inside a pause. /monolith's
+equivalent was 4104 ms before that mechanism existed.
+
+**Test-suite flakes this surfaced.** Three more WebGL pages made the suite
+heavy enough to expose two latent `waitForTimeout` waits in
+`tests/wheelhouse.spec.ts` — both were waiting a flat 300–400 ms for Lenis to
+finish animating `window.scrollTo`, and both read the *end* of an animation
+as its start under load. Replaced with a wait on the actual scroll position.
+This is the same lesson as 2026-09-26 and the reason `tests/settle.ts`
+exists: wait for the condition, never for a number of milliseconds.

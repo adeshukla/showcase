@@ -252,6 +252,75 @@
   --aura-2: oklch(0.42 0.035 80 / 0.2);
 }
 
+/* Murmur — a field at night. The darkest ground on the site by a long way,
+   because the page's whole argument is that you are looking at a sky, and a
+   sky that is merely dark grey is a studio backdrop.
+
+   `--bg` is a hex and not an oklch triple on purpose: the WebGL clear colour
+   in scenes/SwarmScene.tsx has to be *exactly* this value or the canvas shows
+   a seam against the page, and two colour spaces that round differently is
+   not a thing to discover in a screenshot. One literal, used twice. */
+.theme-murmur,
+:root:has(.experience-shell.theme-murmur) {
+  color-scheme: dark;
+  --bg: #06070b;
+  --bg-raised: #0d0f16;
+  --fg: oklch(0.96 0.004 250);
+  --muted: oklch(0.7 0.012 250);
+  /* The cold end of the fleet's own two-colour ramp. */
+  --accent: oklch(0.83 0.13 218);
+  --accent-fg: #06070b;
+  --rule: oklch(0.29 0.014 250);
+  --scrim: oklch(0.1 0.01 250 / 0.8);
+  --aura: oklch(0.5 0.08 218 / 0.14);
+  --aura-2: oklch(0.55 0.1 60 / 0.08);
+}
+
+/* Sillage — a sheet of pale card under a north window. The page has no
+   photography and no colour of its own beyond one soft plum, because the
+   product has no surface and a page that shouted would be inventing one.
+
+   `--bg` is a hex for the same reason Murmur's is: the raymarched field in
+   scenes/AccordScene.tsx paints this exact value wherever a ray misses, so
+   the canvas has no edge against the section it sits in. One literal, two
+   files, and a comment in each. */
+.theme-sillage,
+:root:has(.experience-shell.theme-sillage) {
+  color-scheme: light;
+  --bg: #f4f1ea;
+  --bg-raised: #fbf9f4;
+  --fg: oklch(0.24 0.012 60);
+  --muted: oklch(0.5 0.014 60);
+  /* Iris, which is the most expensive thing in the house and the only
+     saturated colour allowed anywhere on the page. */
+  --accent: oklch(0.47 0.13 310);
+  --accent-fg: #f4f1ea;
+  --rule: oklch(0.85 0.008 60);
+  --scrim: oklch(0.95 0.008 60 / 0.82);
+}
+
+/* Cairn — a drawing on a dark screen. Not Murmur's night, which is an empty
+   sky: this is an instrument, blue-grey rather than black, and its accent is
+   the one green on the site because a contour picked out in plotter green is
+   what every surveyor has been looking at since the pen plotter.
+
+   `--bg` is a hex to match the WebGL clear colour and the shader's fog
+   target in scenes/TerrainScene.tsx, for the same reason Murmur's is. */
+.theme-cairn,
+:root:has(.experience-shell.theme-cairn) {
+  color-scheme: dark;
+  --bg: #0e1216;
+  --bg-raised: #161c22;
+  --fg: oklch(0.94 0.008 220);
+  --muted: oklch(0.68 0.014 220);
+  --accent: oklch(0.87 0.16 148);
+  --accent-fg: #0e1216;
+  --rule: oklch(0.32 0.016 220);
+  --scrim: oklch(0.14 0.014 220 / 0.8);
+  --aura: oklch(0.5 0.07 148 / 0.1);
+  --aura-2: oklch(0.45 0.05 220 / 0.14);
+}
+
 /* Meridian — a printed map: warm paper, ink, and one clay colour for the route
    itself, so the line reads as the only drawn thing on the sheet. */
 .theme-meridian,
@@ -1522,6 +1591,41 @@ body::after {
 }
 
 /* A potter's page: quiet, close to book sizes. Nothing here is a poster. */
+/* Sillage is the quietest page here: the smallest display sizes, positive
+   tracking, and a light weight. Murmur shouts because it is a sky; a perfume
+   house whispers, and the type is the only place that can be said. */
+.theme-sillage {
+  --text-2xl: clamp(1.5rem, 1.24rem + 1.1vw, 2.125rem);
+  --text-3xl: clamp(1.875rem, 1.48rem + 1.66vw, 2.875rem);
+  --text-4xl: clamp(2.25rem, 1.72rem + 2.2vw, 3.625rem);
+  --display-weight: 300;
+  --display-tracking: 0.005em;
+}
+
+/* Cairn is set the way a drawing is annotated: moderate display sizes,
+   normal tracking, and a heavier weight than anything else here — a drawing
+   office has no interest in elegance and every interest in legibility at a
+   distance across a table. */
+.theme-cairn {
+  --text-2xl: clamp(1.625rem, 1.33rem + 1.25vw, 2.375rem);
+  --text-3xl: clamp(2.125rem, 1.63rem + 2.1vw, 3.375rem);
+  --text-4xl: clamp(2.5rem, 1.84rem + 2.8vw, 4.25rem);
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+}
+
+/* Murmur sets the widest display sizes on the site and the tightest tracking.
+   A night sky is mostly empty, and type that is merely large on it looks
+   timid; this is the one page where the headline is allowed to be the loudest
+   thing above the fold. */
+.theme-murmur {
+  --text-2xl: clamp(1.875rem, 1.32rem + 2.3vw, 3.25rem);
+  --text-3xl: clamp(2.625rem, 1.55rem + 4.4vw, 5.25rem);
+  --text-4xl: clamp(3rem, 1.6rem + 5.8vw, 6.5rem);
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+}
+
 .theme-wheelhouse {
   --text-2xl: clamp(1.6875rem, 1.3rem + 1.58vw, 2.6875rem);
   --text-3xl: clamp(2rem, 1.42rem + 2.38vw, 3.5rem);

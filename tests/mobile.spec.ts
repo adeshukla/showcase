@@ -23,7 +23,7 @@ async function scrollThrough(page: Page) {
   }
 }
 
-for (const route of ['/aether', '/tidepool', '/monolith']) {
+for (const route of ['/aether', '/tidepool', '/monolith', '/murmur', '/sillage', '/cairn']) {
   test(`${route} runs its heavy scene on a phone`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(route);

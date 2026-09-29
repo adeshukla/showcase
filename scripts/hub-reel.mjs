@@ -51,6 +51,11 @@ const SHOTS = [
   ['meridian', '.trail-dark', 3400],
   ['wheelhouse', '.scrub', 2200],
   ['quoin', '.press', 1200],
+  // The three WebGL pages need a long travel: each one's argument is a
+  // transition through the whole pin, not a single frame of it.
+  ['murmur', '[data-scene]', 2600],
+  ['sillage', '[data-scene]', 2400],
+  ['cairn', '[data-scene]', 2400],
 ];
 
 await rm(RAW, { recursive: true, force: true });

@@ -147,7 +147,7 @@ export default function HubReel({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src="/video/hub-reel-poster.webp"
-                alt="A frame of the showreel: the fourteen pages of this site."
+                alt="A frame of the showreel: the seventeen pages of this site."
                 className="h-full w-full object-cover"
                 width={1120}
                 height={568}
