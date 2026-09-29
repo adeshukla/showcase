@@ -1,6 +1,7 @@
 import Section from '@/components/ui/Section';
 import SceneMount from '@/components/scenes/SceneMount';
-import FrameDrawing from '@/app/(verticals)/coldset/FrameDrawing';
+import Reveal from '@/components/primitives/Reveal';
+import HeroBuild from '@/app/(verticals)/coldset/HeroBuild';
 import FitBench from '@/app/(verticals)/coldset/FitBench';
 import GeometryBench from '@/app/(verticals)/coldset/GeometryBench';
 import TubeBench from '@/app/(verticals)/coldset/TubeBench';
@@ -52,92 +53,13 @@ const HERO_GEOMETRY: Geometry = {
  * docs/DECISIONS.md, 2026-09-30.
  */
 export default function ColdsetPage() {
-  const { hero, statement, fit, geometry, mitre, tubes, paint, stats, rows, close } = coldset;
+  const { statement, fit, geometry, mitre, tubes, paint, stats, rows, close } = coldset;
   const heroFrame = buildFrame(HERO_GEOMETRY);
 
   return (
     <>
-      {/* 1. Hero — a drawing sheet, not a headline block. */}
-      <section className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-20"
-          style={{
-            backgroundImage:
-              'linear-gradient(0deg, color-mix(in oklch, var(--fg) 3.5%, transparent) 0 1px, transparent 1px 100%), linear-gradient(90deg, color-mix(in oklch, var(--fg) 3.5%, transparent) 0 1px, transparent 1px 100%)',
-            backgroundSize: '34px 34px',
-          }}
-        />
-
-        {/* The object, full size, drawing itself in. It is the page's
-            subject and it is also the first thing the reader sees move. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[6vh] -z-10 flex justify-center px-[var(--spacing-gutter)] opacity-[0.22] lg:top-auto lg:right-[-4%] lg:bottom-[14vh] lg:left-auto lg:w-[62%] lg:justify-end lg:opacity-100"
-        >
-          <FrameDrawing
-            geometry={HERO_GEOMETRY}
-            main="var(--fg)"
-            accent="var(--accent)"
-            drawIn
-            className="w-full max-w-[52rem]"
-            title=""
-          />
-        </div>
-
-        <p className="absolute top-[clamp(5.5rem,13vh,8rem)] right-[var(--spacing-gutter)] font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.2em] text-[var(--muted)] uppercase">
-          {hero.eyebrow}
-        </p>
-
-        <div className="relative mx-auto w-full max-w-[var(--container-content)] px-[var(--spacing-gutter)] pb-[clamp(2rem,6vh,3.5rem)]">
-          <h1 className="max-w-[16ch] text-[length:var(--text-3xl)] leading-[0.92]">
-            {hero.headline}
-          </h1>
-          <p className="mt-7 max-w-[44ch] text-[length:var(--text-lg)] text-[var(--muted)]">
-            {hero.sub}
-          </p>
-
-          {/* A ruled text link. There is nothing behind it, and a pill that
-              does nothing is a lie told in the shape of a button. */}
-          <p className="mt-9 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-            <span className="border-b-2 border-[var(--accent)] pb-1 text-[length:var(--text-lg)] text-[var(--accent)]">
-              {hero.cta}
-            </span>
-            <span className="text-[length:var(--text-xs)] text-[var(--muted)]">
-              {site.conceptNotice} Nothing is for sale.
-            </span>
-          </p>
-        </div>
-
-        {/* 2. The shop's four figures, set along the bottom edge as a ruler.
-            Not a statistics strip: a scale, with ticks, the way a figure is
-            written on a drawing. */}
-        <div className="relative border-t border-[var(--rule)]">
-          <h2 className="sr-only">{stats.heading}</h2>
-          <dl className="mx-auto grid max-w-[var(--container-content)] grid-cols-2 px-[var(--spacing-gutter)] sm:grid-cols-4">
-            {stats.items.map((stat) => (
-              <div
-                key={stat.label}
-                className="relative border-l border-[var(--rule)] py-5 pl-4 first:border-l-0 first:pl-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 left-0 h-3 w-px bg-[var(--accent)] first:hidden"
-                />
-                <dd className="font-[family-name:var(--font-mono)] text-[length:var(--text-xl)] leading-none tabular-nums">
-                  {stat.value}
-                  <span className="text-[length:var(--text-sm)] text-[var(--accent)]">
-                    {stat.unit}
-                  </span>
-                </dd>
-                <dt className="mt-2 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.14em] text-[var(--muted)] uppercase">
-                  {stat.label}
-                </dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      {/* 1. Hero — a frame assembling under the scroll. */}
+      <HeroBuild geometry={HERO_GEOMETRY} stats={stats.items} />
 
       {/* 3. The one slow paragraph. Given a whole section of its own, and
           nothing else in it. */}
@@ -145,18 +67,22 @@ export default function ColdsetPage() {
         <h2 id="why-heading" className="sr-only">
           Why the fit matters
         </h2>
-        <p className="max-w-[30ch] text-[length:var(--text-2xl)] leading-[1.1] text-balance">
-          {statement}
-        </p>
+        <Reveal variant="rise">
+          <p className="max-w-[30ch] text-[length:var(--text-2xl)] leading-[1.1] text-balance">
+            {statement}
+          </p>
+        </Reveal>
       </Section>
 
       {/* 4. Bench one: the body. */}
       {fit ? (
         <Section labelledBy="fit-heading" className="border-t border-[var(--rule)]">
-          <h2 id="fit-heading" className="max-w-[18ch] text-[length:var(--text-2xl)]">
-            {fit.heading}
-          </h2>
-          <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{fit.body}</p>
+          <Reveal variant="rise" stagger={70}>
+            <h2 id="fit-heading" className="max-w-[18ch] text-[length:var(--text-2xl)]">
+              {fit.heading}
+            </h2>
+            <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{fit.body}</p>
+          </Reveal>
           <FitBench height={fit.height} inseam={fit.inseam} note={fit.note} />
         </Section>
       ) : null}
@@ -164,10 +90,12 @@ export default function ColdsetPage() {
       {/* 5. Bench two: the angles. */}
       {geometry ? (
         <Section labelledBy="geo-heading" className="border-t border-[var(--rule)]">
-          <h2 id="geo-heading" className="max-w-[18ch] text-[length:var(--text-2xl)]">
-            {geometry.heading}
-          </h2>
-          <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{geometry.body}</p>
+          <Reveal variant="rise" stagger={70}>
+            <h2 id="geo-heading" className="max-w-[18ch] text-[length:var(--text-2xl)]">
+              {geometry.heading}
+            </h2>
+            <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{geometry.body}</p>
+          </Reveal>
           <GeometryBench
             presets={geometry.presets}
             head={geometry.head}
@@ -210,10 +138,12 @@ export default function ColdsetPage() {
       {/* 7. Bench three: the wall. */}
       {tubes ? (
         <Section labelledBy="tubes-heading" className="border-t border-[var(--rule)]">
-          <h2 id="tubes-heading" className="max-w-[16ch] text-[length:var(--text-2xl)]">
-            {tubes.heading}
-          </h2>
-          <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{tubes.body}</p>
+          <Reveal variant="rise" stagger={70}>
+            <h2 id="tubes-heading" className="max-w-[16ch] text-[length:var(--text-2xl)]">
+              {tubes.heading}
+            </h2>
+            <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{tubes.body}</p>
+          </Reveal>
           <TubeBench items={tubes.items} />
         </Section>
       ) : null}
@@ -221,20 +151,24 @@ export default function ColdsetPage() {
       {/* 8. Bench four: the paint. */}
       {paint ? (
         <Section labelledBy="paint-heading" className="border-t border-[var(--rule)]">
-          <h2 id="paint-heading" className="max-w-[20ch] text-[length:var(--text-2xl)]">
-            {paint.heading}
-          </h2>
-          <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{paint.body}</p>
+          <Reveal variant="rise" stagger={70}>
+            <h2 id="paint-heading" className="max-w-[20ch] text-[length:var(--text-2xl)]">
+              {paint.heading}
+            </h2>
+            <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{paint.body}</p>
+          </Reveal>
           <PaintBench finishes={paint.finishes} />
         </Section>
       ) : null}
 
       {/* 9. The price of the wait. */}
       <Section labelledBy="price-heading" className="border-t border-[var(--rule)]">
-        <h2 id="price-heading" className="max-w-[20ch] text-[length:var(--text-2xl)]">
-          {rows.heading}
-        </h2>
-        <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{rows.body}</p>
+        <Reveal variant="rise" stagger={70}>
+            <h2 id="price-heading" className="max-w-[20ch] text-[length:var(--text-2xl)]">
+            {rows.heading}
+          </h2>
+          <p className="mt-6 max-w-[62ch] text-[var(--muted)]">{rows.body}</p>
+          </Reveal>
 
         <dl className="mt-14 grid gap-0">
           {rows.items.map((item) => (

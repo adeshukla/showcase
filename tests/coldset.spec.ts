@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { coldset } from '../content/verticals/coldset';
 import { fitFrom } from '../app/(verticals)/coldset/frame';
-import { settle } from './settle';
+import { settle, walkTo } from './settle';
 
 /**
  * /coldset is the one page here that the reader *operates*, so these tests
@@ -30,12 +30,89 @@ async function tubes(page: Page, root: string): Promise<string> {
   }, root);
 }
 
+test.describe('the hero build', () => {
+  test('the frame assembles as you scroll, and the figures count', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto('/coldset');
+    await settle(page);
+
+    /** How much of each tube is still undrawn, plus the four counters. */
+    const state = () =>
+      page.evaluate(() => {
+        const root = document.querySelector('.coldset-hero');
+        const undrawn = [...(root?.querySelectorAll<SVGLineElement>('[data-tube]') ?? [])].reduce(
+          (sum, el) => sum + Math.abs(Number.parseFloat(el.style.strokeDashoffset || '0')),
+          0,
+        );
+        const counts = [...(root?.querySelectorAll<HTMLElement>('[data-count]') ?? [])].map((el) =>
+          Number.parseFloat(el.textContent ?? '0'),
+        );
+        const wheel = root?.querySelector('[data-wheel="rear"]')?.getAttribute('transform') ?? '';
+        return { undrawn, total: counts.reduce((a, b) => a + b, 0), wheel };
+      });
+
+    /**
+     * The stage is scrubbed with 0.35 s of catch-up, so arriving at a scroll
+     * position is not the same as the build having got there. Wait for the
+     * thing being measured rather than for a number of milliseconds.
+     */
+    const settled = async () => {
+      let last = -1;
+      for (let i = 0; i < 40; i += 1) {
+        const now = await state();
+        if (now.undrawn === last) return now;
+        last = now.undrawn;
+        await page.waitForTimeout(120);
+      }
+      return state();
+    };
+
+    const start = await settled();
+    // At the top the frame is genuinely part-built — this is the state the
+    // reader arrives on, and it is why the page looks like it is going to
+    // do something.
+    expect(start.undrawn, 'nothing was left to draw at the top').toBeGreaterThan(0);
+
+    await walkTo(page, 1400);
+    const mid = await settled();
+    await walkTo(page, 2600);
+    const end = await settled();
+
+    expect(end.undrawn, `the frame never finished: ${start.undrawn} → ${end.undrawn}`).toBeLessThan(
+      start.undrawn,
+    );
+    expect(mid.total, 'the counters never moved').toBeGreaterThan(start.total);
+    expect(end.total).toBeGreaterThanOrEqual(mid.total);
+    expect(end.wheel, 'the wheels never turned').not.toBe(start.wheel);
+    expect(end.wheel).toContain('rotate');
+  });
+
+  test('under reduced motion the frame is simply finished', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/coldset');
+    await settle(page);
+
+    // Nothing hidden, nothing part-drawn, and no dash left on any tube.
+    const hidden = await page.evaluate(() => {
+      const root = document.querySelector('.coldset-hero');
+      if (!root) return { building: 'none', faded: -1 };
+      const faded = [...root.querySelectorAll<SVGElement>('[data-tube], [data-wheel], [data-part]')]
+        .filter((el) => Number.parseFloat(getComputedStyle(el).opacity) < 0.9).length;
+      return { building: (root as HTMLElement).dataset.building ?? 'unset', faded };
+    });
+    expect(hidden.building).toBe('unset');
+    expect(hidden.faded, 'part of the frame was hidden from a reader who asked for stillness').toBe(
+      0,
+    );
+  });
+});
+
 test.describe('the fit bench', () => {
   test('a body changes the frame, not just the figures beside it', async ({ page }) => {
     await page.goto('/coldset');
     await settle(page);
 
-    const root = '#fit-heading ~ div';
+    const root = '[data-bench="fit"]';
     const before = await tubes(page, root);
     expect(before.length, 'no frame was drawn').toBeGreaterThan(40);
 
@@ -120,11 +197,11 @@ test.describe('the geometry bench', () => {
       });
 
     await page.getByRole('slider', { name: 'Head angle' }).fill('75');
-    const steepTrail = await page.locator('#geo-heading ~ div dd').first().innerText();
+    const steepTrail = await page.locator('[data-bench="geometry"] dd').first().innerText();
     const steepDot = await dotLeft();
 
     await page.getByRole('slider', { name: 'Head angle' }).fill('69');
-    const slackTrail = await page.locator('#geo-heading ~ div dd').first().innerText();
+    const slackTrail = await page.locator('[data-bench="geometry"] dd').first().innerText();
     const slackDot = await dotLeft();
 
     // Physics: a slacker head angle gives more trail. If this ever inverts,
@@ -137,7 +214,7 @@ test.describe('the geometry bench', () => {
   test('the drawing changes shape, not only size', async ({ page }) => {
     await page.goto('/coldset');
     await settle(page);
-    const root = '#geo-heading ~ div';
+    const root = '[data-bench="geometry"]';
     const before = await tubes(page, root);
     await page.getByRole('slider', { name: 'Chainstay' }).fill('450');
     expect(await tubes(page, root)).not.toBe(before);
@@ -151,7 +228,7 @@ test('the tube bench redraws the wall and the weight together', async ({ page })
   const section = () =>
     page.evaluate(
       () =>
-        [...document.querySelectorAll('#tubes-heading ~ div path')]
+        [...document.querySelectorAll('[data-bench="tubes"] path')]
           .map((p) => p.getAttribute('d'))
           .join('|'),
     );
@@ -176,7 +253,7 @@ test('the paint bench repaints the frame', async ({ page }) => {
 
   const strokes = () =>
     page.evaluate(() =>
-      [...document.querySelectorAll('#paint-heading ~ div .coldset-tubes line')]
+      [...document.querySelectorAll('[data-bench="paint"] .coldset-tubes line')]
         .map((l) => l.getAttribute('stroke'))
         .join('|'),
     );

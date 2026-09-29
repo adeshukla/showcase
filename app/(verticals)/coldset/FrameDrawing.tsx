@@ -46,17 +46,25 @@ function Tube({
   dia,
   colour,
   gauge = 1,
+  name,
 }: {
   a: Point;
   b: Point;
   dia: number;
   colour: string;
   gauge?: number;
+  /** Names the tube so the hero's assembly can address it. */
+  name: string;
 }) {
   const [x1, y1] = toSvg(a);
   const [x2, y2] = toSvg(b);
+  // The real length, so a dash can be set to exactly it and the tube draws
+  // in at a rate that matches how long it is rather than how many there are.
+  const len = Math.hypot(x2 - x1, y2 - y1);
   return (
     <line
+      data-tube={name}
+      data-len={Math.round(len)}
       x1={x1}
       y1={y1}
       x2={x2}
@@ -65,6 +73,42 @@ function Tube({
       strokeWidth={dia * gauge}
       strokeLinecap="round"
     />
+  );
+}
+
+/** A wheel, with spokes — because a circle cannot be seen to turn. */
+function Wheel({
+  at,
+  r,
+  colour,
+  which,
+}: {
+  at: Point;
+  r: number;
+  colour: string;
+  which: 'rear' | 'front';
+}) {
+  const [cx, cy] = at;
+  return (
+    <g data-wheel={which} data-cx={cx.toFixed(1)} data-cy={cy.toFixed(1)}>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={colour} strokeWidth="7" opacity="0.55" />
+      <circle cx={cx} cy={cy} r={r * 0.11} fill="none" stroke={colour} strokeWidth="5" opacity="0.5" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        return (
+          <line
+            key={i}
+            x1={cx + Math.cos(a) * r * 0.11}
+            y1={cy + Math.sin(a) * r * 0.11}
+            x2={cx + Math.cos(a) * r * 0.97}
+            y2={cy + Math.sin(a) * r * 0.97}
+            stroke={colour}
+            strokeWidth="2.4"
+            opacity="0.33"
+          />
+        );
+      })}
+    </g>
   );
 }
 
@@ -134,28 +178,28 @@ export default function FrameDrawing({
         opacity="0.28"
       />
 
-      <g fill="none" stroke={accent} strokeWidth="7" opacity="0.5">
-        <circle cx={rx} cy={ry} r={wheel} />
-        <circle cx={fx} cy={fy} r={wheel} />
+      <g className="coldset-wheels">
+        <Wheel at={[rx, ry]} r={wheel} colour={accent} which="rear" />
+        <Wheel at={[fx, fy]} r={wheel} colour={accent} which="front" />
       </g>
 
       <g className="coldset-tubes" fill="none">
         {/* Rear triangle first, so the seat tube sits on top of it. */}
-        <Tube a={f.bb} b={f.rearAxle} dia={DIA.chain} colour={main} gauge={gauge} />
-        <Tube a={f.rearAxle} b={f.seatTop} dia={DIA.stay} colour={main} gauge={gauge} />
+        <Tube name="chainstay" a={f.bb} b={f.rearAxle} dia={DIA.chain} colour={main} gauge={gauge} />
+        <Tube name="seatstay" a={f.rearAxle} b={f.seatTop} dia={DIA.stay} colour={main} gauge={gauge} />
         {/* Fork. */}
-        <Tube a={f.headBottom} b={f.frontAxle} dia={DIA.fork} colour={main} gauge={gauge} />
+        <Tube name="fork" a={f.headBottom} b={f.frontAxle} dia={DIA.fork} colour={main} gauge={gauge} />
         {/* Main triangle. */}
-        <Tube a={f.bb} b={f.headBottom} dia={DIA.down} colour={main} gauge={gauge} />
-        <Tube a={f.headTop} b={f.topTubeSeat} dia={DIA.top} colour={main} gauge={gauge} />
-        <Tube a={f.bb} b={f.seatTop} dia={DIA.seat} colour={main} gauge={gauge} />
+        <Tube name="downtube" a={f.bb} b={f.headBottom} dia={DIA.down} colour={main} gauge={gauge} />
+        <Tube name="toptube" a={f.headTop} b={f.topTubeSeat} dia={DIA.top} colour={main} gauge={gauge} />
+        <Tube name="seattube" a={f.bb} b={f.seatTop} dia={DIA.seat} colour={main} gauge={gauge} />
         {/* Head tube, in the accent — it is the panel every painter uses. */}
-        <Tube a={f.headTop} b={f.headBottom} dia={DIA.head} colour={accent} gauge={gauge} />
+        <Tube name="headtube" a={f.headTop} b={f.headBottom} dia={DIA.head} colour={accent} gauge={gauge} />
       </g>
 
       {/* Seat post and saddle. The post visibly grows as the saddle height
           does, which is the fit section's whole feedback loop. */}
-      <g stroke={main} fill="none">
+      <g data-part="post" stroke={main} fill="none">
         <line
           x1={toSvg(f.seatTop)[0]}
           y1={toSvg(f.seatTop)[1]}
@@ -165,7 +209,7 @@ export default function FrameDrawing({
           strokeLinecap="round"
         />
       </g>
-      <g fill={accent} stroke="none">
+      <g data-part="saddle" fill={accent} stroke="none">
         <rect x={sx - 78} y={sy - 20} width="156" height="18" rx="9" />
         <circle cx={bx} cy={by} r="22" />
       </g>

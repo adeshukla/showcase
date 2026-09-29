@@ -2361,3 +2361,68 @@ everywhere instead of hand-rolling padding.
 
 **Measured** (4× CPU throttle, 1440×900): /coldset LCP 1388 ms, CLS 0, zero
 frames over 50 ms, zero long tasks. 311 tests pass.
+
+## 2026-09-30 — Motion on /coldset, and a recording instead of a contact sheet
+
+**Context.** The note back on /coldset was that there were no interactions,
+no animations, no motion graphics and no scroll animation, and that it was
+worse than what came before. Two separate things were true at once.
+
+**The first is that I had made the work impossible to judge.** Three rounds
+of review were conducted on **contact sheets of static screenshots**, which
+cannot show a single frame of motion by construction. A scrubbed WebGL
+scene, a morph and a counter all look identical to a still of a finished
+page. `scripts/walkthrough.mjs` now records a real browser scrolling a real
+build and clicking the page's own controls, and encodes it to MP4. Any
+review of an animated page gets the recording; the contact sheet is for
+layout only.
+
+**The second is that the criticism was substantially right anyway.** What
+/coldset actually had was five *controls* and one scrubbed scene. Controls
+are interaction, but they are not motion design: every value snapped, the
+hero did one CSS stroke-in on load that a reader misses by scrolling in the
+first second, and between the benches the page did not move at all.
+
+**Decision — the hero is now the mechanism.** `HeroBuild.tsx` pins the hero
+and assembles the frame from the scroll: seven tubes arrive from seven
+directions and draw themselves in, in the order a frame goes together in a
+jig (rear triangle, then main triangle), the wheels fade up and rotate, the
+seat post and saddle land, and the shop's four figures count from zero. It
+runs backwards when you scroll up. It cannot be missed, because it is the
+first thing on the page and it is tied to the thing every reader does first.
+
+**Presets morph rather than snap.** Pressing "Touring" now tweens the head
+angle, reach and chainstay with GSAP over 0.7 s, and because the drawing,
+the trail, the wheelbase, the handling dot and the sentence under it are all
+pure functions of those three numbers, one tween animates all of them with
+no second source of truth. Dragging a slider stays instant — direct
+manipulation must never lag the thumb — so the tween is only where the
+reader asked for a jump rather than made one.
+
+**Wheels needed spokes.** They were plain circles, and a circle cannot be
+seen to rotate. This is the whole reason the rotation reads at all, and it
+is the kind of thing that is obvious in a recording and invisible in a
+still.
+
+**Two bugs worth keeping.**
+
+1. *A motion feature that breaks the page for the readers it is supposed to
+   protect.* `useReducedMotionPref` is false on the first render and becomes
+   true once the preference is read, so the build painted one frame before
+   the component learned it should not have — leaving a reduced-motion
+   reader a permanently half-assembled bicycle with the counters stopped at
+   zero. The effect now has a `reset()` that puts every node back exactly as
+   the server sent it, and `tests/coldset.spec.ts` asserts that nothing in
+   the hero is faded under `prefers-reduced-motion: reduce`. This is the
+   worst class of motion bug: invisible unless you test with the preference
+   set, and it degrades the page for exactly the people the rule exists for.
+2. *Fifteen `querySelector` calls per scroll frame.* The first version of
+   `paint()` looked up every node it touched, every frame, for nodes that
+   never change — four frames over 50 ms at 4× CPU for nothing. Resolved
+   once into a `Nodes` record at mount. Same class as the `getBBox()` call
+   that was in the wheel rotation before it: asking the DOM a question whose
+   answer cannot change.
+
+**Measured after the motion pass** (4× CPU throttle, 1440×900): /coldset LCP
+1456 ms, CLS 0.0002, zero frames over 50 ms, zero long tasks — the pinned
+hero costs nothing once the node lookups are hoisted. 313 tests pass, twice.

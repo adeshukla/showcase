@@ -23,7 +23,9 @@
  * entirely under `prefers-reduced-motion` by the rule in globals.css.
  */
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadGsap } from '@/lib/motion/load-gsap';
+import { useReducedMotionPref } from '@/lib/motion/provider';
 import Control from './Control';
 import FrameDrawing from './FrameDrawing';
 import { buildFrame, type Geometry } from './frame';
@@ -63,16 +65,62 @@ export default function GeometryBench({
   const [offset, setOffset] = useState(presets[0]?.offset ?? 47);
   const [preset, setPreset] = useState<string | null>(presets[0]?.id ?? null);
 
-  const apply = (p: Preset) => {
-    setHa(p.head);
-    setRe(p.reach);
-    setCs(p.chainstay);
-    setOffset(p.offset);
-    setPreset(p.id);
-  };
+  const reduced = useReducedMotionPref();
+  const tweenRef = useRef<{ kill: () => void } | null>(null);
+  useEffect(() => () => tweenRef.current?.kill(), []);
 
-  /** Any hand movement takes it off the preset — it is no longer that bike. */
+  /**
+   * A preset **morphs** the frame rather than snapping it.
+   *
+   * This is the single most useful half-second on the page: pressing
+   * "Touring" and watching the head angle slacken, the back end grow and the
+   * handling dot slide across is the difference between reading that the
+   * geometry changed and seeing what changing it does. Dragging a slider
+   * stays instant — direct manipulation must never lag the thumb — so the
+   * tween is only ever on the presets, which is where the reader has asked
+   * for a jump rather than made one.
+   */
+  const apply = useCallback(
+    (p: Preset) => {
+      setPreset(p.id);
+      setOffset(p.offset);
+
+      if (reduced) {
+        setHa(p.head);
+        setRe(p.reach);
+        setCs(p.chainstay);
+        return;
+      }
+
+      tweenRef.current?.kill();
+      void loadGsap().then(({ gsap }) => {
+        // Tweening a plain object and writing the results into state: the
+        // drawing is a pure function of these three numbers, so animating
+        // them animates everything derived from them — the frame, the trail,
+        // the wheelbase, the dot and the sentence underneath it — with one
+        // tween and no second source of truth.
+        const from = { head: ha, reach: re, chainstay: cs };
+        tweenRef.current = gsap.to(from, {
+          head: p.head,
+          reach: p.reach,
+          chainstay: p.chainstay,
+          duration: 0.7,
+          ease: 'power3.inOut',
+          onUpdate: () => {
+            setHa(Math.round(from.head * 2) / 2);
+            setRe(Math.round(from.reach));
+            setCs(Math.round(from.chainstay));
+          },
+        });
+      });
+    },
+    [reduced, ha, re, cs],
+  );
+
+  /** Any hand movement takes it off the preset — it is no longer that bike —
+   *  and kills a tween in flight so the slider cannot fight it. */
   const nudge = (set: (v: number) => void) => (v: number) => {
+    tweenRef.current?.kill();
     set(v);
     setPreset(null);
   };
@@ -99,7 +147,7 @@ export default function GeometryBench({
   const dotY = (1 - at(cs, 390, 450)) * 100;
 
   return (
-    <div className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <div data-bench="geometry" className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <div className="grid content-start gap-9">
         <div>
           <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--muted)] uppercase">

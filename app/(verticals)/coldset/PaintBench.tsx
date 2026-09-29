@@ -46,7 +46,7 @@ export default function PaintBench({ finishes }: { finishes: readonly Finish[] }
   const finish = finishes.find((f) => f.id === id) ?? finishes[0]!;
 
   return (
-    <div className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+    <div data-bench="paint" className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div className="grid content-start gap-8">
         <div>
           <p className="font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.16em] text-[var(--muted)] uppercase">

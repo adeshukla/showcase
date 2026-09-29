@@ -1669,28 +1669,18 @@ body::after {
   transition: left 220ms cubic-bezier(0.4, 0, 0.2, 1), top 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* The hero frame draws itself in. stroke-dashoffset is a paint-level
-   property with no layout cost, and it is the same mechanism DrawSVG uses
-   on /halcyon and /meridian. */
+/* The hero frame is built by the scroll, not by a keyframe.
+   `data-building` is set from an effect in HeroBuild, so this can only ever
+   apply once JavaScript is there to drive it — a reader without it, or one
+   who asked for stillness, gets the finished drawing the server sent. */
 @media (prefers-reduced-motion: no-preference) {
-  svg[data-draw='1'] .coldset-tubes line {
-    stroke-dasharray: 1600;
-    stroke-dashoffset: 1600;
-    animation: coldset-draw 1400ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  .coldset-hero[data-building='1'] .coldset-tubes line,
+  .coldset-hero[data-building='1'] [data-wheel],
+  .coldset-hero[data-building='1'] [data-part] {
+    opacity: 0;
   }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(2) { animation-delay: 90ms; }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(3) { animation-delay: 180ms; }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(4) { animation-delay: 260ms; }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(5) { animation-delay: 340ms; }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(6) { animation-delay: 420ms; }
-  svg[data-draw='1'] .coldset-tubes line:nth-child(7) { animation-delay: 500ms; }
 }
 
-@keyframes coldset-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .coldset-dot {

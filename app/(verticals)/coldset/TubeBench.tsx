@@ -67,7 +67,7 @@ export default function TubeBench({ items }: { items: readonly TubeSet[] }) {
     ].join(' ');
 
   return (
-    <div className="mt-14">
+    <div data-bench="tubes" className="mt-14">
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <button

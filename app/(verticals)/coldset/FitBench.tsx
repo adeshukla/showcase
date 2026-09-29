@@ -70,7 +70,7 @@ export default function FitBench({
   ];
 
   return (
-    <div className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <div data-bench="fit" className="mt-14 grid gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <div className="grid content-start gap-9">
         <Control
           label="Rider height"
