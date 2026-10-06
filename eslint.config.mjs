@@ -10,6 +10,8 @@ const config = [
       '.lighthouseci/**',
       'playwright-report/**',
       'test-results/**',
+      // Gitignored scratch: design demos and raw media, never shipped.
+      'raw/**',
     ],
   },
   ...coreWebVitals,

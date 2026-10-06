@@ -1585,12 +1585,251 @@ body::after {
   --budget-bad: oklch(0.65 0.19 30);
 }
 
-/* The hub's showreel frame. A real edge and a real shadow, so the film reads
-   as a plate on the page rather than as a hole cut in it. */
-.reel-frame {
-  box-shadow:
-    0 40px 90px -50px rgb(0 0 0 / 0.85),
-    0 2px 0 0 color-mix(in oklch, var(--fg) 6%, transparent) inset;
+/* ---------------------------------------------------------------------------
+   The hub film (components/scenes/hub). One fixed canvas behind #cinema; the
+   sections above it are the content and stay readable without it.
+   ------------------------------------------------------------------------- */
+.hub-cinema {
+  /* What the film fades in over — and the whole backdrop when there is no film. */
+  background:
+    radial-gradient(60% 55% at 80% 28%, color-mix(in oklch, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 8% 100%, color-mix(in oklch, var(--rule) 60%, transparent), transparent 70%);
+}
+.hub-cinema > section {
+  position: relative;
+  z-index: 1;
+}
+.hub-film {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out-expo);
+}
+.hub-film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hub-film[data-state='ready'][data-on='1'] {
+  opacity: 1;
+}
+html.film-pointing,
+html.film-pointing body {
+  cursor: pointer;
+}
+
+.hub-hero {
+  min-height: calc(100svh - 4rem);
+  display: grid;
+  align-content: end;
+  padding-bottom: clamp(3rem, 9vh, 7rem);
+}
+/* Keeps the type legible over whatever the film is doing behind it. */
+.hub-hero::before,
+.hub-budget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(85% 75% at 0% 100%, color-mix(in oklch, var(--bg) 88%, transparent), transparent 72%);
+}
+
+/* The film's titles. Ordinary sections without the film; with it, each holds
+   its stretch of scroll and the heading sits centred while the film plays. */
+.hub-beat {
+  padding-block: clamp(3rem, 10vh, 6rem);
+}
+.hub-beat--hall {
+  display: none;
+}
+[data-film='on'] .hub-beat {
+  min-height: 200svh;
+  padding: 0;
+}
+/* Attribute, not class: the hall is a .hub-beat too, and must not match this. */
+[data-film='on'] [data-film-beat] + [data-film-beat] {
+  min-height: 180svh;
+}
+[data-film='on'] .hub-beat--hall {
+  display: block;
+  min-height: 740svh;
+}
+[data-film='on'] .hub-beat__in {
+  position: sticky;
+  top: 36svh;
+  text-align: center;
+  isolation: isolate;
+}
+[data-film='on'] .hub-beat__in > * {
+  margin-inline: auto;
+}
+[data-film='on'] .hub-beat__in::before {
+  content: '';
+  position: absolute;
+  inset: -40% 10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--bg) 80%, transparent), transparent);
+}
+
+/* The lower third: the page the film is pointing at, with a real link to it. */
+.hub-film-hud {
+  position: fixed;
+  z-index: 30;
+  left: var(--spacing-gutter);
+  bottom: clamp(1.25rem, 5vh, 3.5rem);
+  width: min(30rem, calc(100vw - 2 * var(--spacing-gutter)));
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s linear,
+    transform 0.5s var(--ease-out-expo);
+  pointer-events: none;
+}
+.hub-film-hud[data-live='1'] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.hub-film-hud__in {
+  padding: 1.1rem 1.25rem 1.2rem;
+  background: color-mix(in oklch, var(--bg) 74%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  animation: hud-in 0.7s var(--ease-out-expo) both;
+}
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.hub-film-hud__idx,
+.hub-film-hud__hint {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hub-film-hud__idx span {
+  color: var(--accent);
+}
+.hub-film-hud__name {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1rem + 1.8vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.hub-film-hud__tech {
+  margin-top: 0.5rem;
+  font-size: var(--text-sm);
+}
+.hub-film-hud__stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.hub-film-hud__stats dd {
+  margin: 0.15rem 0 0;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  text-transform: none;
+}
+.hub-film-hud__open {
+  display: inline-flex;
+  gap: 0.5em;
+  margin-top: 1rem;
+  padding: 0.6em 1.1em;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: var(--text-sm);
+}
+.hub-film-hud__hint {
+  margin-top: 0.75rem;
+}
+
+.hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.8em 1.4em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  transition:
+    background-color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear,
+    color var(--dur-fast) linear;
+}
+.hub-btn:hover {
+  border-color: var(--fg);
+}
+.hub-btn--solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.hub-btn--solid:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.hub-btn--lg {
+  padding: 1em 1.8em;
+  font-size: var(--text-base);
+}
+
+/* The five disciplines. The rule draws in the brand's own accent: the row's
+   rule carries that brand's theme class and nothing else does. */
+.disc-row {
+  position: relative;
+}
+.disc-row .disc-row__rule {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+.disc-row:focus-visible .disc-row__rule {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .disc-row:hover .disc-row__rule {
+    transform: scaleX(1);
+  }
+  .disc-row__name,
+  .disc-row__shot img {
+    transition: transform var(--dur-slow) var(--ease-out-expo);
+  }
+  .disc-row:hover .disc-row__name {
+    transform: translateX(clamp(0.5rem, 1.2vw, 1.2rem));
+  }
+  .disc-row:hover .disc-row__shot img {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-film-hud,
+  .hub-film-hud__in,
+  .disc-row .disc-row__rule,
+  .disc-row__name,
+  .disc-row__shot img,
+  .hub-btn {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* A potter's page: quiet, close to book sizes. Nothing here is a poster. */

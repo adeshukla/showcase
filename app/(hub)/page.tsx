@@ -2,16 +2,18 @@ import Link from 'next/link';
 import { experiences } from '@/content';
 import { verticals } from '@/content/verticals';
 import { site } from '@/content/site';
+import { hub } from '@/content/hub';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { websiteJsonLd } from '@/lib/seo/jsonld';
 import JsonLd from '@/components/chrome/JsonLd';
 import Section from '@/components/ui/Section';
 import Eyebrow from '@/components/ui/Eyebrow';
-import ShaderFieldMount from '@/components/scenes/ShaderFieldMount';
 import Magnetic from '@/components/primitives/Magnetic';
+import Marquee from '@/components/primitives/Marquee';
+import HubFilm from '@/components/scenes/hub/HubFilm';
 import HubIndex from '@/app/(hub)/HubIndex';
+import HubDisciplines from '@/app/(hub)/HubDisciplines';
 import LiveBudget from '@/app/(hub)/LiveBudget';
-import HubReel from '@/app/(hub)/HubReel';
 
 export const metadata = buildMetadata({
   title: site.name,
@@ -27,15 +29,6 @@ const measured = [
   { label: 'Cumulative Layout Shift', value: '0.000', note: 'budget 0.1' },
   { label: 'Route JavaScript', value: '189 KB', note: 'budget 220 KB' },
 ];
-
-/** The order `scripts/hub-reel.mjs` records the showreel in. The hero reads
- *  which page is on screen from the video's clock, so this has to match the
- *  film or the caption names the wrong work. */
-const REEL_ORDER = [
-  'aether', 'verso', 'tidepool', 'halcyon', 'monolith', 'table', 'keystone',
-  'cadence', 'ledgerly', 'offcut', 'nocturne', 'meridian', 'wheelhouse', 'quoin',
-  'murmur', 'coldset', 'cairn',
-] as const;
 
 export default function HubPage() {
   const entries = [
@@ -56,54 +49,127 @@ export default function HubPage() {
       alt: `A section of the ${vertical.brand} page.`,
     })),
   ];
+  const filmPages = entries.map(({ slug, name, kind, technique }) => ({
+    slug,
+    name,
+    kind,
+    technique,
+    measured: hub.measured[slug],
+  }));
+  const first = entries[0];
 
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
 
-      {/* 1. The work, running. Forty-odd seconds of the seventeen pages' own
-          signature scenes, recorded from the site itself, with the caption
-          naming whichever one is on screen. scripts/hub-reel.mjs. */}
-      <HubReel
-        entries={REEL_ORDER.map((slug) => {
-          const entry = entries.find((candidate) => candidate.slug === slug);
-          return {
-            slug,
-            name: entry?.name ?? slug,
-            technique: entry?.technique ?? '',
-          };
-        })}
-      >
-        <Eyebrow>{site.shortName}</Eyebrow>
-        <h1
-          className="mt-6 max-w-[16ch] leading-[1.02]"
-          // The hub has no theme, so it inherits the root scale — 72px in a
-          // half-width column wrapped this to seven lines and pushed the film
-          // off the fold. The hero sets its own ceiling.
-          style={{ fontSize: 'clamp(1.9rem, 1.1rem + 3.3vw, 3.4rem)' }}
-        >
-          Seventeen landing pages. Seventeen techniques. One performance budget.
-        </h1>
-        <p className="mt-8 max-w-[44ch] text-[length:var(--text-lg)] text-[var(--muted)]">
-          {site.description}
-        </p>
-        <p className="mt-6 max-w-[44ch] text-[length:var(--text-sm)] text-[var(--muted)]">
-          Everything behind this film is on this page. Every brand is invented; the engineering is
-          not. Built by{' '}
-          <Magnetic strength={6}>
-            <a className="text-[var(--fg)] underline underline-offset-4" href={site.author.url}>
-              {site.author.name}
-            </a>
-          </Magnetic>
-          .
-        </p>
-      </HubReel>
+      {/* 1–3. The film. One WebGL scene sits behind these three sections and
+          reads their scroll: the hero is its opening shot, the beats are its
+          titles, the budget is its last frame. Without it — reduced motion, a
+          low-tier device, no WebGL — they are three ordinary sections, which
+          is also exactly what a crawler reads. */}
+      <div id="cinema" className="hub-cinema relative">
+        <HubFilm pages={filmPages} labels={{ open: hub.film.open, hint: hub.film.hint }} />
 
-      {/* 2. The index. One list of twelve, not a grid of five and a grid of
-          seven — two thirds of this page's repetition was those two grids
-          being the same card twice. Pointing at a line brings up that page's
-          own signature; a phone gets the same pictures inline. */}
-      <Section labelledBy="index-heading">
+        <section id="hero" aria-labelledby="hero-heading" className="hub-hero relative">
+          <div className="hub-hero__in mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)]">
+            <Eyebrow>{site.shortName}</Eyebrow>
+            <h1
+              id="hero-heading"
+              className="mt-6 max-w-[15ch] leading-[0.98] tracking-[-0.03em]"
+              style={{ fontSize: 'clamp(2.2rem, 0.9rem + 4.4vw, 5.4rem)' }}
+            >
+              {hub.hero.heading}
+            </h1>
+            <p className="mt-7 max-w-[46ch] text-[length:var(--text-lg)] text-[var(--muted)]">
+              {site.description}
+            </p>
+            <p className="mt-9 flex flex-wrap items-center gap-3">
+              <Magnetic strength={6}>
+                <a className="hub-btn hub-btn--solid" href={hub.hero.primary.href}>
+                  {hub.hero.primary.label}
+                </a>
+              </Magnetic>
+              <a className="hub-btn" href={hub.hero.secondary.href}>
+                {hub.hero.secondary.label}
+              </a>
+            </p>
+            <p className="mt-7 max-w-[46ch] text-[length:var(--text-sm)] text-[var(--muted)]">
+              {hub.hero.byline}{' '}
+              <Magnetic strength={6}>
+                <a className="text-[var(--fg)] underline underline-offset-4" href={site.author.url}>
+                  {site.author.name}
+                </a>
+              </Magnetic>
+              .
+            </p>
+            {/* Written from the reel's own clock while the film is running. */}
+            <p aria-hidden="true" className="hub-hero__now mt-8 font-[family-name:var(--font-mono)] text-[length:var(--text-2xs)] tracking-[0.12em] text-[var(--muted)] uppercase">
+              {hub.hero.nowPlaying}{' '}
+              <span className="reel-caption text-[var(--fg)]">
+                01/{entries.length} {first?.name} — {first?.technique}
+              </span>
+            </p>
+          </div>
+        </section>
+
+        <section id="film" aria-labelledby="film-heading" className="hub-beats">
+          <h2 id="film-heading" className="sr-only">
+            {hub.film.heading}
+          </h2>
+          {hub.film.beats.map((beat) => (
+            <div key={beat.heading} data-film-beat className="hub-beat">
+              <div className="hub-beat__in mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)]">
+                <h3 className="max-w-[16ch] text-[length:var(--text-2xl)] leading-[1.02] tracking-[-0.03em]">
+                  {beat.heading}
+                </h3>
+                <p className="mt-5 max-w-[46ch] text-[var(--muted)]">{beat.body}</p>
+              </div>
+            </div>
+          ))}
+          {/* The hall: scroll the film walks through. Empty without the film. */}
+          <div aria-hidden="true" className="hub-beat hub-beat--hall" />
+        </section>
+
+        <section id="budget" aria-labelledby="budget-heading" className="hub-budget relative">
+          <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] py-[var(--spacing-section)]">
+            <Eyebrow>Measured, not claimed</Eyebrow>
+            <h2 id="budget-heading" className="mt-6 max-w-[18ch] text-[length:var(--text-2xl)]">
+              This is your device, right now
+            </h2>
+            <p className="prose-measure mt-6 text-[var(--muted)]">{site.statement}</p>
+            <div className="mt-12 max-w-[56rem]">
+              <LiveBudget ci={measured} />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* 4. The five disciplines, what each is for, and what it measured. */}
+      <HubDisciplines />
+
+      {/* 5. Every technique, in motion. */}
+      <Marquee
+        label={hub.marquee.label}
+        speed={55}
+        className="overflow-hidden border-y border-[var(--rule)] py-7"
+      >
+        {entries.map((entry) => (
+          <span
+            key={entry.slug}
+            className="px-[clamp(1.25rem,3vw,2.75rem)] text-[length:var(--text-lg)] whitespace-nowrap"
+          >
+            <span className="font-[family-name:var(--font-display)]">{entry.name}</span>{' '}
+            <span className="text-[var(--muted)]">{entry.technique}</span>
+            <span aria-hidden="true" className="ml-[clamp(1.25rem,3vw,2.75rem)] text-[var(--accent)]">
+              ✦
+            </span>
+          </span>
+        ))}
+      </Marquee>
+
+      {/* 6. The index. Pointing at a line brings up that page's own signature;
+          a phone gets the same pictures inline. */}
+      <Section labelledBy="index-heading" id="index">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
           <h2 id="index-heading" className="text-[length:var(--text-2xl)]">
             Seventeen pages, seventeen techniques
@@ -113,66 +179,34 @@ export default function HubPage() {
             built to be adopted. Every brand is invented; the engineering is the deliverable.
           </p>
         </div>
-
         <div className="mt-12">
           <HubIndex entries={entries} />
         </div>
       </Section>
 
-      {/* 3. The claim, checked — over the shader field, which moved here from
-          the hero. A generative field behind a live measurement is the right
-          pairing: both are being computed while you look at them, and the
-          hero now has actual footage to carry. */}
-      <section aria-labelledby="budget-heading" className="relative isolate overflow-hidden">
-        <div aria-hidden="true" className="absolute inset-0 -z-20 opacity-70">
-          <ShaderFieldMount />
-        </div>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10"
-          style={{
-            background:
-              'linear-gradient(88deg, var(--bg) 0%, color-mix(in oklch, var(--bg) 90%, transparent) 40%, color-mix(in oklch, var(--bg) 46%, transparent) 78%, color-mix(in oklch, var(--bg) 20%, transparent) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-28"
-          style={{ background: 'linear-gradient(180deg, var(--bg), transparent)' }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-28"
-          style={{ background: 'linear-gradient(0deg, var(--bg), transparent)' }}
-        />
-
-        <div className="mx-auto max-w-[var(--container-content)] px-[var(--spacing-gutter)] py-[var(--spacing-section)]">
-          <Eyebrow>Measured, not claimed</Eyebrow>
-          <h2 id="budget-heading" className="mt-6 max-w-[18ch] text-[length:var(--text-2xl)]">
-            This is your device, right now
-          </h2>
-          <p className="prose-measure mt-6 text-[var(--muted)]">{site.statement}</p>
-
-          <div className="mt-12">
-            <LiveBudget ci={measured} />
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Out. The CI figures used to be repeated here; they are inside
-          the live chart above now, next to the reader's own numbers, which is
-          the only place a claim and its check belong. */}
-      <Section labelledBy="more-heading" className="pt-0">
-        <h2 id="more-heading" className="sr-only">
-          More about this site
+      {/* 7. Out. */}
+      <Section labelledBy="cta-heading" className="hub-cta">
+        <Eyebrow>{hub.cta.eyebrow}</Eyebrow>
+        <h2 id="cta-heading" className="mt-6 max-w-[14ch] text-[length:var(--text-3xl)] leading-[0.98]">
+          {hub.cta.heading}
         </h2>
-        <p className="flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--rule)] pt-8 text-[length:var(--text-sm)]">
-          <Link className="underline underline-offset-4" href="/about">
-            How it is built
-          </Link>
-          <Link className="underline underline-offset-4" href="/colophon">
-            Credits and licences
-          </Link>
+        <p className="prose-measure mt-8 text-[length:var(--text-lg)] text-[var(--muted)]">{hub.cta.body}</p>
+        <p className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <Magnetic strength={8}>
+            <a className="hub-btn hub-btn--solid hub-btn--lg" href={hub.cta.primary.href}>
+              {hub.cta.primary.label} <span aria-hidden="true">→</span>
+            </a>
+          </Magnetic>
+          {hub.cta.links.map((link) => (
+            <Link
+              key={link.href}
+              prefetch={false}
+              className="text-[length:var(--text-sm)] underline underline-offset-4"
+              href={link.href}
+            >
+              {link.label}
+            </Link>
+          ))}
         </p>
       </Section>
     </>

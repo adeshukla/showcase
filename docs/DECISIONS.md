@@ -2426,3 +2426,61 @@ still.
 **Measured after the motion pass** (4× CPU throttle, 1440×900): /coldset LCP
 1456 ms, CLS 0.0002, zero frames over 50 ms, zero long tasks — the pinned
 hero costs nothing once the node lookups are hoisted. 313 tests pass, twice.
+
+---
+
+## 2026-10-07 — The hub becomes a film
+
+The framed showreel, the shader field behind the budget, and the plain links
+section are gone. In their place, one WebGL scene (`components/scenes/hub/`)
+sits fixed behind the hub's first three sections and reads their scroll: the
+hero is its opening shot, two beat titles carry it through the reel coming
+apart into seventeen screens, the screens swoop into a lit hall with the five
+brand experiences on plinths in the aisle, and it ends on the reader's own
+frame times beside the budget. Three new sections follow it: the five
+disciplines with their measured numbers, a marquee of every technique, and a
+closing call to action. All copy is in `content/hub.ts`.
+
+It was prototyped as standalone HTML first (raw/design-demo, gitignored)
+after two rounds of CSS direction sketches were rejected as not the standard
+the hub exists to show.
+
+**The brief said the hub should be the least animated page.** That stopped
+being true when the reel replaced the heading (2026-09-27); this finishes the
+argument. The film is the hub's one heavy technique and the new sections use
+only the existing primitives (Reveal, SplitLines, ScrubText, Marquee,
+Magnetic), so the two-technique rule holds: film, and kinetic type.
+
+**What it took to make it playable.** The prototype ran at 100% CPU on an
+integrated Radeon driving a 1440p monitor. Every one of these was measured:
+
+1. *Render to a pixel budget, not the screen.* 2.3M pixels on a high tier,
+   0.95M on mid, with a contrast-adaptive sharpen for what is upscaled, and
+   the scale walks down (then the mirror's rate, then the mirror, then bloom)
+   on measured frame times.
+2. *Instance everything repeated.* Seventeen screens with a six-group box
+   material were ~100 draw calls per pass, three passes a frame. Now two.
+3. *No depth-of-field pass.* BokehPass re-renders the scene for depth. The
+   screens sample their own mip chain with a bias instead, which is free.
+4. *Never toggle a light's `visible`.* It changes the light count and every
+   lit material recompiles — 79 ms and 29 ms stalls, measured. Intensity
+   only. And every shader compiles before the first frame (`compileAsync`),
+   because a material that first appears mid-scroll compiles on that frame.
+5. *60fps while anything moves, 30 at rest.* The H.264 reel (hardware
+   decoded where VP9 often is not) pauses once it is off every screen.
+
+**It starts on intent, not on load.** Started after `load` + idle, the
+mobile profile measured TBT 1021 ms and LCP 2559 ms — three.js parsing,
+image decodes and texture uploads landing inside the measured window. The
+film now loads on the first pointer move, scroll, touch or key, and its setup
+yields between steps (images decoded off-thread, each texture uploaded in its
+own task) so the input that starts it is not queued behind it. On a desktop
+the pointer moves within a second of arriving; on a phone, the first scroll
+starts it. The page is complete without it.
+
+**Measured** (`pnpm perf:local`, mobile, 4× CPU, median of 3): `/` LCP
+2381 ms, TBT 81 ms, CLS 0.000, Performance 97, Accessibility 100, SEO 100.
+`tests/hub-film.spec.ts` samples the film rather than checking it exists:
+nothing heavy before intent, frames advancing and differing, the caption
+following the reel's clock, a hovered screen in the hall that navigates when
+clicked, and no canvas or film bytes under reduced motion.

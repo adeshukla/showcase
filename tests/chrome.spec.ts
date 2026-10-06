@@ -478,44 +478,5 @@ test.describe('the hub hero', () => {
   });
 });
 
-test.describe('the hub hero reel', () => {
-  test('plays, and the caption names the page on screen', async ({ page }) => {
-    test.setTimeout(90_000);
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-
-    const video = page.locator('.reel video');
-    await expect(video).toHaveCount(1);
-
-    // It is fetched only once the hero is on screen, so a reader who lands
-    // and leaves pays nothing for a film they never saw.
-    await expect
-      .poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState), { timeout: 30000 })
-      .toBeGreaterThan(0);
-
-    const seen = new Set<string>();
-    for (let i = 0; i < 8; i += 1) {
-      await page.waitForTimeout(2700);
-      const caption = await page.locator('.reel-caption').textContent();
-      if (caption) seen.add(caption.trim());
-    }
-
-    // The caption is derived from the video's own clock, so a reel that
-    // re-encodes to a different length cannot silently desynchronise it.
-    expect(seen.size, `the caption never changed: ${[...seen][0]}`).toBeGreaterThan(3);
-  });
-
-  test('no video is fetched under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const asked: string[] = [];
-    page.on('request', (request) => {
-      if (/hub-reel\.(webm|mp4)/.test(request.url())) asked.push(request.url());
-    });
-    await page.goto('/');
-    await page.waitForTimeout(1500);
-
-    await expect(page.locator('.reel video')).toHaveCount(0);
-    await expect(page.locator('.reel img')).toHaveCount(1);
-    expect(asked, 'a reader who asked for stillness downloaded two megabytes of film').toEqual([]);
-  });
-});
+/* The hub's reel tests moved to tests/hub-film.spec.ts when the framed
+   showreel became the film behind the hub's first three sections. */

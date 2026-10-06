@@ -4,6 +4,13 @@
 **Signature technique:** Motion layout animation + View Transitions on navigation.
 **Budget:** LCP < 1.8s, INP < 150ms, route JS < 220 KB gzip, Lighthouse Perf ≥ 95.
 
+
+> **Superseded in part, 2026-10-07.** The hub is now a scroll-driven WebGL film
+> behind the hero, two beat titles and the budget, followed by the five
+> disciplines, a technique marquee, the index and a closing call to action.
+> The rules below about server-rendered content, the h1 as LCP and reduced
+> motion still hold. See docs/DECISIONS.md, "The hub becomes a film".
+
 ## Concept
 
 Not a portfolio landing page. A **lab index**: five experiments, each labelled
