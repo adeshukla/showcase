@@ -22,7 +22,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useReducedMotionPref } from '@/lib/motion/provider';
+import { useDeviceTier, useReducedMotionPref } from '@/lib/motion/provider';
 import { loadGsap } from '@/lib/motion/load-gsap';
 
 export interface StickyStageProps {
@@ -59,7 +59,15 @@ export default function StickyStage({
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionPref();
+  const tier = useDeviceTier();
   const active = enabled && !reduced;
+  // Wherever Lenis runs (every tier but low) the scroll is already smoothed
+  // before ScrollTrigger sees it, and a scrub on top is a second, later
+  // smoothing: 0.6 s here plus Lenis's own glide was a scene arriving most of
+  // a second after the wheel stopped. Capped, the scene follows the hand.
+  // Without Lenis the authored value stays — there it is the only smoothing.
+  // docs/DECISIONS.md, 2026-10-13.
+  const lag = typeof scrub === 'number' && tier !== 'low' ? Math.min(scrub, 0.2) : scrub;
 
   // The trigger is built once per configuration; the latest callback is read
   // through a ref so a new function identity does not rebuild the pin.
@@ -95,7 +103,7 @@ export default function StickyStage({
           end: () =>
             '+=' +
             Math.round(distanceRef.current?.() ?? window.innerHeight * (height / 100)),
-          scrub,
+          scrub: lag,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => progressRef.current?.(self.progress),
@@ -115,7 +123,7 @@ export default function StickyStage({
       cancelled = true;
       revert?.();
     };
-  }, [active, height, scrub, measured]);
+  }, [active, height, lag, measured]);
 
   return (
     <div

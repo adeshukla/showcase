@@ -2484,3 +2484,38 @@ starts it. The page is complete without it.
 nothing heavy before intent, frames advancing and differing, the caption
 following the reel's clock, a hovered screen in the hall that navigates when
 clicked, and no canvas or film bytes under reduced motion.
+
+---
+
+## 2026-10-13 — The scroll answered late, three times over
+
+Reported as "not smooth" and "my scroll is not controlling it". Profiled on
+the reporter's own machine (Ryzen 5 5500U, integrated Radeon, 2560 px wide
+window) in real Chrome: the hub held 60 fps and the renderer's main thread was
+16% busy, so it was not jank. It was **latency**, stacked:
+
+1. **Lenis at its default lerp of 0.1.** One 100 px wheel notch reached 90% of
+   its travel after 380 ms and settled after ~700 ms. Now `lerp: 0.2`
+   (`lib/motion/provider.tsx`): 90% at ~200 ms, settled at ~350 ms.
+2. **A scrub on top of Lenis.** Every pinned scene set its own ScrollTrigger
+   catch-up of 0.25–0.9 s, applied to a scroll Lenis had already smoothed.
+   `StickyStage` now caps it at 0.2 s wherever Lenis runs; on a low-tier
+   device with no Lenis the authored value stays, because there it is the
+   only smoothing.
+3. **The hub film's camera damping** (`1 - exp(-dt * 5)`, ~460 ms to 90%) was
+   a third smoothing. Now `dt * 13`; the pointer parallax that shifted the
+   view mid-scroll is roughly halved.
+
+And **the film was too long**: 124 wheel notches to cross it, 216 for the hub.
+The beats and hall now take 640 svh instead of 1,120 svh — 65 notches across
+the film, 158 for the page, the same 3D journey.
+
+Two per-frame costs went with it: `backdrop-filter` on the fixed nav and on
+the film's lower third. A blur over a canvas that changes every frame is
+recomputed every frame; both are near-opaque backgrounds now.
+
+Measured after: 60 fps (p95 17 ms) while wheeling continuously through the
+film; `/` LCP 2038 ms, TBT 112 ms, CLS 0, Performance 98 (mobile, 4× CPU,
+median of 3, nothing else running — with the film open in another tab the
+same run read LCP 2568 ms, which is the machine, not the page). 316 e2e
+tests pass, every pinned scene on every route included.

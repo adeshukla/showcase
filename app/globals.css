@@ -1646,16 +1646,16 @@ html.film-pointing body {
   display: none;
 }
 [data-film='on'] .hub-beat {
-  min-height: 200svh;
+  min-height: 120svh;
   padding: 0;
 }
 /* Attribute, not class: the hall is a .hub-beat too, and must not match this. */
 [data-film='on'] [data-film-beat] + [data-film-beat] {
-  min-height: 180svh;
+  min-height: 110svh;
 }
 [data-film='on'] .hub-beat--hall {
   display: block;
-  min-height: 740svh;
+  min-height: 410svh;
 }
 [data-film='on'] .hub-beat__in {
   position: sticky;
@@ -1695,8 +1695,9 @@ html.film-pointing body {
 }
 .hub-film-hud__in {
   padding: 1.1rem 1.25rem 1.2rem;
-  background: color-mix(in oklch, var(--bg) 74%, transparent);
-  backdrop-filter: blur(14px);
+  /* Near-opaque instead of a backdrop blur: a blur over a canvas that changes
+     every frame is re-computed every frame. */
+  background: color-mix(in oklch, var(--bg) 92%, transparent);
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
   animation: hud-in 0.7s var(--ease-out-expo) both;

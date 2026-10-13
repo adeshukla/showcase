@@ -109,7 +109,13 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
 
       // One ticker. Never Lenis autoRaf alongside gsap.ticker — that is two loops.
-      const lenis = new Lenis({ autoRaf: false });
+      // lerp 0.2, not Lenis's default 0.1. At 0.1 one wheel notch reached 90%
+      // of its travel after 380 ms and settled after ~700 ms (measured on the
+      // hub); every pinned scene then added its own catch-up on top, and the
+      // reader felt the page drift after their hand had stopped. At 0.2 the
+      // same notch is at 90% in ~170 ms and still glides.
+      // docs/DECISIONS.md, 2026-10-13.
+      const lenis = new Lenis({ autoRaf: false, lerp: 0.2 });
       const raf = (time: number) => lenis.raf(time * 1000);
 
       lenis.on('scroll', ScrollTrigger.update);

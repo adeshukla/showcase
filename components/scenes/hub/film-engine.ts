@@ -760,7 +760,7 @@ export async function createFilm(o: FilmOptions): Promise<Film> {
     const hall01 = clamp(S.arc * 2 - 1) * (1 - S.end);
     ptr.sx = lerp(ptr.sx, ptr.x, 1 - Math.exp(-dt * 3));
     ptr.sy = lerp(ptr.sy, ptr.y, 1 - Math.exp(-dt * 3));
-    camT.set(lean + sway + ptr.sx * 0.32, 0.2 + 0.45 * S.split * (1 - S.arc) + 0.35 * hall01 - ptr.sy * 0.18, z);
+    camT.set(lean + sway + ptr.sx * 0.2, 0.2 + 0.45 * S.split * (1 - S.arc) + 0.35 * hall01 - ptr.sy * 0.1, z);
     const io = 1 - S.intro;
     camT.x += io * 0.35;
     camT.y -= io * 0.4;
@@ -768,8 +768,11 @@ export async function createFilm(o: FilmOptions): Promise<Film> {
     const hf = 1 - inOut3(clamp(S.split * 1.4));
     lookT.set(lean * 0.35 - (n ? 0 : MW * 0.5) * hf, lerp(0, -0.3, S.arc) - (n ? 1.15 : 0.62) * hf, lerp(0, z - 8, clamp(S.arc * 1.2)));
     if (S.end > 0) lookT.lerp(tmp.set(n ? 0 : -0.35, n ? -0.9 : -0.05, END_Z), S.end);
-    cam.lerp(camT, 1 - Math.exp(-dt * 5));
-    look.lerp(lookT, 1 - Math.exp(-dt * 5));
+    // Lenis has already smoothed the scroll; the camera only rounds off its
+    // last few frames. At dt * 5 it was a second smoothing that left the view
+    // ~460 ms behind the page (docs/DECISIONS.md, 2026-10-13).
+    cam.lerp(camT, 1 - Math.exp(-dt * 13));
+    look.lerp(lookT, 1 - Math.exp(-dt * 13));
     camera.position.copy(cam);
     camera.lookAt(look);
     camera.rotateZ(io * 0.1 - lean * 0.045);

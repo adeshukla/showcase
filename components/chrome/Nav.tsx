@@ -12,7 +12,7 @@ import { site } from '@/content/site';
  */
 export default function Nav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--rule)] bg-[var(--bg)]/80 backdrop-blur-sm">
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--rule)] bg-[var(--bg)]/92">
       <nav
         aria-label="Primary"
         className="mx-auto flex max-w-[var(--container-content)] items-center justify-between gap-4 px-[var(--spacing-gutter)] py-3"
