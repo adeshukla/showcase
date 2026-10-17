@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const publicDir = join(root, 'public');
 
 /** Files that are never third-party assets. */
-const EXEMPT = [/^favicon\.ico$/, /^robots\.txt$/, /^site\.webmanifest$/, /(^|\/)\.gitkeep$/];
+const EXEMPT = [/^favicon\.ico$/, /^robots\.txt$/, /^llms\.txt$/, /^site\.webmanifest$/, /(^|\/)\.gitkeep$/];
 
 const SPECIAL = new Set(['.', '+', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\']);
 
