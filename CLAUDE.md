@@ -14,7 +14,7 @@ page is a *different* animation discipline, deliberately. The product being sold
 is Adesh Shukla's front-end / motion capability; the fictional brands are the
 vehicle.
 
-- Deploys to `lab.devstash.me` (subdomain of the main DevStash portfolio).
+- Deploys to `showcase.devstash.me` (subdomain of the main DevStash portfolio). `lab.devstash.me` was the planned address and was never attached; `content/site.ts` must match the live host, because it feeds every canonical tag, the sitemap and robots.txt.
 - Hub at `/`. Each experience at its own top-level route: `/aether`, `/monolith`,
   `/verso`, `/tidepool`, `/halcyon`.
 - Purpose is **wow factor and demonstrated range**, not conversion.

@@ -1,0 +1,34 @@
+# DevStash Motion Lab
+
+> Seventeen landing pages, each built around a different animation technique — five fictional brands and twelve industry templates — and every one of them holding a mobile Core Web Vitals budget while it does it.
+
+Made by Adesh Shukla ([devstash.me](https://devstash.me); case study: [devstash.me/projects/motion-lab](https://devstash.me/projects/motion-lab)). Every brand on this site is invented and labelled as fictional on its page. Each route is written against a per-route mobile performance budget and a reduced-motion contract: with reduced motion requested, every page still shows its complete final content.
+
+## Brand experiences — one animation technique each
+
+- [Aether](https://showcase.devstash.me/aether): image-sequence canvas scrub
+- [Verso](https://showcase.devstash.me/verso): kinetic typography
+- [Tidepool](https://showcase.devstash.me/tidepool): horizontal scroll and parallax
+- [Halcyon](https://showcase.devstash.me/halcyon): SVG storytelling
+- [Monolith](https://showcase.devstash.me/monolith): scroll-driven WebGL
+
+## Industry templates — one shared renderer
+
+- [Copper & Rye](https://showcase.devstash.me/table): restaurant
+- [Keystone Row](https://showcase.devstash.me/keystone): estate agency
+- [Cadence Club](https://showcase.devstash.me/cadence): gym and coaching
+- [Ledgerly](https://showcase.devstash.me/ledgerly): SaaS product
+- [Offcut](https://showcase.devstash.me/offcut): retail and e-commerce
+- [Nocturne](https://showcase.devstash.me/nocturne): live music venue
+- [Meridian Routes](https://showcase.devstash.me/meridian): travel and tours
+- [Wheelhouse](https://showcase.devstash.me/wheelhouse): studio pottery
+- [Quoin](https://showcase.devstash.me/quoin): letterpress printing
+- [Murmur](https://showcase.devstash.me/murmur): drone light shows
+- [Coldset](https://showcase.devstash.me/coldset): steel frame building
+- [Cairn](https://showcase.devstash.me/cairn): land survey and drone mapping
+
+## More
+
+- [About](https://showcase.devstash.me/about)
+- [Colophon](https://showcase.devstash.me/colophon): tools, budgets and credits
+- [Sitemap](https://showcase.devstash.me/sitemap.xml)

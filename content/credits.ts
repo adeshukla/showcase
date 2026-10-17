@@ -116,7 +116,7 @@ export const credits = [
     kind: 'image',
     title: 'Monolith hero render and three detail crops',
     author: 'Adesh Shukla — rendered from the live scene by scripts/render-monolith-stills.mjs',
-    source: 'https://lab.devstash.me/monolith',
+    source: 'https://showcase.devstash.me/monolith',
     licence: 'Original work, rendered in this repository',
     attributionRequired: false,
     notes: 'Rendered from the same React Three Fiber scene as the WebGL turn, so still and live match.',

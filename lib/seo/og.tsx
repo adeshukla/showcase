@@ -55,7 +55,7 @@ export function ogImage({ eyebrow, title, bg, fg, accent, muted }: OgInput) {
         </div>
 
         <div style={{ display: 'flex', fontSize: 24, color: muted ?? accent }}>
-          lab.devstash.me
+          showcase.devstash.me
         </div>
       </div>
     ),

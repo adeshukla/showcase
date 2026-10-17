@@ -1,7 +1,7 @@
 export const site = {
   name: 'DevStash Motion Lab',
   shortName: 'Motion Lab',
-  url: 'https://lab.devstash.me',
+  url: 'https://showcase.devstash.me',
   description:
     'Seventeen landing pages, each built around a different animation technique — five fictional brands and twelve industry templates — and every one of them holding a Core Web Vitals budget while it does it.',
   author: {
