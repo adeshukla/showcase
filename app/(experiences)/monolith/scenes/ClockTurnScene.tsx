@@ -19,7 +19,7 @@
  * geometry that is a dozen lines here. docs/DECISIONS.md, 2026-09-22.
  */
 
-import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Canvas, invalidate, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Instance, Instances, Lightformer, RoundedBox } from '@react-three/drei';
 import type { DirectionalLight } from 'three';
@@ -39,6 +39,28 @@ function hasWebGL(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Links every shader off the main thread before the first frame is drawn.
+ *  Without it the first render compiles them synchronously, which on a real GPU
+ *  was a 2.4 s task landing on the reader's first interaction (INP 856 ms).
+ *  `compileAsync` uses KHR_parallel_shader_compile, so the page stays responsive
+ *  while the driver works. docs/DECISIONS.md, 2026-10-31. */
+function Precompile({ onDone }: { onDone: () => void }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let cancelled = false;
+    void gl
+      .compileAsync(scene, camera)
+      .catch(() => {})
+      .then(() => {
+        if (!cancelled) onDone();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [gl, scene, camera, onDone]);
+  return null;
 }
 
 /** Moves the camera and the key light from the scroll progress, once per rendered frame. */
@@ -214,11 +236,24 @@ export default function ClockTurnScene({ active, onReady, onFail }: SceneProps) 
   const progress = useRef(0);
   const captionEls = useRef<(HTMLParagraphElement | null)[]>([]);
   const readyCalled = useRef(false);
+  const [compiled, setCompiled] = useState(false);
   const { turn, hero } = monolithPage;
 
   useEffect(() => {
     if (!hasWebGL()) onFail();
   }, [onFail]);
+
+  // Frames are drawn only once the shaders exist; `ready` follows the first one.
+  const onCompiled = useCallback(() => {
+    setCompiled(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (readyCalled.current) return;
+        readyCalled.current = true;
+        onReady();
+      }),
+    );
+  }, [onReady]);
 
   const onProgress = useCallback(
     (p: number) => {
@@ -243,7 +278,7 @@ export default function ClockTurnScene({ active, onReady, onFail }: SceneProps) 
           role="img"
           className="!absolute inset-0"
           dpr={tier === 'high' ? [1, 2] : [1, 1.5]}
-          frameloop={active ? 'demand' : 'never'}
+          frameloop={active && compiled ? 'demand' : 'never'}
           camera={{ fov: 30, near: 0.1, far: 50, position: [0, 0.4, 3.1] }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
@@ -251,16 +286,12 @@ export default function ClockTurnScene({ active, onReady, onFail }: SceneProps) 
               event.preventDefault();
               onFail();
             });
-            requestAnimationFrame(() => {
-              if (readyCalled.current) return;
-              readyCalled.current = true;
-              onReady();
-            });
           }}
         >
           <color attach="background" args={['#191614']} />
           <ambientLight intensity={0.35} />
           <Rig progress={progress} />
+          <Precompile onDone={onCompiled} />
           <Clock />
           <ContactShadows position={[0, -0.52, 0]} opacity={0.55} scale={3} blur={2.6} far={1.2} frames={1} />
           {/* Museum lighting, built in the scene — no HDRI file to download.

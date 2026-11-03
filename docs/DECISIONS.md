@@ -2519,3 +2519,23 @@ film; `/` LCP 2038 ms, TBT 112 ms, CLS 0, Performance 98 (mobile, 4× CPU,
 median of 3, nothing else running — with the film open in another tab the
 same run read LCP 2568 ms, which is the machine, not the page). 316 e2e
 tests pass, every pinned scene on every route included.
+
+---
+
+## 2026-10-31 — /monolith: link every shader before the first frame
+
+Production audit (GPU Chromium, desktop): /monolith INP 856 ms, one click taking
+1560 ms. A CPU profile put it all in `getProgramInfoLog` — the first render
+linked ten shader programs synchronously (2.2 s, one of them 1.06 s) and
+`compileAsync` was never called, so `KHR_parallel_shader_compile` sat unused.
+
+`ClockTurnScene` now calls `gl.compileAsync(scene, camera)` from inside the
+Canvas at mount, keeps `frameloop="never"` until it resolves, and only then
+calls `onReady`. The compile happens in SceneMount's quiet window, not on the
+reader's first arrival at the stage.
+
+Measured against the same build served locally, GPU, desktop, 4 runs: INP
+856 ms -> 64 ms (worst run 128 ms); worst single interaction 1560 ms -> 72 ms.
+The render is pixel-identical to production. One ~1.2 s task remains at about
+1.4 s after load (the first link, before any scroll); mobile profile not
+re-measured. Hub has the same class of problem and is not fixed by this.
