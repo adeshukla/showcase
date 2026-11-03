@@ -2539,3 +2539,37 @@ Measured against the same build served locally, GPU, desktop, 4 runs: INP
 The render is pixel-identical to production. One ~1.2 s task remains at about
 1.4 s after load (the first link, before any scroll); mobile profile not
 re-measured. Hub has the same class of problem and is not fixed by this.
+
+---
+
+## 2026-11-04 — Hub: compile against the targets the film draws to
+
+Follow-on to 2026-10-31. Production hub, GPU Chromium, desktop: INP 728 ms, first
+click 592-1500 ms. Profile: all of it `getProgramInfoLog` — 20 synchronous shader
+links, 2.4 s, the longest 861 ms. The film already called `compileAsync`, so the
+programs were being compiled; they were being compiled **wrong**.
+
+A program's cache key records the output colour space, tone mapping and which
+attributes the geometry has. Three mismatches, found by diffing
+`renderer.info.programs` cache keys before and after the first frame:
+
+1. `compileAsync` ran against the canvas (tone-mapped sRGB); the composer draws
+   into a linear render target. Every scene program (27) was built a second time
+   on the first real frame, and the bloom, grade and output passes were never
+   compiled ahead at all. Now compiled with the composer's target set, and the
+   pass materials compiled from a scene built from `composer.passes`.
+2. PMREM's two prefilter shaders (GGX convolution 0.7-0.9 s, Gaussian blur) link
+   inside `fromScene`. Now allocated early via PMREMGenerator's private
+   `_allocateTargets` and compiled in parallel against its own target. Pinned to
+   three 0.186; if the internals move it does nothing and fromScene compiles as
+   before.
+3. Warm-up geometry must match what three draws with: position only, no normals
+   (`vertexNormals` is a cache-key bit; `PlaneGeometry` has them, PMREM's planes
+   and `FullScreenQuad` do not). A bare `BufferGeometry` fails the other way
+   (`hasPositionAttribute`). `warmGeometry()` in film-engine.ts.
+
+Measured on the same production build served locally, GPU, desktop: slow links
+20 / 2444 ms / longest 861 ms -> 4 / 134 ms / longest 38 ms, none in a render
+frame. INP (5 runs) 728 ms -> 96 ms median, worst run 272 ms; first-click
+diagnostic 592 ms -> 128-152 ms. Screenshot of the film mid-scroll matches
+production. Mobile profile and low-end GPUs not re-measured.

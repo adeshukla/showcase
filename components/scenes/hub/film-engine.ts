@@ -105,6 +105,13 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
  *  short tasks rather than one long one that an input would queue behind. */
 const breathe = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** Geometry for compiling full-screen shaders ahead of use. A program's cache
+ *  key records which attributes the geometry has, and the ones three draws
+ *  with — PMREM's planes, the composer's quad — carry a position and no
+ *  normals. A PlaneGeometry has normals, so it builds programs nothing uses. */
+const warmGeometry = (): THREE.BufferGeometry =>
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+
 interface Atlas {
   tex: THREE.CanvasTexture;
   inner: THREE.Vector2;
@@ -174,6 +181,40 @@ export async function createFilm(o: FilmOptions): Promise<Film> {
   scene.background = BG;
   scene.fog = new THREE.FogExp2(BG, 0.03);
   const pmrem = new THREE.PMREMGenerator(renderer);
+  // The prefilter's two shaders (GGX convolution, Gaussian blur) otherwise link
+  // synchronously inside fromScene: ~0.9 s that landed on the first click.
+  // PMREMGenerator builds them in its private `_allocateTargets`, which
+  // fromScene reuses when the size matches, so allocate first and let
+  // compileAsync link them in parallel. three is pinned (0.186); if the
+  // internals ever move this does nothing and fromScene compiles as before.
+  // docs/DECISIONS.md, 2026-11-04.
+  try {
+    const warm = pmrem as unknown as {
+      _setSize(size: number): void;
+      _allocateTargets(): THREE.WebGLRenderTarget;
+      _blurMaterial: THREE.Material | null;
+      _ggxMaterial: THREE.Material | null;
+    };
+    warm._setSize(256);
+    const rt = warm._allocateTargets();
+    const mats = [warm._blurMaterial, warm._ggxMaterial].filter((m): m is THREE.Material => m !== null);
+    const flat = new THREE.Scene();
+    const quad = warmGeometry();
+    mats.forEach((m) => flat.add(new THREE.Mesh(quad, m)));
+    // fromScene draws into a render target, and the target is part of a
+    // program's cache key (output colour space, tone mapping) — compile
+    // against one too or this builds programs nothing will ever use.
+    renderer.setRenderTarget(rt);
+    try {
+      await renderer.compileAsync(flat, new THREE.OrthographicCamera());
+    } finally {
+      renderer.setRenderTarget(null);
+      rt.dispose();
+      quad.dispose();
+    }
+  } catch {
+    /* fromScene compiles them itself */
+  }
   scene.environment = keep(pmrem.fromScene(new RoomEnvironment(), 0.04)).texture;
   scene.environmentIntensity = 0.35;
   pmrem.dispose();
@@ -1035,11 +1076,36 @@ export async function createFilm(o: FilmOptions): Promise<Film> {
   }
   const hidden = [hall, endScreen, endFrame, bars, caps, floorLow].filter((x) => !x.visible);
   hidden.forEach((x) => (x.visible = true));
-  try {
-    await renderer.compileAsync(scene, camera);
-  } catch {
-    renderer.compile(scene, camera);
-  }
+  // Compile against what the composer will actually draw to. A program's cache
+  // key includes the output colour space and tone mapping, which differ between
+  // the canvas and a render target: compiled against the canvas, every scene
+  // program was built a second time on the first real frame (27 programs, ~1.3 s
+  // of synchronous linking mid-scroll), and the bloom, grade and output passes
+  // were never compiled ahead at all. docs/DECISIONS.md, 2026-11-04.
+  const fxQuad = warmGeometry();
+  const passScene = (screen: boolean) => {
+    const s = new THREE.Scene();
+    composer.passes.forEach((pass, i) => {
+      if ((i === composer.passes.length - 1) !== screen) return;
+      const found = new Set<THREE.Material>();
+      for (const v of Object.values(pass)) for (const m of Array.isArray(v) ? v : [v]) if (m instanceof THREE.Material) found.add(m);
+      found.forEach((m) => s.add(new THREE.Mesh(fxQuad, m)));
+    });
+    return s;
+  };
+  const compileTo = async (target: THREE.WebGLRenderTarget | null, objects: THREE.Object3D[]) => {
+    renderer.setRenderTarget(target);
+    try {
+      for (const o of objects) await renderer.compileAsync(o, camera);
+    } catch {
+      for (const o of objects) renderer.compile(o, camera);
+    } finally {
+      renderer.setRenderTarget(null);
+    }
+  };
+  await compileTo(composer.renderTarget1, [scene, passScene(false)]);
+  await compileTo(null, [passScene(true)]);
+  fxQuad.dispose();
   hidden.forEach((x) => (x.visible = false));
   await breathe();
 
