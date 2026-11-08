@@ -155,6 +155,8 @@ server-rendered.
 
 ## 5. How to work in this repo
 
+- **Read `docs/HANDOFF.md` after this file**: it says where the last session
+  stopped and what is open. Update it when you stop.
 - Work one **backlog ticket** at a time (`docs/08-backlog.md`). Tickets are
   ordered and carry dependencies; do not start a Phase 3 ticket while Phase 1 is
   red.
