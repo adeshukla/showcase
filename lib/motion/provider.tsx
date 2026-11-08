@@ -22,7 +22,9 @@
  * bundle of a route that never scrolls smoothly (reduced motion, low tier).
  */
 
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import type LenisType from 'lenis';
 import { detectTier, type Tier } from '@/lib/perf/device-tier';
 import { onReducedMotionChange, prefersReduced } from '@/lib/motion/reduced-motion';
 import { loadGsap } from '@/lib/motion/load-gsap';
@@ -94,6 +96,10 @@ export function useDeviceTier(): Tier {
 export function MotionProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const smoothScroll = state.ready && !state.reducedMotion && state.tier !== 'low';
+  const lenisRef = useRef<LenisType | null>(null);
+  const traversal = useRef(false);
+  const pathname = usePathname();
+  const lastPath = useRef(pathname);
 
   useEffect(() => {
     if (!smoothScroll) return;
@@ -115,7 +121,10 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       // reader felt the page drift after their hand had stopped. At 0.2 the
       // same notch is at 90% in ~170 ms and still glides.
       // docs/DECISIONS.md, 2026-10-13.
-      const lenis = new Lenis({ autoRaf: false, lerp: 0.2 });
+      // anchors: in-page links ("Watch the film") glide through Lenis now that
+      // the CSS smooth scroll is off wherever Lenis runs.
+      const lenis = new Lenis({ autoRaf: false, lerp: 0.2, anchors: true });
+      lenisRef.current = lenis;
       const raf = (time: number) => lenis.raf(time * 1000);
 
       lenis.on('scroll', ScrollTrigger.update);
@@ -134,6 +143,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         window.clearTimeout(refreshTimer);
         gsap.ticker.remove(raf);
         lenis.destroy();
+        lenisRef.current = null;
       };
     })();
 
@@ -142,6 +152,36 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       teardown?.();
     };
   }, [smoothScroll]);
+
+  // Back and forward restore the page where the reader left it; a new page
+  // starts at its top. Lenis outlives the route — it lives in the root layout —
+  // so without this it carried the previous page's scroll, and any glide still
+  // in flight, onto the next one: a reader clicking from the hub's index
+  // arrived at the end of the page they had chosen. docs/DECISIONS.md, 2026-10-19.
+  useEffect(() => {
+    const onPop = () => {
+      traversal.current = true;
+    };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    if (pathname === lastPath.current) return;
+    lastPath.current = pathname;
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (traversal.current) {
+      traversal.current = false;
+      // Adopt the position history restored, once it has been restored,
+      // rather than gliding to it from the old page's.
+      const frame = requestAnimationFrame(() =>
+        lenis.scrollTo(window.scrollY, { immediate: true, force: true }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+    if (!window.location.hash) lenis.scrollTo(0, { immediate: true, force: true });
+  }, [pathname]);
 
   return <MotionContext value={state}>{children}</MotionContext>;
 }

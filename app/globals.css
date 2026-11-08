@@ -623,6 +623,13 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
+/* Wherever Lenis runs it owns every bit of smoothing, idle or not. Left on
+   while Lenis was idle, native smooth scrolling animated programmatic jumps —
+   the route change's own jump to the top included. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 .lenis.lenis-stopped {
   overflow: clip;
 }

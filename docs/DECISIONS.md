@@ -2522,6 +2522,46 @@ tests pass, every pinned scene on every route included.
 
 ---
 
+## 2026-10-19 — Every page opened on its last section
+
+Reported as "when I click on any page I land at the very end of it". Reproduced
+on production: from the hub's index (scrollY 14,000), clicking Aether arrived
+at scrollY 4,677 of 5,804 and then rewound to the top over ~1.3 s, running the
+page's pinned scenes backwards on the way.
+
+**Two causes, both shared.**
+
+1. `html { scroll-behavior: smooth }` was in force whenever Lenis was idle
+   (Lenis only overrides it while *it* is scrolling). Next.js moves a new page
+   to its top on navigation; with native smooth scrolling on, that jump became
+   a scroll *animation* from the old position, clamped to the new page's
+   bottom. Fixed where Next.js documents it: `data-scroll-behavior="smooth"` on
+   `<html>`, which has Next switch the smoothing off while it changes route —
+   this also covers visitors with no Lenis. And `html.lenis` is now
+   `scroll-behavior: auto` outright: where Lenis runs, it owns all smoothing.
+   Lenis `anchors: true` keeps in-page links ("Watch the film") gliding.
+2. **Lenis outlives the route.** It lives in the root layout, so a click made
+   while it was still gliding carried that glide — towards the old page's
+   target — onto the new page. `MotionProvider` now resets it on every route
+   change: a new page starts at its top immediately; a back/forward traversal
+   adopts the position history restored instead of gliding to it.
+
+`tests/navigation.spec.ts` drives this with real wheel input (so Lenis is the
+thing scrolling) and samples scrollY on every frame after arrival — the final
+position was always 0, the bug was every frame on the way there. Against the
+old production build it fails exactly as reported ("opened at 5031px and
+rewound"; "the previous page's glide continued on the new one"); against the
+fix it passes, including clicking mid-glide, the experience back-pill to the
+hub, and back returning to where the reader left the hub. 320 e2e pass.
+
+Load cost: none. A/B on the same machine, same session, mobile profile, 4×
+CPU, median of 3 — production's commit (b71281b) LCP 2567 ms / TBT 99 ms;
+with this fix LCP 2490 ms / TBT 95 ms. Both read ~2.5 s locally that day
+(production's own code included); the same code measured 1972 ms on Vercel.
+Nothing in the fix runs before first paint.
+
+---
+
 ## 2026-10-31 — /monolith: link every shader before the first frame
 
 Production audit (GPU Chromium, desktop): /monolith INP 856 ms, one click taking

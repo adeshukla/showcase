@@ -25,7 +25,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // data-scroll-behavior: Next.js turns the CSS `scroll-behavior: smooth`
+    // off while it moves the page between routes. Without it, the jump to the
+    // top of a new page was itself smooth-scrolled, from the old page's
+    // position: every page opened on its last section and rewound.
+    // docs/DECISIONS.md, 2026-10-19.
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main">
           Skip to content
