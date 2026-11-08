@@ -52,3 +52,25 @@ written. On the first pull request, check:
 - the `budgets` job finds the downloaded `.next` artifact and `pnpm start` boots.
 - a deliberate budget breach actually fails the PR. **Test this once, on
   purpose.** A gate nobody has seen fail is not a gate.
+
+## Sitemap submission (automatic)
+
+`.github/workflows/submit-sitemap.yml` runs `scripts/submit-sitemap.mjs` whenever
+Vercel reports a **Production** deployment as successful (previews are ignored),
+and can be run by hand from the Actions tab. It checks the live sitemap has URLs,
+then submits it to Google Search Console and Bing Webmaster Tools. A target whose
+secrets are missing is skipped with a warning; an API error fails the run.
+
+Add these under GitHub → Settings → Secrets and variables → Actions:
+
+| Secret | Where it comes from |
+|---|---|
+| `GSC_SITE_URL` | The property exactly as Search Console lists it: `sc-domain:devstash.me` or `https://showcase.devstash.me/` |
+| `GSC_SERVICE_ACCOUNT_JSON` | Google Cloud → enable the Search Console API → create a service account → create a JSON key. Then in Search Console → Settings → Users and permissions, add the account's `client_email` with **Full** permission |
+| `BING_WEBMASTER_API_KEY` | Bing Webmaster Tools → Settings → API access → generate key (site must already be verified there) |
+| `BING_SITE_URL` | Optional; defaults to `https://showcase.devstash.me` |
+
+The old `…/ping?sitemap=` endpoints no longer work (Google removed theirs in
+2023, Bing in 2022), which is why this uses the Search Console and Bing
+Webmaster APIs. Submitting asks the engines to re-read the sitemap; it does not
+force indexing.
