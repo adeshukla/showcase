@@ -8,8 +8,21 @@ when you finish or abandon an item, update this file in the same commit.
 
 ## 2026-11-08 — Production performance audit, INP fixes, sitemap automation
 
-Branch `feat/verso-kinetic-type`. Nothing from this session is pushed, and none
-of it is on production yet (production still runs the old code).
+**Where the code lives:** public GitHub repo `adeshukla/showcase`
+(https://github.com/adeshukla/showcase). Its `main` is the tip of the work
+(`feat/verso-kinetic-type`, which is also pushed; `master` and
+`fix/canonical-url` are older ancestors and were not pushed). Before this the
+repo had **no remote at all**: everything was local to one PC. On a new machine:
+`git clone https://github.com/adeshukla/showcase.git`, `pnpm install`, then read
+this file.
+
+**Where production comes from:** Vercel project `showcase`, linked through the
+CLI (`.vercel/project.json`, gitignored) and deployed with `vercel --prod`. It
+is **not** connected to the GitHub repo, so pushing does not deploy, and the
+sitemap workflow below will not fire until the repo is connected in Vercel
+(Project > Settings > Git).
+
+None of this session's fixes are on production yet (it still runs the old code).
 
 ### What started it
 
@@ -40,7 +53,7 @@ Synchronous shader linking on the main thread (`getProgramInfoLog`) landing on
 the reader's first interaction. Handler time was ~0 ms; the delay was a long
 frame. Not the animation code.
 
-### What was fixed (committed, local only)
+### What was fixed (committed and pushed, not yet deployed)
 
 - `59b3b22` **Monolith**: `ClockTurnScene` now `compileAsync`s before the first
   frame and holds `frameloop="never"` until done. INP 856 -> 64 ms locally.
@@ -62,9 +75,10 @@ frame. Not the animation code.
 
 ### Open items, in order
 
-1. **Push and merge to `main`.** The fixes are not deployed, and the sitemap
-   workflow only runs from the default branch. This branch is named for the
-   Verso work; check what else is on it before merging.
+1. **Deploy, and connect Vercel to the repo.** The fixes are pushed but not
+   deployed. Either `vercel --prod` from this checkout, or (better) connect
+   `adeshukla/showcase` in Vercel > Settings > Git so every push to `main`
+   deploys and the sitemap workflow gets its `deployment_status` event.
 2. **Add the GitHub secrets** (`GSC_SERVICE_ACCOUNT_JSON`, `GSC_SITE_URL`,
    `BING_WEBMASTER_API_KEY`, optional `BING_SITE_URL`). The user said they will
    add them later. Until then the workflow only logs a warning and skips. The
