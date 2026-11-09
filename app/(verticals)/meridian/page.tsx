@@ -14,6 +14,7 @@ export const metadata = buildMetadata({
   title: meridian.meta.title,
   description: meridian.meta.description,
   path: '/meridian',
+  image: '/og/meridian',
 });
 
 /**

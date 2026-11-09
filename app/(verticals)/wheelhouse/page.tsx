@@ -12,6 +12,7 @@ export const metadata = buildMetadata({
   title: wheelhouse.meta.title,
   description: wheelhouse.meta.description,
   path: '/wheelhouse',
+  image: '/og/wheelhouse',
 });
 
 /**

@@ -13,6 +13,7 @@ export const metadata = buildMetadata({
   title: murmur.meta.title,
   description: murmur.meta.description,
   path: '/murmur',
+  image: '/og/murmur',
 });
 
 /**

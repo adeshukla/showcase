@@ -12,6 +12,7 @@ export const metadata = buildMetadata({
   title: cadence.meta.title,
   description: cadence.meta.description,
   path: '/cadence',
+  image: '/og/cadence',
 });
 
 /**

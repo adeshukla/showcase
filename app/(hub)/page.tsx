@@ -15,11 +15,11 @@ import HubIndex from '@/app/(hub)/HubIndex';
 import HubDisciplines from '@/app/(hub)/HubDisciplines';
 import LiveBudget from '@/app/(hub)/LiveBudget';
 
-export const metadata = buildMetadata({
-  title: site.name,
-  description: site.description,
-  path: '/',
-});
+export const metadata = {
+  ...buildMetadata({ title: site.name, description: site.description, path: '/' }),
+  // The layout's title template would otherwise print the name twice.
+  title: { absolute: site.name },
+};
 
 /** Re-measured against the deployment; worst of the seventeen routes. Updated per
  *  release (docs/DECISIONS.md). */

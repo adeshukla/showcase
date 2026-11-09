@@ -15,6 +15,7 @@ export const metadata = buildMetadata({
   title: keystone.meta.title,
   description: keystone.meta.description,
   path: '/keystone',
+  image: '/og/keystone',
 });
 
 /**

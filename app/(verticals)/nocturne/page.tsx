@@ -13,6 +13,7 @@ export const metadata = buildMetadata({
   title: nocturne.meta.title,
   description: nocturne.meta.description,
   path: '/nocturne',
+  image: '/og/nocturne',
 });
 
 /** The running order for tonight. Tied to one night, so it lives with the page

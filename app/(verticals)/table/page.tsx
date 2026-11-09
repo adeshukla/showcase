@@ -14,6 +14,7 @@ export const metadata = buildMetadata({
   title: table.meta.title,
   description: table.meta.description,
   path: '/table',
+  image: '/og/table',
 });
 
 /**

@@ -4,6 +4,8 @@ import type { Vertical } from '@/content/types';
 import Footer from '@/components/chrome/Footer';
 import ProgressRail from '@/components/chrome/ProgressRail';
 import Aurora from '@/components/chrome/Aurora';
+import JsonLd from '@/components/chrome/JsonLd';
+import { verticalJsonLd } from '@/lib/seo/jsonld';
 
 /**
  * Wraps every industry template: theme class, progress rail, back link, and a
@@ -26,6 +28,7 @@ export default function VerticalShell({
     <div
       className={`experience-shell theme-${vertical.theme} min-h-svh bg-[var(--bg)] text-[var(--fg)]`}
     >
+      <JsonLd data={verticalJsonLd(vertical)} />
       <Aurora />
       <ProgressRail />
 

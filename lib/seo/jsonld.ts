@@ -1,5 +1,5 @@
 import { site } from '@/content/site';
-import type { Experience } from '@/content/types';
+import type { Experience, Vertical } from '@/content/types';
 import { stripMarks } from '@/lib/utils/marks';
 
 type Json = Record<string, unknown>;
@@ -26,6 +26,21 @@ export function creativeWorkJsonLd(experience: Experience): Json {
     genre: experience.technique,
     creator: { '@type': 'Person', name: site.author.name, url: site.author.url },
     about: 'Concept work. The brand depicted is fictional and does not exist.',
+    isAccessibleForFree: true,
+  };
+}
+
+export function verticalJsonLd(v: Vertical): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: v.meta.title,
+    headline: v.hero.headline,
+    description: v.meta.description,
+    url: new URL(`/${v.slug}`, site.url).toString(),
+    genre: `${v.industry} template`,
+    creator: { '@type': 'Person', name: site.author.name, url: site.author.url },
+    about: 'Concept work. The business depicted is fictional and does not exist.',
     isAccessibleForFree: true,
   };
 }

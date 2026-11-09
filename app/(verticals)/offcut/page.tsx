@@ -12,6 +12,7 @@ export const metadata = buildMetadata({
   title: offcut.meta.title,
   description: offcut.meta.description,
   path: '/offcut',
+  image: '/og/offcut',
 });
 
 /**

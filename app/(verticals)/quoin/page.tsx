@@ -12,6 +12,7 @@ export const metadata = buildMetadata({
   title: quoin.meta.title,
   description: quoin.meta.description,
   path: '/quoin',
+  image: '/og/quoin',
 });
 
 /**

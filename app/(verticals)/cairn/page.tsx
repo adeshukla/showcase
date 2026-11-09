@@ -11,6 +11,7 @@ export const metadata = buildMetadata({
   title: cairn.meta.title,
   description: cairn.meta.description,
   path: '/cairn',
+  image: '/og/cairn',
 });
 
 /**

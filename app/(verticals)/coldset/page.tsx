@@ -15,6 +15,7 @@ export const metadata = buildMetadata({
   title: coldset.meta.title,
   description: coldset.meta.description,
   path: '/coldset',
+  image: '/og/coldset',
 });
 
 /** The frame in the hero. A real, buildable 56 cm road geometry. */

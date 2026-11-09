@@ -14,6 +14,7 @@ export const metadata = buildMetadata({
   title: ledgerly.meta.title,
   description: ledgerly.meta.description,
   path: '/ledgerly',
+  image: '/og/ledgerly',
 });
 
 /**
