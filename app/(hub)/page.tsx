@@ -16,9 +16,9 @@ import HubDisciplines from '@/app/(hub)/HubDisciplines';
 import LiveBudget from '@/app/(hub)/LiveBudget';
 
 export const metadata = {
-  ...buildMetadata({ title: site.name, description: site.description, path: '/' }),
-  // The layout's title template would otherwise print the name twice.
-  title: { absolute: site.name },
+  ...buildMetadata({ title: site.homeTitle, description: site.description, path: '/' }),
+  // Absolute: the layout's title template would otherwise append the name again.
+  title: { absolute: site.homeTitle },
 };
 
 /** Re-measured against the deployment; worst of the seventeen routes. Updated per

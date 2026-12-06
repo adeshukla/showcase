@@ -6,6 +6,15 @@ when you finish or abandon an item, update this file in the same commit.
 
 ---
 
+## 2026-12-07 — Home title, title/canonical audit (branch `dev`)
+
+- Home `<title>` is now `site.homeTitle` in `content/site.ts`: "DevStash Motion Lab — Animated Landing Page Showcase" (54 chars). `tests/seo-titles.test.ts` pins 50-60 chars, no repeated name, and unique titles.
+- Audited all 20 sitemap URLs on a local production build: every title is unique, every canonical is `https://showcase.devstash.me<path>` and matches its route.
+- Still open: 17 of the 19 other titles run 61-71 chars and will truncate in results (longest `/meridian`, 71). Not changed; the brief was the home page only.
+- Committed on `dev` only (not pushed, not merged to `main`, not deployed). Production still runs the old code; see the 2026-11-08 entry for deploy steps.
+
+---
+
 ## 2026-11-08 — Production performance audit, INP fixes, sitemap automation
 
 **Where the code lives:** public GitHub repo `adeshukla/showcase`

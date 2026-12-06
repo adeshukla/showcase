@@ -1,6 +1,8 @@
 export const site = {
   name: 'DevStash Motion Lab',
   shortName: 'Motion Lab',
+  /** The home page's <title>: 50-60 characters, brand first, says what the site is. */
+  homeTitle: 'DevStash Motion Lab — Animated Landing Page Showcase',
   url: 'https://showcase.devstash.me',
   description:
     'Seventeen landing pages, each built around a different animation technique — five fictional brands and twelve industry templates — and every one of them holding a Core Web Vitals budget while it does it.',
