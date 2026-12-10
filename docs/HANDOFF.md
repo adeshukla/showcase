@@ -6,6 +6,14 @@ when you finish or abandon an item, update this file in the same commit.
 
 ---
 
+## 2026-12-10 — Merged to `main` and deployed to production
+
+- `df436cb` is live on https://showcase.devstash.me (`vercel deploy --prod`; the CLI is not installed globally, use `pnpm dlx vercel@latest`). This includes the Monolith and hub INP fixes, the navigation fix and the SEO changes; the "not deployed" notes below are history.
+- Before deploying: build and all 320 Playwright tests passed. After: 20 sitemap URLs, unique titles, canonicals match, templates serve OG images and JSON-LD (`/about` and `/colophon` have neither, as before).
+- Open: re-measure INP/LCP on production (mobile profile); connect Vercel to the GitHub repo (pushing still does not deploy).
+
+---
+
 ## 2026-12-07 — Home title, title/canonical audit (branch `dev`)
 
 - Home `<title>` is now `site.homeTitle` in `content/site.ts`: "DevStash Motion Lab — Animated Landing Page Showcase" (54 chars). `tests/seo-titles.test.ts` pins 50-60 chars, no repeated name, and unique titles.
